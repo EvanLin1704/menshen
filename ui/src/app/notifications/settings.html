@@ -1,0 +1,34 @@
+<div class="page">
+  <app-section-header [title]="title" [description]="description" [label]="pagesLabel" base="/notifications" [pages]="pages" />
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+  @if (loading.busy() && !baseline()) { <p class="muted">{{ 'Loading notification settings…' | t: i18n.language() }}</p> }
+  @if (baseline()) {
+    @if (!permissions.admin()) { <div class="callout"><app-icon name="lock" /><div>{{ 'Read only. An administrator can change notification settings.' | t: i18n.language() }}</div></div> }
+    <form id="notification-settings" class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <section class="panel">
+        <div class="panel-head"><div><h2>{{ 'Default threshold' | t: i18n.language() }}</h2><p>{{ 'New channels start with this threshold; each channel can change it.' | t: i18n.language() }}</p></div></div>
+        <div class="panel-body">
+          <div class="choices" id="default-threshold" role="radiogroup" [attr.aria-label]="'Default threshold' | t: i18n.language()">
+            @for (severity of severities; track severity) { <label class="choice"><input type="radio" formControlName="defaultThreshold" [value]="severity"><strong class="severity">{{ catalog.severity(severity) }}</strong><small>{{ (thresholdHints[severity]) | t: i18n.language() }}</small></label> }
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>{{ 'Built-in notifications' | t: i18n.language() }}</h2><p>{{ 'Events npc raises by itself. Each channel routes them by its event routing.' | t: i18n.language() }}</p></div></div>
+        <div class="panel-body options">
+          <label class="option"><input type="checkbox" class="switch" formControlName="wafDigest"><span><strong>{{ 'WAF daily digest' | t: i18n.language() }}</strong><small>{{ 'A daily summary of new CrowdSec decisions, blocks per host and the most banned sources.' | t: i18n.language() }}</small></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="loginAnomalies"><span><strong>{{ 'Login anomaly notifications' | t: i18n.language() }}</strong><small>{{ 'Bursts of failed sign-ins and administrator sign-ins from a new address.' | t: i18n.language() }}</small></span></label>
+        </div>
+      </section>
+      @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+      <app-apply-result [result]="state.apply()" />
+      @if (permissions.admin()) {
+        <div class="save-bar">
+          <span class="state">{{ (hasChanges() ? 'Unsaved changes' : 'No unsaved changes') | t: i18n.language() }}</span>
+          <button appButton type="button" [disabled]="state.busy() || !hasChanges()" (click)="discard()">{{ 'Discard' | t: i18n.language() }}</button>
+          <button appButton type="submit" variant="primary" [disabled]="state.busy() || loading.busy() || form.invalid || !hasChanges()">{{ (state.busy() ? 'Saving…' : 'Save notification settings') | t: i18n.language() }}</button>
+        </div>
+      }
+    </form>
+  }
+</div>

@@ -1,0 +1,89 @@
+<app-dialog dialogId="certificate-request" size="lg" [open]="true" [title]="dialogTitle" [subtitle]="subtitle()" [canClose]="canClose" (dismissed)="closed()">
+  <div class="form-stack">
+  <app-acme-banner [show]="step() === 2 && isAcme() && !result()" (ready)="acmeReady.set($event)" />
+  @if (step() === 1) {
+    <div class="form-stack" role="radiogroup" [attr.aria-label]="'Certificate type' | t: i18n.language()">
+      <section class="path-group"><h3>{{ 'Let’s Encrypt — free, renews automatically' | t: i18n.language() }}</h3>
+        <div class="choices paths">@for (option of acmePaths; track option.id) {
+          <label class="choice path"><input type="radio" name="certificate-path" [value]="option.id" [checked]="path() === option.id" (change)="path.set(option.id)"><span class="path-icon"><app-icon [name]="option.icon" /></span><span><strong>{{ (option.title) | t: i18n.language() }}</strong><small>{{ (option.description) | t: i18n.language() }}</small></span></label>
+        }</div>
+      </section>
+      <section class="path-group"><h3>{{ 'Upload your own' | t: i18n.language() }}</h3>
+        <div class="choices paths">@for (option of uploadPaths; track option.id) {
+          <label class="choice path"><input type="radio" name="certificate-path" [value]="option.id" [checked]="path() === option.id" (change)="path.set(option.id)"><span class="path-icon"><app-icon [name]="option.icon" /></span><span><strong>{{ (option.title) | t: i18n.language() }}</strong><small>{{ (option.description) | t: i18n.language() }}</small></span></label>
+        }</div>
+      </section>
+    </div>
+  }
+  @if (step() === 2) {
+    <form id="certificate-form" class="form-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="chosen"><span class="path-icon"><app-icon [name]="option().icon" /></span><div><strong>{{ (option().title) | t: i18n.language() }}</strong><small>{{ (option().description) | t: i18n.language() }}</small></div>
+        <button appButton type="button" variant="ghost" size="sm" [disabled]="state.busy() || !!result()" (click)="back()">{{ 'Change' | t: i18n.language() }}</button></div>
+      @if (isAcme()) {
+        <app-domain-input [control]="form.controls.domainNames" [invalid]="errorFor(form, 'domainNames')" />
+        <div class="form-grid">
+          <div class="field"><label for="certificate-name">{{ 'Name' | t: i18n.language() }}</label><input id="certificate-name" formControlName="name" autocomplete="off"><p class="error">{{ (errorFor(form, 'name')) | t: i18n.language() }}</p><p class="hint">{{ 'Follows the first domain until you type your own.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="certificate-key-type">{{ 'Key type' | t: i18n.language() }}</label><select id="certificate-key-type" formControlName="keyType"><option value="ec256">ECDSA P-256</option><option value="ec384">ECDSA P-384</option><option value="rsa2048">RSA 2048</option><option value="rsa4096">RSA 4096</option></select><p class="hint">{{ 'ECDSA P-256 is small, fast and accepted by every current browser.' | t: i18n.language() }}</p></div>
+        </div>
+        @if (path() === 'dns-01') {
+          @if (credentials().length) {
+            <div class="field"><label for="dns-credential">{{ 'DNS credential' | t: i18n.language() }}</label>
+              <div class="input-group"><select id="dns-credential" formControlName="dnsCredentialId"><option [ngValue]="null">{{ 'Select a credential' | t: i18n.language() }}</option>@for (credential of credentials(); track credential.id) { <option [ngValue]="credential.id">{{ credential.name }}</option> }</select><a appButton routerLink="/certificates/dns-credentials"><app-icon name="key-round" />{{ 'Manage' | t: i18n.language() }}</a></div>
+              <p class="error">{{ (errorFor(form, 'dnsCredentialId')) | t: i18n.language() }}</p><p class="hint">{{ 'npc adds a TXT record through the Cloudflare API and removes it after the check. Wildcards such as *.example.com are allowed.' | t: i18n.language() }}</p></div>
+          } @else if (loading.error()) {
+            <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div><span>{{ (loading.error()) | t: i18n.language() }}</span><span><button appButton type="button" size="sm" (click)="load()"><app-icon name="rotate-cw" />{{ 'Retry credentials' | t: i18n.language() }}</button></span></div></div>
+          } @else if (!loading.busy()) {
+            <div class="callout warning"><app-icon name="triangle-alert" /><div><strong>{{ 'No DNS credential yet.' | t: i18n.language() }}</strong><span>{{ 'Add a Cloudflare API token first; this form keeps nothing you typed when you leave it.' | t: i18n.language() }}</span><span><a appButton size="sm" routerLink="/certificates/dns-credentials"><app-icon name="key-round" />{{ 'Add a Cloudflare API token' | t: i18n.language() }}</a></span></div></div>
+          }
+        } @else {
+          <div class="callout"><app-icon name="info" /><div><span>{{ 'HTTP challenge: the domains must point to this server and public port 80 must reach it.' | t: i18n.language() }}</span><span>{{ 'Wildcard domains need the DNS challenge.' | t: i18n.language() }}</span></div></div>
+        }
+      } @else {
+        <div class="field"><label for="certificate-name">{{ 'Name' | t: i18n.language() }}</label><input id="certificate-name" formControlName="name" autocomplete="off"><p class="error">{{ (errorFor(form, 'name')) | t: i18n.language() }}</p></div>
+        <div class="field">
+          <div class="pem-head"><label for="certificate-pem">{{ (path() === 'client_ca' ? 'CA certificate PEM' : 'Certificate PEM') | t: i18n.language() }}</label>
+            <button appButton type="button" variant="ghost" size="sm" [disabled]="files.busy() || state.busy()" (click)="certificateFile.click()"><app-icon name="upload" />{{ 'Read file' | t: i18n.language() }}</button>
+            @if (form.controls.certificatePem.value) { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Clear {field}' | t: i18n.language(): {field: ((path() === 'client_ca' ? 'CA certificate PEM' : 'Certificate PEM') | t: i18n.language())}" [title]="'Clear' | t: i18n.language()" (click)="clear('certificatePem')"><app-icon name="x" /></button> }</div>
+          <input #certificateFile id="certificate-file" type="file" accept=".pem,.crt,.cer" hidden [disabled]="files.busy()" (change)="readFile($event, 'certificatePem')">
+          <textarea id="certificate-pem" class="code pem" formControlName="certificatePem" spellcheck="false" autocomplete="off"></textarea><p class="error">{{ (errorFor(form, 'certificatePem')) | t: i18n.language() }}</p>
+        </div>
+        @if (path() === 'custom') {
+          <div class="field">
+            <div class="pem-head"><label for="private-key-pem">{{ 'Private key PEM' | t: i18n.language() }}</label>
+              <button appButton type="button" variant="ghost" size="sm" [disabled]="files.busy() || state.busy()" (click)="keyFile.click()"><app-icon name="upload" />{{ 'Read file' | t: i18n.language() }}</button>
+              @if (form.controls.privateKeyPem.value) { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Clear {field}' | t: i18n.language(): {field: ('Private key PEM' | t: i18n.language())}" [title]="'Clear' | t: i18n.language()" (click)="clear('privateKeyPem')"><app-icon name="x" /></button> }</div>
+            <input #keyFile id="private-key-file" type="file" accept=".pem,.key" hidden [disabled]="files.busy()" (change)="readFile($event, 'privateKeyPem')">
+            <textarea id="private-key-pem" class="code pem" formControlName="privateKeyPem" spellcheck="false" autocomplete="off"></textarea><p class="error">{{ (errorFor(form, 'privateKeyPem')) | t: i18n.language() }}</p><p class="hint">{{ 'Unencrypted PKCS#8, RSA or EC key. It is kept on this server with owner-only file permissions and is never shown again.' | t: i18n.language() }}</p>
+          </div>
+        }
+        <div class="field">
+          <div class="pem-head"><label for="chain-pem">{{ 'Chain PEM (optional)' | t: i18n.language() }}</label>
+            <button appButton type="button" variant="ghost" size="sm" [disabled]="files.busy() || state.busy()" (click)="chainFile.click()"><app-icon name="upload" />{{ 'Read file' | t: i18n.language() }}</button>
+            @if (form.controls.chainPem.value) { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Clear {field}' | t: i18n.language(): {field: ('Chain PEM (optional)' | t: i18n.language())}" [title]="'Clear' | t: i18n.language()" (click)="clear('chainPem')"><app-icon name="x" /></button> }</div>
+          <input #chainFile id="chain-file" type="file" accept=".pem,.crt,.cer" hidden [disabled]="files.busy()" (change)="readFile($event, 'chainPem')">
+          <textarea id="chain-pem" class="code pem" formControlName="chainPem" spellcheck="false" autocomplete="off"></textarea><p class="error">{{ (errorFor(form, 'chainPem')) | t: i18n.language() }}</p>
+        </div>
+        <div class="callout"><app-icon name="lock" /><div><span>{{ (path() === 'client_ca' ? 'The server checks CA constraints, chain signatures and validity.' : 'The server checks that the key matches, the names (SANs) and the validity dates.') | t: i18n.language() }}</span><span>{{ 'Files are read in this browser; the PEM text is sent once with the request and cleared from the form afterwards.' | t: i18n.language() }}</span></div></div>
+      }
+    </form>
+      @if (files.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (files.error()) | t: i18n.language() }}</div></div> }
+      @if (elapsed() !== null) { <div id="certificate-progress" class="callout" role="status"><span class="spinner" aria-hidden="true"></span><div><strong>{{ 'Requesting the certificate… {value1} s' | t: i18n.language(): {value1: elapsed()} }}</strong><span class="muted">{{ 'Let’s Encrypt is checking the domains. This can take a few minutes; the request waits up to 10 minutes.' | t: i18n.language() }}</span></div></div> }
+      @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+      @if (result(); as certificate) { <div id="certificate-result" class="callout danger" role="alert"><app-icon name="circle-alert" /><div><strong>{{ 'Certificate {value1}: {value2}' | t: i18n.language(): {value1: certificate.name, value2: ((statusLabel(certificate)) | t: i18n.language())} }}</strong>@if (certificate.lastError) { <span class="pre">{{ (certificate.lastError) | t: i18n.language() }}</span> }<span class="muted">{{ 'The certificate was saved. Fix the cause, then renew it from its details.' | t: i18n.language() }}</span></div></div> }
+      <app-apply-result [result]="failedApply()" />
+  }
+  </div>
+  <div dialog-actions>
+    @if (step() === 1) {
+      <button appButton type="button" (click)="dialog()?.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+      <button appButton type="button" variant="primary" (click)="next()">{{ 'Continue' | t: i18n.language() }}<app-icon name="arrow-right" /></button>
+    } @else if (result(); as certificate) {
+      <button appButton type="button" (click)="dialog()?.requestClose()">{{ 'Close' | t: i18n.language() }}</button>
+      <a appButton variant="primary" [routerLink]="['/certificates', certificate.id]"><app-icon name="eye" />{{ 'Open certificate details' | t: i18n.language() }}</a>
+    } @else {
+      <button appButton type="button" variant="ghost" class="lead-action" [disabled]="state.busy()" (click)="back()"><app-icon name="arrow-left" />{{ 'Back' | t: i18n.language() }}</button>
+      <button appButton type="button" (click)="dialog()?.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+      <button appButton type="submit" form="certificate-form" variant="primary" [disabled]="submitDisabled()">@if (state.busy()) { <span class="spinner" aria-hidden="true"></span> }{{ (state.busy() ? (isAcme() ? 'Requesting certificate…' : 'Uploading…') : submitLabel()) | t: i18n.language() }}</button>
+    }
+  </div>
+</app-dialog>

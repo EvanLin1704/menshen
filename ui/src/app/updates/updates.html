@@ -1,0 +1,171 @@
+<div class="page">
+  <app-section-header [title]="title" [description]="description" [label]="pagesLabel" base="/updates" [pages]="pages">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || mutation.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    @if (page === 'sources' && permissions.admin()) { <button appButton type="button" variant="primary" [disabled]="mutation.busy() || sources()?.running || !sources()" (click)="check()"><app-icon name="refresh-cw" />{{ (mutation.busy() ? 'Checking…' : 'Check all sources') | t: i18n.language() }}</button> }
+  </app-section-header>
+
+  @if (!permissions.admin() && (page === 'advisories' || page === 'sources')) { <div class="callout"><app-icon name="lock" /><div>{{ 'Read only. An administrator can manage updates.' | t: i18n.language() }}</div></div> }
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (mutation.error() && !selected()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (mutation.error()) | t: i18n.language() }}</div></div> }
+
+  @switch (page) {
+  @case ('inventory') {
+    <div class="stats">
+      <div class="stat"><span class="label">{{ 'Components' | t: i18n.language() }}</span><span class="value">{{ i18n.number(summary().components) }}</span><span class="sub kinds">@for (entry of summary().kinds; track entry[0]) {<span>{{ (entry[0]) | t: i18n.language() }} {{ i18n.number(entry[1]) }}</span>}</span></div>
+      <div class="stat" [attr.data-tone]="summary().updates ? 'warning' : null"><span class="label">{{ 'Updates available' | t: i18n.language() }}</span><span class="value">{{ i18n.number(summary().updates) }}</span><span class="sub">{{ 'Image updates notify only' | t: i18n.language() }}</span></div>
+      @for (severity of severities; track severity) {
+        <div class="stat" [attr.data-tone]="summary().totals.get(severity) ? tone(severity) : null"><span class="label severity">{{ catalog.severity(severity) }}</span><span class="value">{{ i18n.number(summary().totals.get(severity) ?? 0) }}</span><span class="sub">{{ 'Open advisories' | t: i18n.language() }}</span></div>
+      }
+    </div>
+    <div class="toolbar">
+      <div class="search"><app-icon name="search" /><input #query id="inventory-filter" type="search" [placeholder]="'Filter components' | t: i18n.language()" [attr.aria-label]="'Filter components' | t: i18n.language()" [value]="filter()" (input)="search(query.value)"></div>
+      <select #kindSelect id="inventory-kind" [attr.aria-label]="'Kind' | t: i18n.language()" (change)="filterInventory(kindSelect.value, view())"><option value="" [selected]="!kind()">{{ 'All kinds' | t: i18n.language() }}</option>@for (value of kinds(); track value) { <option [value]="value" [selected]="value === kind()">{{ (value) | t: i18n.language() }}</option> }</select>
+      <select #viewSelect id="inventory-view" [attr.aria-label]="'Show' | t: i18n.language()" (change)="filterInventory(kind(), viewSelect.value)"><option value="all" [selected]="view() === 'all'">{{ 'All components' | t: i18n.language() }}</option><option value="updates" [selected]="view() === 'updates'">{{ 'Updates available' | t: i18n.language() }}</option><option value="advisories" [selected]="view() === 'advisories'">{{ 'With open advisories' | t: i18n.language() }}</option></select>
+      <span class="spacer"></span>
+      <span class="muted num">{{ '{value1} components' | t: i18n.language(): {value1: i18n.number(rows().length)} }}</span>
+    </div>
+    <app-data-table [caption]="'Shipped components' | t: i18n.language()" [empty]="!rows().length" [columns]="6" emptyIcon="archive" [emptyMessage]="(loading.busy() ? 'Loading updates…' : inventory()?.items?.length ? 'No components match the filter.' : 'No inventory yet.') | t: i18n.language()">
+      <tr table-header><th scope="col">{{ 'Component' | t: i18n.language() }}</th><th scope="col">{{ 'Kind' | t: i18n.language() }}</th><th scope="col">{{ 'Shipped' | t: i18n.language() }}</th><th scope="col">{{ 'Latest' | t: i18n.language() }}</th><th scope="col">{{ 'Open advisories' | t: i18n.language() }}</th><th scope="col">{{ 'Source status' | t: i18n.language() }}</th></tr>
+      <ng-container table-rows>@for (item of pageRows(); track item.component) {
+        <tr>
+          <td class="name" [attr.title]="item.label !== item.component ? item.component : null">{{ item.label }}</td>
+          <td class="muted nowrap">{{ (item.kind) | t: i18n.language() }}</td>
+          <td><span class="mono">{{ item.version }}</span></td>
+          <td><span class="version">@if (item.releaseUrl) { <a class="mono" [href]="item.releaseUrl" target="_blank" rel="noopener noreferrer">{{ item.latestVersion ?? ('Unknown' | t: i18n.language()) }}</a> } @else { <span class="mono">{{ item.latestVersion ?? ('Unknown' | t: i18n.language()) }}</span> }@if (item.newer) { <app-badge tone="warning">{{ 'newer' | t: i18n.language() }}</app-badge> }</span></td>
+          <td>@if (openCount(item)) { <div class="chips">@for (severity of severities; track severity) { @if (item.advisories[severity]) { <app-badge [tone]="tone(severity)">{{ catalog.severity(severity) }} {{ i18n.number(item.advisories[severity]) }}</app-badge> } }</div> } @else { <span class="faint">{{ 'None' | t: i18n.language() }}</span> }</td>
+          <td><span class="status" [class]="statusClass(item.sourceStatus)">{{ (item.sourceStatus) | t: i18n.language() }}</span></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+    <div class="table-foot">
+      @if (inventory(); as inventory) { <p class="hint">{{ 'Inventory generated {value1}. Image updates notify only; data updates follow the policy.' | t: i18n.language(): {value1: (inventory.generatedAt | localDate: i18n.language())} }}</p> }
+      @if (rows().length > perPage) { <app-pagination [page]="inventoryPage()" [perPage]="perPage" [total]="rows().length" (changed)="inventoryPage.set($event)" /> }
+    </div>
+  }
+
+  @case ('releases') {
+    <div class="toolbar">
+      <label class="option"><input #newer type="checkbox" class="switch" [checked]="newerOnly()" [disabled]="loading.busy()" (change)="filterReleases(newer.checked)"><span><strong>{{ 'Newer only' | t: i18n.language() }}</strong><small>{{ 'Hide releases that are not newer than the shipped version.' | t: i18n.language() }}</small></span></label>
+      <span class="spacer"></span>
+      <span class="muted num">{{ '{value1} releases' | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+    </div>
+    <app-data-table [caption]="'Releases' | t: i18n.language()" [empty]="!releases().length" [columns]="4" emptyIcon="download" [emptyMessage]="(loading.busy() ? 'Loading updates…' : newerOnly() ? 'Every shipped component is up to date.' : 'No releases seen yet.') | t: i18n.language()">
+      <tr table-header><th scope="col">{{ 'Component' | t: i18n.language() }}</th><th scope="col">{{ 'Version' | t: i18n.language() }}</th><th scope="col">{{ 'Published' | t: i18n.language() }}</th><th scope="col">{{ 'Seen' | t: i18n.language() }}</th></tr>
+      <ng-container table-rows>@for (item of releases(); track item.id) {
+        <tr>
+          <td class="name">{{ item.component }}</td>
+          <td><span class="version">@if (item.url) { <a class="mono" [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.version }}</a> } @else { <span class="mono">{{ item.version }}</span> }@if (item.isNewer) { <app-badge tone="warning">{{ 'newer' | t: i18n.language() }}</app-badge> }</span></td>
+          <td class="nowrap">{{ ((item.publishedAt | shortDate: i18n.language()) ?? 'Unknown') | t: i18n.language() }}</td>
+          <td class="nowrap muted">{{ item.seenAt | shortDate: i18n.language() }}</td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+    @if (total() > perPage) { <app-pagination [page]="currentPage()" [perPage]="perPage" [total]="total()" [busy]="loading.busy()" (changed)="paginate($event)" /> }
+  }
+
+  @case ('advisories') {
+    <div class="toolbar">
+      <select #sev id="advisory-severity" [attr.aria-label]="'Severity' | t: i18n.language()" [disabled]="loading.busy()" (change)="filterAdvisories(sev.value, status())"><option value="" [selected]="!severity()">{{ 'All severities' | t: i18n.language() }}</option>@for (value of severities; track value) { <option [value]="value" [selected]="value === severity()">{{ catalog.severity(value) }}</option> }</select>
+      <select #state id="advisory-status" [attr.aria-label]="'Status' | t: i18n.language()" [disabled]="loading.busy()" (change)="filterAdvisories(severity(), state.value)"><option value="" [selected]="!status()">{{ 'All statuses' | t: i18n.language() }}</option>@for (value of statuses; track value) { <option [value]="value" [selected]="value === status()">{{ catalog.advisoryStatus(value) }}</option> }</select>
+      <span class="spacer"></span>
+      <span class="muted num">{{ '{value1} advisories' | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+    </div>
+    <app-data-table [caption]="'Advisories' | t: i18n.language()" [empty]="!advisories().length" [columns]="6" emptyIcon="shield-check" [emptyMessage]="(loading.busy() ? 'Loading updates…' : 'No advisories match the filter.') | t: i18n.language()">
+      <tr table-header><th scope="col">{{ 'Advisory' | t: i18n.language() }}</th><th scope="col">{{ 'Severity' | t: i18n.language() }}</th><th scope="col">{{ 'Summary' | t: i18n.language() }}</th><th scope="col">{{ 'Fixed version' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr>
+      <ng-container table-rows>@for (item of advisories(); track item.id) {
+        <tr>
+          <td class="nowrap"><div class="cell-main">@if (item.url) { <a class="mono" [href]="item.url" target="_blank" rel="noopener noreferrer">{{ item.id }}</a> } @else { <strong class="mono">{{ item.id }}</strong> }<small>{{ item.component }}</small></div></td>
+          <td><app-badge [tone]="tone(item.severity)">{{ catalog.severity(item.severity) }}</app-badge></td>
+          <td class="summary"><span class="clamp" [attr.title]="item.summary">{{ item.summary }}</span></td>
+          <td><span class="mono">{{ item.fixedVersion ?? ('Unknown' | t: i18n.language()) }}</span></td>
+          <td><div class="cell-main"><span><app-badge [tone]="statusTone(item.status)">{{ catalog.advisoryStatus(item.status) }}</app-badge></span>@if (item.ignoredUntil) { <small>{{ 'Until {value1}' | t: i18n.language(): {value1: (item.ignoredUntil | shortDate: i18n.language())} }}</small> }@if (item.note) { <small class="clamp">{{ item.note }}</small> }</div></td>
+          <td class="actions"><div class="row-actions">
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Details for {id}' | t: i18n.language(): {id: item.id}" [title]="'Details' | t: i18n.language()" (click)="showDetails(item)"><app-icon name="file-text" /></button>
+            @if (permissions.admin()) {
+              @if (item.status === 'ignored') { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="mutation.busy()" [attr.aria-label]="'Un-ignore {id}' | t: i18n.language(): {id: item.id}" [title]="'Un-ignore' | t: i18n.language()" (click)="unignore(item)"><app-icon name="eye" /></button> }
+              @else if (item.status === 'open') { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="mutation.busy()" [attr.aria-label]="'Ignore {id}' | t: i18n.language(): {id: item.id}" [title]="'Ignore' | t: i18n.language()" (click)="openIgnore(item)"><app-icon name="eye-off" /></button> }
+            }
+          </div></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+    @if (total() > perPage) { <app-pagination [page]="currentPage()" [perPage]="perPage" [total]="total()" [busy]="loading.busy()" (changed)="paginate($event)" /> }
+  }
+
+  @case ('sources') {
+    <div class="stats">
+      <div class="stat"><span class="label">{{ 'Sources' | t: i18n.language() }}</span><span class="value">{{ i18n.number(sourceSummary().total) }}</span></div>
+      <div class="stat" [attr.data-tone]="sourceSummary().failing ? 'danger' : null"><span class="label">{{ 'Failing' | t: i18n.language() }}</span><span class="value">{{ i18n.number(sourceSummary().failing) }}</span></div>
+      <div class="stat"><span class="label">{{ 'Last check' | t: i18n.language() }}</span><span class="value date">{{ ((sourceSummary().last | shortDate: i18n.language()) ?? 'Never') | t: i18n.language() }}</span></div>
+      <div class="stat"><span class="label">{{ 'Next check' | t: i18n.language() }}</span><span class="value date">{{ ((sourceSummary().next | shortDate: i18n.language()) ?? 'Unscheduled') | t: i18n.language() }}</span></div>
+    </div>
+    @if (sources()?.running || notice()) { <div class="callout warning" role="status"><app-icon name="clock" /><div>{{ (notice() || 'An update check is running. Refresh sources to see its progress.') | t: i18n.language() }}</div></div> }
+    @if (checkResult(); as result) {
+      <section class="panel" aria-live="polite">
+        <div class="panel-head"><div><h2>{{ 'Check results' | t: i18n.language() }}</h2><p>{{ result.startedAt | localDate: i18n.language() }} – {{ result.finishedAt | localDate: i18n.language() }}</p></div><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Dismiss check results' | t: i18n.language()" [title]="'Dismiss' | t: i18n.language()" (click)="checkResult.set(null)"><app-icon name="x" /></button></div>
+        <div class="table-scroll"><table class="table"><caption class="sr-only">{{ 'Source check results' | t: i18n.language() }}</caption>
+          <thead><tr><th scope="col">{{ 'Source' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Releases' | t: i18n.language() }}</th><th scope="col">{{ 'Advisories' | t: i18n.language() }}</th><th scope="col">{{ 'Error' | t: i18n.language() }}</th></tr></thead>
+          <tbody>@for (row of result.results; track row.name) { <tr><td class="mono">{{ row.name }}</td><td><span class="status" [class]="statusClass(row.status)">{{ (row.status) | t: i18n.language() }}</span></td><td class="num">{{ i18n.number(row.releases) }}</td><td class="num">{{ i18n.number(row.advisories) }}</td><td [class.faint]="!row.error">{{ (row.error ?? 'None') | t: i18n.language() }}</td></tr> }
+          @empty { <tr><td colspan="5" class="muted">{{ 'No source was checked.' | t: i18n.language() }}</td></tr> }</tbody>
+        </table></div>
+      </section>
+    }
+    <app-data-table [caption]="'Update sources' | t: i18n.language()" [empty]="!sources()?.items?.length" [columns]="permissions.admin() ? 6 : 5" emptyIcon="database" [emptyMessage]="(loading.busy() ? 'Loading updates…' : 'No update sources.') | t: i18n.language()">
+      <tr table-header><th scope="col">{{ 'Source' | t: i18n.language() }}</th><th scope="col">{{ 'Last check' | t: i18n.language() }}</th><th scope="col">{{ 'Next check' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Last error' | t: i18n.language() }}</th>@if (permissions.admin()) { <th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th> }</tr>
+      <ng-container table-rows>@for (item of sources()?.items; track item.name) {
+        <tr>
+          <td><div class="cell-main"><strong class="mono">{{ item.name }}</strong><small>{{ (item.kind) | t: i18n.language() }}</small></div></td>
+          <td class="nowrap">{{ ((item.lastCheckedAt | shortDate: i18n.language()) ?? 'Never') | t: i18n.language() }}</td>
+          <td class="nowrap muted">{{ ((item.nextCheckAt | shortDate: i18n.language()) ?? 'Unscheduled') | t: i18n.language() }}</td>
+          <td><div class="cell-main"><span class="status" [class]="statusClass(item.lastStatus)">{{ (item.lastStatus) | t: i18n.language() }}</span>@if (item.consecutiveFailures > 1) { <small>{{ '{value1} failures in a row' | t: i18n.language(): {value1: i18n.number(item.consecutiveFailures)} }}</small> }</div></td>
+          <td class="summary" [class.faint]="!item.lastError"><span class="clamp" [attr.title]="item.lastError">{{ (item.lastError ?? 'None') | t: i18n.language() }}</span></td>
+          @if (permissions.admin()) { <td class="actions"><div class="row-actions"><button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="mutation.busy() || sources()?.running" [attr.aria-label]="'Check {name} now' | t: i18n.language(): {name: item.name}" [title]="'Check now' | t: i18n.language()" (click)="check(item.name)"><app-icon name="refresh-cw" /></button></div></td> }
+        </tr>
+      }</ng-container>
+    </app-data-table>
+  }
+  }
+</div>
+
+<app-dialog #ignoreDialog dialogId="ignore-advisory" [title]="'Ignore advisory' | t: i18n.language()" [subtitle]="selected()?.id ?? ''" (dismissed)="selected.set(null)">
+  @if (permissions.admin() && selected()) {
+    <form id="ignore-form" class="form-stack" [formGroup]="ignoreForm" (ngSubmit)="ignore()">
+      <p class="muted">{{ 'Ignored advisories stay listed but no longer count as open or send notifications.' | t: i18n.language() }}</p>
+      <div class="field"><label for="ignore-until">{{ 'Until (optional, local time)' | t: i18n.language() }}</label><input id="ignore-until" type="datetime-local" formControlName="until"><p class="hint">{{ 'Leave blank to ignore it until you reopen it.' | t: i18n.language() }}</p></div>
+      <div class="field"><label for="ignore-note">{{ 'Note' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><textarea id="ignore-note" maxlength="500" formControlName="note" [placeholder]="'Why this does not apply here' | t: i18n.language()"></textarea></div>
+      <app-form-errors [form]="ignoreForm" />
+      @if (mutation.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (mutation.error()) | t: i18n.language() }}</div></div> }
+    </form>
+  }
+  <div dialog-actions>
+    <button appButton type="button" (click)="dialog().close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="ignore-form" variant="primary" [disabled]="mutation.busy() || ignoreForm.invalid">{{ 'Ignore advisory' | t: i18n.language() }}</button>
+  </div>
+</app-dialog>
+
+<app-dialog #detailDialog dialogId="advisory-detail" size="md" [title]="detail()?.id ?? ''" [subtitle]="detail()?.component ?? ''" (dismissed)="detail.set(null)">
+  @if (detail(); as item) {
+    <div class="form-stack">
+      <div class="chips"><app-badge [tone]="tone(item.severity)">{{ catalog.severity(item.severity) }}</app-badge><app-badge [tone]="statusTone(item.status)">{{ catalog.advisoryStatus(item.status) }}</app-badge>@if (item.cvss !== null) { <app-badge tone="info">{{ 'CVSS {value1}' | t: i18n.language(): {value1: i18n.number(item.cvss)} }}</app-badge> }</div>
+      <p class="detail-summary">{{ item.summary }}</p>
+      <dl class="kv">
+        <dt>{{ 'Component' | t: i18n.language() }}</dt><dd>{{ item.component }}</dd>
+        <dt>{{ 'Affected' | t: i18n.language() }}</dt><dd class="mono">{{ item.affected || ('Unknown' | t: i18n.language()) }}</dd>
+        <dt>{{ 'Fixed version' | t: i18n.language() }}</dt><dd class="mono">{{ item.fixedVersion ?? ('Unknown' | t: i18n.language()) }}</dd>
+        <dt>{{ 'Source' | t: i18n.language() }}</dt><dd>{{ (item.source) | t: i18n.language() }}</dd>
+        <dt>{{ 'Published' | t: i18n.language() }}</dt><dd>{{ ((item.publishedAt | localDate: i18n.language()) ?? 'Unknown') | t: i18n.language() }}</dd>
+        <dt>{{ 'Seen' | t: i18n.language() }}</dt><dd>{{ item.seenAt | localDate: i18n.language() }}</dd>
+        @if (item.ignoredUntil) { <dt>{{ 'Ignored until' | t: i18n.language() }}</dt><dd>{{ item.ignoredUntil | localDate: i18n.language() }}</dd> }
+        @if (item.note) { <dt>{{ 'Note' | t: i18n.language() }}</dt><dd>{{ item.note }}</dd> }
+      </dl>
+    </div>
+  }
+  <div dialog-actions>
+    @if (detail()?.url; as url) { <a appButton variant="ghost" class="foot-start" [href]="url" target="_blank" rel="noopener noreferrer"><app-icon name="external-link" />{{ 'Open advisory' | t: i18n.language() }}</a> }
+    <button appButton type="button" (click)="detailDialog.close()">{{ 'Close' | t: i18n.language() }}</button>
+    @if (permissions.admin() && detail(); as item) {
+      @if (item.status === 'open') { <button appButton type="button" variant="primary" [disabled]="mutation.busy()" (click)="openIgnore(item)"><app-icon name="eye-off" />{{ 'Ignore…' | t: i18n.language() }}</button> }
+      @else if (item.status === 'ignored') { <button appButton type="button" variant="primary" [disabled]="mutation.busy()" (click)="unignore(item)"><app-icon name="eye" />{{ 'Un-ignore' | t: i18n.language() }}</button> }
+    }
+  </div>
+</app-dialog>

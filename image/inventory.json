@@ -1,0 +1,438 @@
+[
+  {
+    "component": "nginx",
+    "version": "1.30.9",
+    "licence": "BSD-2-Clause",
+    "url": "https://nginx.org/download/nginx-1.30.9.tar.gz",
+    "sha256": "ac9d2bdee6da1f98e12eedf25775048dab2ca2253a4979f54f0402eaaf414039"
+  },
+  {
+    "component": "openssl",
+    "version": "3.5.10",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+    "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+  },
+  {
+    "component": "pcre2",
+    "version": "pcre2-10.50",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.gz",
+    "sha256": "6b82c13aec938cc8187e31d067277160ebd2262524c3ecd2dbf392511d623e4d"
+  },
+  {
+    "component": "zlib",
+    "version": "v1.4",
+    "licence": "Zlib",
+    "url": "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz",
+    "sha256": "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+  },
+  {
+    "component": "maxminddb",
+    "version": "1.14.1",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
+    "sha256": "ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d"
+  },
+  {
+    "component": "zstd",
+    "version": "v1.6.0",
+    "licence": "BSD-3-Clause",
+    "url": "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+    "sha256": "2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8"
+  },
+  {
+    "component": "luajit",
+    "version": "v2.1-20261117",
+    "licence": "MIT",
+    "url": "https://codeload.github.com/openresty/luajit2/tar.gz/v2.1-20261117",
+    "sha256": "dcc413a1bef46447cbd9172a38c02618c2bb9cb6b193c91d28ae197a347b693c"
+  },
+  {
+    "component": "lua-nginx",
+    "version": "v0.10.32rc8",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/openresty/lua-nginx-module/tar.gz/v0.10.32rc8",
+    "sha256": "9ff1b6383ac72a6eb528baf7819164c8d5f93e74d98c1354a893b51fb6354be3"
+  },
+  {
+    "component": "resty-core",
+    "version": "v0.1.35rc3",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/openresty/lua-resty-core/tar.gz/v0.1.35rc3",
+    "sha256": "1f0ee96bd3a36786ab9b5f4b2d20a64708f411794577f7f742b83e3a1c7e2353"
+  },
+  {
+    "component": "resty-lrucache",
+    "version": "v0.15",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/openresty/lua-resty-lrucache/tar.gz/v0.15",
+    "sha256": "8cf1a22e0d5b8f35cb0b2e14c58fcb3aa505a8fb6e956817f0cdb1f06593f072"
+  },
+  {
+    "component": "ndk",
+    "version": "v0.3.4",
+    "licence": "BSD-3-Clause",
+    "url": "https://codeload.github.com/vision5/ngx_devel_kit/tar.gz/v0.3.4",
+    "sha256": "14a28063294f645d457b1eb10e3c23bbba44398f1c5f021421b58b6f8ab31662"
+  },
+  {
+    "component": "ngx-brotli",
+    "version": "53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/google/ngx_brotli/tar.gz/53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1",
+    "sha256": "27a4352dae4ba4922f9f013f3f0d02359aceeef2701872efa42849c3ba05457a"
+  },
+  {
+    "component": "brotli",
+    "version": "db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+    "licence": "MIT",
+    "url": "https://codeload.github.com/google/brotli/tar.gz/db24a98aed38a16de78cc05ca15cdd8dc2a0d92d",
+    "sha256": "113b9685dfc14dd2f3360d077283266eec2fbdfb0fe3e5600f11be151da0d68e"
+  },
+  {
+    "component": "ngx-zstd",
+    "version": "0.1.1",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/tokers/zstd-nginx-module/tar.gz/0.1.1",
+    "sha256": "707d534f8ca4263ff043066db15eac284632aea875f9fe98c96cea9529e15f41"
+  },
+  {
+    "component": "headers-more",
+    "version": "v0.42",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/openresty/headers-more-nginx-module/tar.gz/v0.42",
+    "sha256": "6f0e023e40149b19c8f9548a648ac53ac010e27829aee109abe88106609c041f"
+  },
+  {
+    "component": "geoip2",
+    "version": "3.4",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/leev/ngx_http_geoip2_module/tar.gz/3.4",
+    "sha256": "ad72fc23348d715a330994984531fab9b3606e160483236737f9a4a6957d9452"
+  },
+  {
+    "component": "crowdsec",
+    "version": "v1.8.3",
+    "licence": "MIT",
+    "url": "https://github.com/crowdsecurity/crowdsec/archive/refs/tags/v1.8.3.tar.gz",
+    "sha256": "170f2d3e126c17a1eb357bd72443d8d8dd1f1969d0aabbf791b0f92b3d932187",
+    "build": "source",
+    "go": "1.27.5",
+    "backends": {
+      "amd64": "mattn, re2-wasm, musl static",
+      "arm64": "modernc, re2-wasm, CGO_ENABLED=0"
+    }
+  },
+  {
+    "component": "bouncer",
+    "version": "v1.2.6",
+    "licence": "MIT",
+    "url": "https://github.com/crowdsecurity/cs-nginx-bouncer/releases/download/v1.2.6/crowdsec-nginx-bouncer.tgz",
+    "sha256": "17ea1e5a4805dd292263dd62a07409a9dfcbd4e9a4b62beca2c15abcda7227ae"
+  },
+  {
+    "component": "lego-amd64",
+    "version": "v5.10.3",
+    "licence": "MIT",
+    "url": "https://github.com/go-acme/lego/releases/download/v5.10.3/lego_v5.10.3_linux_amd64.tar.gz",
+    "sha256": "7cc659e72831edb002a772269b8c23eddb258f620ab2b3406bda52ea3223aa24"
+  },
+  {
+    "component": "tini-amd64",
+    "version": "v0.19.0",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/tini-static-0.19.0-r3.apk",
+    "sha256": "5b1a0c8623715edc5f32c1cf69256d9de9752f25e3da7a268e14ec81b6db24e9"
+  },
+  {
+    "component": "lego-arm64",
+    "version": "v5.10.3",
+    "licence": "MIT",
+    "url": "https://github.com/go-acme/lego/releases/download/v5.10.3/lego_v5.10.3_linux_arm64.tar.gz",
+    "sha256": "0332bfe7917da3799c1d0e0cba9e4720bdcb757cd7bd2d25495580079be42999"
+  },
+  {
+    "component": "tini-arm64",
+    "version": "v0.19.0",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/aarch64/tini-static-0.19.0-r3.apk",
+    "sha256": "1cab1e98b70661fb92f53309f2dd7c2526c615eca9a1f57badc86b66f90607bc"
+  },
+  {
+    "component": "lua-cjson",
+    "version": "2.1.0.20",
+    "licence": "MIT",
+    "url": "https://codeload.github.com/openresty/lua-cjson/tar.gz/2.1.0.20",
+    "sha256": "a99fb872aa731274ac70453cd4e6b2e0e8fb978893063d512ca67c7c332510e1"
+  },
+  {
+    "component": "resty-http",
+    "version": "v0.18.0",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/ledgetech/lua-resty-http/tar.gz/v0.18.0",
+    "sha256": "d84e87bfea7bc1b91c52a27c9464d1412823ce748fd13d3885308f21166f946b"
+  },
+  {
+    "component": "resty-string",
+    "version": "v0.19",
+    "licence": "BSD-2-Clause",
+    "url": "https://codeload.github.com/openresty/lua-resty-string/tar.gz/v0.19",
+    "sha256": "8b3e17e8796f083228b89ddd013bcc688c7d15afcc721c70059fd4a8bf2355dc"
+  },
+  {
+    "component": "bun",
+    "version": "1.4.5",
+    "licence": "MIT",
+    "url": "https://registry-1.docker.io/v2/oven/bun/manifests/1.4.5-alpine",
+    "sha256": "da816670775f4c2b4e990b6b1847cf5540dcdc721a42033dd331ce7a88ba6a3b"
+  },
+  {
+    "component": "bun-musl",
+    "version": "1.4.5",
+    "licence": "MIT",
+    "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-x64-musl.zip",
+    "sha256": "9b6bdba1fa0914b6adfe48e4438212e2c106d9199b77ba642a9b8a3968a49a59"
+  },
+  {
+    "component": "openssl-cli",
+    "version": "3.5.10",
+    "licence": "Apache-2.0",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
+    "sha256": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03"
+  },
+  {
+    "component": "go",
+    "version": "1.27.5",
+    "licence": "BSD-3-Clause",
+    "url": "https://registry-1.docker.io/v2/library/golang/manifests/1.27.5-alpine3.24",
+    "sha256": "73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868",
+    "scope": "build-tool"
+  },
+  {
+    "component": "crowdsec-hub",
+    "version": "2026-10-30",
+    "licence": "MIT",
+    "url": "https://raw.githubusercontent.com/crowdsecurity/hub/61d1bc837ff339d83deff6bb0380ce4f4bba5cfa/.index.json",
+    "sha256": "86f5b58056aee781d9fd5e4d208211de9c0eea482e84ce70a5fb81293d7888d6",
+    "build": "snapshot",
+    "commit": "61d1bc837ff339d83deff6bb0380ce4f4bba5cfa"
+  },
+  {
+    "component": "bun-musl-arm64",
+    "version": "1.4.5",
+    "licence": "MIT",
+    "url": "https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-linux-aarch64-musl.zip",
+    "sha256": "d655765d3a0c0fdf707e27c7aa1a4f2c84f1bbc1f759db7e6e3d3c5be414396c"
+  },
+  {
+    "component": "musl",
+    "version": "1.2.6-r3",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/musl-1.2.6-r3.apk",
+    "sha256": "e142255d0fa397f14318996bc10378093dcc069dc3dd1b6818c8f28a789c21da"
+  },
+  {
+    "component": "libgcc",
+    "version": "15.2.0-r5",
+    "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libgcc-15.2.0-r5.apk",
+    "sha256": "393dcd32629f06d7d85409c272d142d0c082772d10b87ef55ee82f47de3be637"
+  },
+  {
+    "component": "libstdcxx",
+    "version": "15.2.0-r5",
+    "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libstdc++-15.2.0-r5.apk",
+    "sha256": "14c987b556f5385a5db18376e788c75f37d85321b8dc1920d926ea7daac1d6f6"
+  },
+  {
+    "component": "ca-certificates",
+    "version": "20261020-r0",
+    "licence": "MPL-2.0 (trust data)",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/ca-certificates-bundle-20261020-r0.apk",
+    "sha256": "bb008f6d214b6af7576324659856fb63dc8dcb4373f8345ff706388696f1254d"
+  },
+  {
+    "component": "tzdata",
+    "version": "2026f-r0",
+    "licence": "Public-Domain",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/tzdata-2026f-r0.apk",
+    "sha256": "f41a4a5913372a3694f157825f5133fe32743e679ed8476f258c984e13113602"
+  },
+  {
+    "component": "suri-hiredis",
+    "version": "1.3.0-r0",
+    "licence": "BSD-3-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/hiredis-1.3.0-r0.apk",
+    "sha256": "8dbbaf6c432cf8738c2a93a27c31c81153b8a4aae8795d73204f82236c24587d"
+  },
+  {
+    "component": "suri-jansson",
+    "version": "2.15.0-r0",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/jansson-2.15.0-r0.apk",
+    "sha256": "7681b41486e1f2b2efce11875c839533464ae8857d30fc49130f0039c6585fdb"
+  },
+  {
+    "component": "suri-libbpf",
+    "version": "1.7.0-r1",
+    "licence": "LGPL-2.1-only OR BSD-2-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libbpf-1.7.0-r1.apk",
+    "sha256": "0b28a1d18657a244e493b812a3f7b9bae67166abc96e0e4dceb08bdbe09e511c"
+  },
+  {
+    "component": "suri-libcap-ng",
+    "version": "0.8.5-r2",
+    "licence": "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libcap-ng-0.8.5-r2.apk",
+    "sha256": "feeb65b050ec75766057ce8f3e9611eef3c03d9eeed17d31a900ab900ed2bcf2"
+  },
+  {
+    "component": "suri-libelf",
+    "version": "0.195-r0",
+    "licence": "GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libelf-0.195-r0.apk",
+    "sha256": "78c5a1993342ab1bdcdce30639fd0937e8000f6d0d85cea171f573d31decd036"
+  },
+  {
+    "component": "suri-libmagic",
+    "version": "5.47-r2",
+    "licence": "BSD-2-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmagic-5.47-r2.apk",
+    "sha256": "1820acd299025619a848b19ac98c7996fd92c06965255898800b6a790a8b03a2"
+  },
+  {
+    "component": "suri-libmaxminddb-libs",
+    "version": "1.13.3-r0",
+    "licence": "Apache-2.0",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmaxminddb-libs-1.13.3-r0.apk",
+    "sha256": "fecf65d848bd141674dee87c48755c3c560eb5e8ac6e654e1a8f83d7a3363eb1"
+  },
+  {
+    "component": "suri-libmnl",
+    "version": "1.0.5-r2",
+    "licence": "LGPL-2.1-or-later",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libmnl-1.0.5-r2.apk",
+    "sha256": "3693162ff7c27998dbbb2da1c4bd9072079cd55af1fa3d6d2ade51d276e20157"
+  },
+  {
+    "component": "suri-libnet",
+    "version": "1.3-r0",
+    "licence": "BSD-2-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libnet-1.3-r0.apk",
+    "sha256": "167c75ed234f9437c1ce0ce0e3f32e9038f72b4eb51b55baaa1744f05734a751"
+  },
+  {
+    "component": "suri-libnetfilter-log",
+    "version": "1.0.2-r2",
+    "licence": "GPL-2.0-only",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libnetfilter_log-1.0.2-r2.apk",
+    "sha256": "d8f27c59c24ee1b1ff7f081990d22913a5a5c90b16c884dd298b141672efb1b4"
+  },
+  {
+    "component": "suri-libnetfilter-queue",
+    "version": "1.0.5-r2",
+    "licence": "GPL-2.0-or-later",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libnetfilter_queue-1.0.5-r2.apk",
+    "sha256": "e4213330df668eb77ca3a96f50b4d98d45f4a9febd7a58b0813286f9c6223cf9"
+  },
+  {
+    "component": "suri-libnfnetlink",
+    "version": "1.0.2-r3",
+    "licence": "GPL-2.0-only",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libnfnetlink-1.0.2-r3.apk",
+    "sha256": "4833463e4d57216647433b927e1a5cca684be4ce8da0597610ecf03daafa0bb2"
+  },
+  {
+    "component": "suri-libpcap",
+    "version": "1.10.7-r0",
+    "licence": "BSD-3-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/libpcap-1.10.7-r0.apk",
+    "sha256": "1883aff264d8b5901f6bbc3575929ad01855e24d06557b7d0ad9762241b7e3cf"
+  },
+  {
+    "component": "suri-lz4-libs",
+    "version": "1.10.0-r1",
+    "licence": "BSD-2-Clause AND GPL-2.0-or-later",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/lz4-libs-1.10.0-r1.apk",
+    "sha256": "3ad4912ab8ecf5f6236fdb751f88243006b3a8f152684e455b781e16284dd298"
+  },
+  {
+    "component": "suri-pcre2",
+    "version": "10.49-r0",
+    "licence": "BSD-3-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/pcre2-10.49-r0.apk",
+    "sha256": "2919897914820f42a17a8d7d37df310d2dfad1c82ebe5f539cc5c765f916752a"
+  },
+  {
+    "component": "suricata",
+    "version": "8.0.8-r0",
+    "licence": "GPL-2.0-only",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/suricata-8.0.8-r0.apk",
+    "sha256": "be6ebe3159150b51d4ff44b61728c19b07e12787fa1ec0fa91586ef5add2d001"
+  },
+  {
+    "component": "suri-vectorscan",
+    "version": "5.4.12-r1",
+    "licence": "BSD-3-Clause",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/community/x86_64/vectorscan-5.4.12-r1.apk",
+    "sha256": "0a1bda202b922141b8014e1230b7fdda092640abae566ac25d319b7fe521f1f2"
+  },
+  {
+    "component": "suri-yaml",
+    "version": "0.2.5-r2",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/yaml-0.2.5-r2.apk",
+    "sha256": "c7359ffa9d0c785c3298300a1daa08b9199799748b40696ce4cd589194b57ab2"
+  },
+  {
+    "component": "suri-zlib",
+    "version": "1.4-r0",
+    "licence": "Zlib",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zlib-1.4-r0.apk",
+    "sha256": "7b05bc778b8b25cd880835b40114182bd4d1581717504d0129c810c0a14291cb"
+  },
+  {
+    "component": "suri-zstd-libs",
+    "version": "1.6.0-r1",
+    "licence": "BSD-3-Clause OR GPL-2.0-or-later",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/zstd-libs-1.6.0-r1.apk",
+    "sha256": "69243fd7b0633f20fee47ccf566ecfe2802a7a9d18700f10abc54aa8060774ab"
+  },
+  {
+    "component": "musl-arm64",
+    "version": "1.2.6-r3",
+    "licence": "MIT",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/musl-1.2.6-r3.apk",
+    "sha256": "2e17864102278d9049c3a56f1bceed9e8cf287065617e579325123443daed8a5"
+  },
+  {
+    "component": "libgcc-arm64",
+    "version": "15.2.0-r5",
+    "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libgcc-15.2.0-r5.apk",
+    "sha256": "369aaa6e9d099a737bad6dd3e6c2fe7bb1547ca26d22b94ee0411228f709b403"
+  },
+  {
+    "component": "libstdcxx-arm64",
+    "version": "15.2.0-r5",
+    "licence": "GPL-3.0-or-later WITH GCC-exception-3.1",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/libstdc++-15.2.0-r5.apk",
+    "sha256": "2302e766d4e4926038ec166ecb85837ee884576115236ddb565e3a5fca4a11d7"
+  },
+  {
+    "component": "ca-certificates-arm64",
+    "version": "20261020-r0",
+    "licence": "MPL-2.0 (trust data)",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/ca-certificates-bundle-20261020-r0.apk",
+    "sha256": "d0a573c27d337c369ad3abe3f39f09ffe67b95af23861577a8d134738375176a"
+  },
+  {
+    "component": "tzdata-arm64",
+    "version": "2026f-r0",
+    "licence": "Public-Domain",
+    "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/tzdata-2026f-r0.apk",
+    "sha256": "e439d40c8fc0bcbe5ccefc7f031e775979596c1a092200faa23136c1cb4c7116"
+  }
+]

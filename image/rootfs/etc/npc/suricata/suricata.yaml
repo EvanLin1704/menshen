@@ -1,0 +1,108 @@
+%YAML 1.1
+---
+# I1/I2 contract: passive capture only; rules are supplied by npc at runtime.
+vars:
+  address-groups:
+    HOME_NET: "[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,fc00::/7]"
+    EXTERNAL_NET: "!$HOME_NET"
+    HTTP_SERVERS: "$HOME_NET"
+    SMTP_SERVERS: "$HOME_NET"
+    SQL_SERVERS: "$HOME_NET"
+    DNS_SERVERS: "$HOME_NET"
+    TELNET_SERVERS: "$HOME_NET"
+    AIM_SERVERS: "$EXTERNAL_NET"
+    DC_SERVERS: "$HOME_NET"
+    DNP3_SERVER: "$HOME_NET"
+    DNP3_CLIENT: "$HOME_NET"
+    MODBUS_CLIENT: "$HOME_NET"
+    MODBUS_SERVER: "$HOME_NET"
+    ENIP_CLIENT: "$HOME_NET"
+    ENIP_SERVER: "$HOME_NET"
+  port-groups:
+    HTTP_PORTS: "80"
+    SHELLCODE_PORTS: "!80"
+    ORACLE_PORTS: 1521
+    SSH_PORTS: 22
+    DNP3_PORTS: 20000
+    MODBUS_PORTS: 502
+    FILE_DATA_PORTS: "[$HTTP_PORTS,110,143]"
+    FTP_PORTS: 21
+    GENEVE_PORTS: 6081
+    VXLAN_PORTS: 4789
+    TEREDO_PORTS: 3544
+    SIP_PORTS: "[5060,5061]"
+
+runmode: workers
+af-packet:
+  - interface: eth0
+    threads: 2
+    cluster-id: 99
+    cluster-type: cluster_flow
+    defrag: yes
+    use-mmap: yes
+    tpacket-v3: yes
+    ring-size: 2048
+    block-size: 1048576
+    disable-promisc: yes
+capture:
+  # Required for faithful AF_PACKET capture; restored on graceful shutdown.
+  disable-offloading: true
+
+default-rule-path: /data/suricata/rules
+rule-files:
+  - active.rules
+# Missing active.rules is a warning and starts with zero rules.
+# -T overrides this to fatal errors when npc validates a candidate ruleset.
+engine:
+  init-failure-fatal: no
+classification-file: /etc/npc/suricata/classification.config
+reference-config-file: /etc/npc/suricata/reference.config
+threshold-file: /etc/npc/suricata/threshold.config
+default-log-dir: /data/suricata/log
+outputs:
+  - fast:
+      enabled: yes
+      filename: fast.log
+      append: yes
+      filemode: 660
+      buffer-size: 0
+  - eve-log:
+      enabled: no
+  - stats:
+      enabled: no
+stats:
+  enabled: yes
+  interval: 8
+unix-command:
+  enabled: yes
+  filename: /data/suricata/run/suricata-command.socket
+logging:
+  default-log-level: info
+  outputs:
+    - console:
+        enabled: yes
+
+# Leave room for nginx, CrowdSec and rule matching on a 2 GB host.
+max-pending-packets: 1024
+defrag:
+  memcap: 16mb
+  hash-size: 4096
+  trackers: 8192
+flow:
+  memcap: 64mb
+  hash-size: 16384
+  prealloc: 10000
+stream:
+  memcap: 64mb
+  checksum-validation: no
+  reassembly:
+    memcap: 128mb
+    depth: 1mb
+host:
+  memcap: 8mb
+  hash-size: 4096
+  prealloc: 1000
+detect:
+  profile: low
+  sgh-mpm-context: auto
+  inspection-recursion-limit: 3000

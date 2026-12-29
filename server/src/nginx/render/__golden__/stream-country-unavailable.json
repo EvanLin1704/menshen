@@ -1,0 +1,14 @@
+[
+  [
+    "stream/00-access.conf",
+    "log_format npc_stream escape=json\n    '{\"time\":\"$time_iso8601\",\"clientIp\":\"$remote_addr\",'\n    '\"country\":\"\",\"streamId\":\"$npc_stream_id\",\"listenPort\":\"$server_port\",'\n    '\"protocol\":\"$protocol\",\"status\":\"$status\",\"bytesReceived\":\"$bytes_received\",\"bytesSent\":\"$bytes_sent\",'\n    '\"sessionTime\":\"$session_time\",\"upstream\":\"$upstream_addr\"}';\naccess_log /data/logs/access/stream.log npc_stream buffer=16k flush=5s;\n"
+  ],
+  [
+    "stream/00-resolver.conf",
+    "resolver 127.0.0.11 valid=30s;\nresolver_timeout 5s;\n"
+  ],
+  [
+    "stream/stream-1.conf",
+    "server {\n    listen 19022;\n    set $npc_stream_id 1;\n    include /data/nginx/stream-bans.conf;\n    allow 203.0.113.0/24;\n    allow 2001:db8::/32;\n    deny all;\n    proxy_pass \"192.0.2.10:22\";\n}\nserver {\n    listen 19022 udp;\n    set $npc_stream_id 1;\n    include /data/nginx/stream-bans.conf;\n    allow 203.0.113.0/24;\n    allow 2001:db8::/32;\n    deny all;\n    proxy_pass \"192.0.2.10:22\";\n}\n"
+  ]
+]

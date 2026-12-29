@@ -1,0 +1,12 @@
+services:
+  npc:
+    ports: !override
+      - "18080:80"
+      - "18443:443"
+      - "18443:443/udp"
+      # Admin UI on every interface, like the production default (reach the dev host from another PC).
+      - "18081:81"
+    # Lets acceptance tests reach helpers running on the host network (test upstreams, Pebble ACME server).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+# ips inherits npc's namespace and the dev port mappings; it publishes no ports.

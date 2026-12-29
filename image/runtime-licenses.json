@@ -1,0 +1,99 @@
+{
+  "BUN_MUSL": {
+    "bun/LICENSE.md": {
+      "url": "https://raw.githubusercontent.com/oven-sh/bun/bun-v1.4.5/LICENSE.md",
+      "sha256": "362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd"
+    },
+    "bun-webkit/LICENSE-LGPL-2": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-LGPL-2",
+      "sha256": "7555fa34bc131a75ca56d65c40cc1ea8f9515d23e353d4c15d58573a042f7805"
+    },
+    "bun-webkit/LICENSE-LGPL-2.1": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-LGPL-2.1",
+      "sha256": "f2b3bd09663381deb99721109d22b47af1213bb43007a8b56a06c6375c8050ce"
+    },
+    "bun-webkit/LICENSE-APPLE": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-APPLE",
+      "sha256": "0b5d3a7cc325942567373b0ecd757d07c132e0ebd7c97bfc63f7e1a76094edb4"
+    },
+    "bun-webkit/JavaScriptCore-COPYING.LIB": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/JavaScriptCore/COPYING.LIB",
+      "sha256": "5094ecb9c9dcd0eadc34f3c11511d9b5535063032bc150164ecd1a5d5a445547"
+    },
+    "bun-tinycc/COPYING": {
+      "url": "https://raw.githubusercontent.com/oven-sh/tinycc/05f0fafaa3be31e31d7b4b5c17dc60f62c991171/COPYING",
+      "sha256": "512d2d21b6b3384ba64781abb0208a1b87740bc31e2df48e2b206ddb7e4d5779"
+    }
+  },
+  "BUN_MUSL_ARM64": {
+    "bun/LICENSE.md": {
+      "url": "https://raw.githubusercontent.com/oven-sh/bun/bun-v1.4.5/LICENSE.md",
+      "sha256": "362fe32c954ec829240bd7429c53d705eef08c6bfa45ffc2d02005f857cba4dd"
+    },
+    "bun-webkit/LICENSE-LGPL-2": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-LGPL-2",
+      "sha256": "7555fa34bc131a75ca56d65c40cc1ea8f9515d23e353d4c15d58573a042f7805"
+    },
+    "bun-webkit/LICENSE-LGPL-2.1": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-LGPL-2.1",
+      "sha256": "f2b3bd09663381deb99721109d22b47af1213bb43007a8b56a06c6375c8050ce"
+    },
+    "bun-webkit/LICENSE-APPLE": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/WebCore/LICENSE-APPLE",
+      "sha256": "0b5d3a7cc325942567373b0ecd757d07c132e0ebd7c97bfc63f7e1a76094edb4"
+    },
+    "bun-webkit/JavaScriptCore-COPYING.LIB": {
+      "url": "https://raw.githubusercontent.com/oven-sh/WebKit/d6375c72affe0f70222cdcb45012b10f0bf3a9d5/Source/JavaScriptCore/COPYING.LIB",
+      "sha256": "5094ecb9c9dcd0eadc34f3c11511d9b5535063032bc150164ecd1a5d5a445547"
+    },
+    "bun-tinycc/COPYING": {
+      "url": "https://raw.githubusercontent.com/oven-sh/tinycc/05f0fafaa3be31e31d7b4b5c17dc60f62c991171/COPYING",
+      "sha256": "512d2d21b6b3384ba64781abb0208a1b87740bc31e2df48e2b206ddb7e4d5779"
+    }
+  },
+  "TINI_AMD64": {
+    "tini/LICENSE": {
+      "url": "https://raw.githubusercontent.com/krallin/tini/v0.19.0/LICENSE",
+      "sha256": "e5f46bca81266bdd511cf08018d66866870531794569c04f9b45f50dd23c28b0"
+    }
+  },
+  "TINI_ARM64": {
+    "tini/LICENSE": {
+      "url": "https://raw.githubusercontent.com/krallin/tini/v0.19.0/LICENSE",
+      "sha256": "e5f46bca81266bdd511cf08018d66866870531794569c04f9b45f50dd23c28b0"
+    }
+  },
+  "MUSL": {
+    "musl/COPYRIGHT": {
+      "url": "https://musl.libc.org/releases/musl-1.2.6.tar.gz",
+      "member": "musl-1.2.6/COPYRIGHT",
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+    }
+  },
+  "LIBGCC": {
+    "gcc/COPYING3": {
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=blob_plain;f=COPYING3;hb=refs/tags/releases/gcc-15.2.0",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "gcc/COPYING.RUNTIME": {
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=blob_plain;f=COPYING.RUNTIME;hb=refs/tags/releases/gcc-15.2.0",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    }
+  },
+  "LIBSTDCXX": {
+    "gcc/COPYING3": {
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=blob_plain;f=COPYING3;hb=refs/tags/releases/gcc-15.2.0",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    "gcc/COPYING.RUNTIME": {
+      "url": "https://gcc.gnu.org/git/?p=gcc.git;a=blob_plain;f=COPYING.RUNTIME;hb=refs/tags/releases/gcc-15.2.0",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    }
+  },
+  "CA_CERTIFICATES": {
+    "ca-certificates/MPL-2.0.txt": {
+      "url": "https://www.mozilla.org/media/MPL/2.0/index.txt",
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    }
+  }
+}

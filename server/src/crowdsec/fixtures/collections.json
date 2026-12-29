@@ -1,0 +1,20 @@
+{
+  "collections": [
+    {
+      "name": "crowdsecurity/appsec-crs",
+      "local_version": "0.8",
+      "local_path": "/data/crowdsec/collections/appsec-crs.yaml",
+      "description": "WAF: Non-Blocking OWASP Core Rule Set",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/appsec-generic-rules",
+      "local_version": "1.1",
+      "local_path": "/data/crowdsec/collections/appsec-generic-rules.yaml",
+      "description": "A collection of generic attack vectors for additional protection.",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ]
+}

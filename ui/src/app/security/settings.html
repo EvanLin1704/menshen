@@ -1,0 +1,149 @@
+@if (loading.busy() && !loaded()) { <div class="panel"><p class="loading muted" role="status">{{ 'Loading security settings…' | t: i18n.language() }}</p></div> }
+@if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+@if (loaded()) {
+<form id="security-settings" class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  @if (!permissions.admin()) { <div class="callout warning"><app-icon name="lock" /><div>{{ 'Read only. An administrator can change security settings.' | t: i18n.language() }}</div></div> }
+  <div class="stack" formGroupName="security">
+  @switch (page) {
+  @case ('waf') {
+    <div class="callout"><app-icon name="info" /><div>{{ 'Start new WAF policies in detect mode and review alerts before blocking. Allowlists bypass AppSec for their addresses.' | t: i18n.language() }}</div></div>
+    <section class="panel">
+      <div class="panel-head"><div><h2><app-icon name="shield" />{{ 'AppSec engine' | t: i18n.language() }}</h2><p>{{ 'These settings apply to all hosts. Higher paranoia levels may need exclusions.' | t: i18n.language() }}</p></div><a appButton size="sm" routerLink="/security/waf/protection"><app-icon name="list" />{{ 'WAF protection' | t: i18n.language() }}</a></div>
+      <div class="panel-body">
+        <div class="form-section split">
+          <div class="form-section-head"><h3 id="paranoia-label">{{ 'Paranoia level' | t: i18n.language() }}</h3><p>{{ 'How many OWASP CRS rules inspect each request.' | t: i18n.language() }}</p><p>{{ 'Each proxy host can override the level on its Security tab.' | t: i18n.language() }}</p></div>
+          <div class="choices four" role="radiogroup" aria-labelledby="paranoia-label">@for (level of paranoiaLevels; track level[0]) { <label class="choice"><input type="radio" formControlName="paranoiaLevel" [value]="level[0]"><strong>{{ 'Level {value1}' | t: i18n.language(): {value1: level[0]} }}</strong><small>{{ (level[1]) | t: i18n.language() }}</small></label> }</div>
+        </div>
+        <div class="form-section split">
+          <div class="form-section-head"><h3 id="failure-label">{{ 'AppSec failure action' | t: i18n.language() }}</h3><p>{{ 'What nginx does when the AppSec engine does not answer.' | t: i18n.language() }}</p></div>
+          <div class="choices two" role="radiogroup" aria-labelledby="failure-label">
+            <label class="choice"><input type="radio" formControlName="appsecFailureAction" value="passthrough"><strong>{{ 'Pass through' | t: i18n.language() }}</strong><small>{{ 'Serve the request without inspection.' | t: i18n.language() }}</small></label>
+            <label class="choice"><input type="radio" formControlName="appsecFailureAction" value="deny"><strong>{{ 'Deny' | t: i18n.language() }}</strong><small>{{ 'Refuse requests until AppSec answers again.' | t: i18n.language() }}</small></label>
+          </div>
+        </div>
+        <div class="form-section split">
+          <div class="form-section-head"><h3>{{ 'Request bodies' | t: i18n.language() }}</h3><p>{{ 'Larger bodies are passed on without body inspection.' | t: i18n.language() }}</p></div>
+          <div class="field narrow"><label for="body-limit">{{ 'Body inspection limit (bytes)' | t: i18n.language() }}</label><input id="body-limit" type="number" min="1" max="16777216" formControlName="appsecBodyLimitBytes"><p class="hint">{{ 'Up to 16 MiB. Current value: {value1}.' | t: i18n.language(): {value1: bytes(fields.appsecBodyLimitBytes.value)} }}</p><p class="error">{{ (errorFor(form, 'security.appsecBodyLimitBytes')) | t: i18n.language() }}</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="captcha">
+      <div class="panel-head"><div><h2><app-icon name="badge-check" />{{ 'Captcha' | t: i18n.language() }}</h2><p>{{ 'Hosts can answer suspicious visitors with a captcha instead of a ban.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body">
+        <label class="option"><input type="checkbox" class="switch" formControlName="captchaEnabled"><span><strong>{{ 'Configure captcha remediation' | t: i18n.language() }}</strong><small>{{ 'Visitors solve a Cloudflare Turnstile challenge before they reach the host.' | t: i18n.language() }}</small></span></label>
+        @if (fields.captchaEnabled.value) { <div class="form-grid" formGroupName="captcha">
+          <div class="field"><label for="captcha-provider">{{ 'Provider' | t: i18n.language() }}</label><select id="captcha-provider" formControlName="provider"><option value="turnstile">Cloudflare Turnstile</option></select></div>
+          <div class="field"><label for="site-key">{{ 'Site key' | t: i18n.language() }}</label><input id="site-key" autocomplete="off" spellcheck="false" class="mono" formControlName="siteKey"><p class="error">{{ (errorFor(form, 'security.captcha.siteKey')) | t: i18n.language() }}</p></div>
+        </div> }
+        @if (permissions.admin()) {
+          <div class="form-grid">
+            <div class="field"><label for="captcha-secret">{{ 'Secret key (write-only)' | t: i18n.language() }}</label><input id="captcha-secret" type="password" autocomplete="new-password" spellcheck="false" formControlName="captchaSecretKey"><p class="error">{{ (errorFor(form, 'security.captchaSecretKey')) | t: i18n.language() }}</p></div>
+          </div>
+          <p class="hint">{{ 'Leave blank to keep the stored secret. Configure a site key and secret before selecting captcha on a host.' | t: i18n.language() }}</p>
+          <label class="option"><input type="checkbox" formControlName="clearCaptchaKey"><span><strong>{{ 'Clear stored captcha secret' | t: i18n.language() }}</strong></span></label>
+        }
+      </div>
+    </section>
+  }
+  @case ('crowdsec') {
+    <section class="panel" id="community">
+      <div class="panel-head"><div><h2><app-icon name="network" />{{ 'Community and console' | t: i18n.language() }}</h2><p>{{ 'Optional sharing with the CrowdSec community and console.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body">
+        <label class="option"><input type="checkbox" class="switch" formControlName="communityBlocklist"><span><strong>{{ 'Community blocklist' | t: i18n.language() }}</strong><small>{{ 'Opt-in requires network access to CrowdSec. Enrolment may contact the CrowdSec console.' | t: i18n.language() }}</small></span></label>
+        @if (permissions.admin()) {
+          <div class="field narrow"><label for="console-key">{{ 'Console enrolment key (write-only)' | t: i18n.language() }}</label><input id="console-key" type="password" autocomplete="new-password" spellcheck="false" formControlName="consoleEnrolKey"><p class="hint">{{ 'Leave blank to keep the stored key. Stored secrets are never returned.' | t: i18n.language() }}</p><p class="error">{{ (errorFor(form, 'security.consoleEnrolKey')) | t: i18n.language() }}</p></div>
+          <label class="option"><input type="checkbox" formControlName="clearConsoleKey"><span><strong>{{ 'Clear stored console enrolment key' | t: i18n.language() }}</strong></span></label>
+        }
+      </div>
+    </section>
+  }
+  @case ('visitor-ip') {
+    <section class="panel" id="trusted-proxies">
+      <div class="panel-head"><div><h2><app-icon name="network" />{{ 'Trusted proxies' | t: i18n.language() }}</h2><p>{{ 'Proxies whose X-Forwarded-For header nginx believes.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body">
+        <ng-container formGroupName="trustedProxies">
+        <div class="form-section split">
+          <div class="form-section-head"><h3>{{ 'Manual ranges' | t: i18n.language() }}</h3><p>{{ 'Your own load balancers or tunnels in front of npc.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="manual-proxies">{{ 'Manual IPs / CIDRs' | t: i18n.language() }}</label><textarea id="manual-proxies" class="code" spellcheck="false" formControlName="manual"></textarea><p class="hint">{{ 'One literal IP or CIDR per line. X-Forwarded-For is trusted only from configured ranges.' | t: i18n.language() }}</p></div>
+        </div>
+        <div class="form-section split">
+          <div class="form-section-head"><h3>Cloudflare</h3><p>{{ 'For hosts that sit behind the Cloudflare proxy.' | t: i18n.language() }}</p></div>
+          <div class="stack tight">
+            <label class="option"><input type="checkbox" class="switch" formControlName="cloudflare"><span><strong>{{ 'Trust Cloudflare proxies' | t: i18n.language() }}</strong>@if (proxies(); as proxies) { <small>{{ 'Cloudflare ranges: {value1} · Last updated: {value2}' | t: i18n.language(): {value1: (i18n.number(proxies.cloudflareCount)), value2: ((proxies.cloudflareUpdatedAt | localDate: i18n.language()) ?? ('Never' | t: i18n.language()))} }}</small> }</span></label>
+            @if (permissions.admin()) { <div><button appButton type="button" size="sm" [disabled]="state.busy()" (click)="update('trusted-proxies')"><app-icon name="refresh-cw" />{{ 'Refresh Cloudflare ranges' | t: i18n.language() }}</button></div> }
+          </div>
+        </div>
+        </ng-container>
+        <div class="form-section split">
+          <div class="form-section-head"><h3>{{ 'PROXY protocol' | t: i18n.language() }}</h3><p>{{ 'For load balancers that pass on the visitor address this way.' | t: i18n.language() }}</p></div>
+          <label class="option"><input type="checkbox" class="switch" formControlName="proxyProtocolIn"><span><strong>{{ 'Accept PROXY protocol on HTTP/TLS listeners' | t: i18n.language() }}</strong><small>{{ 'The upstream load balancer must speak PROXY protocol on ports 80/443 when enabled.' | t: i18n.language() }}</small></span></label>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="geoip" formGroupName="geoip">
+      <div class="panel-head"><div><h2><app-icon name="globe" />GeoIP</h2><p>{{ 'Country lookups for the per-host GeoIP policies.' | t: i18n.language() }}</p></div>@if (permissions.admin()) { <button appButton type="button" [disabled]="state.busy()" (click)="update('geoip')"><app-icon name="download" />{{ (updating() === 'geoip' ? 'Downloading…' : 'Download / Update database') | t: i18n.language() }}</button> }</div>
+      <div class="panel-body">
+        <label class="option"><input type="checkbox" class="switch" formControlName="enabled"><span><strong>{{ 'Enable GeoIP' | t: i18n.language() }}</strong><small>{{ 'Country policies are configured per host. A missing database causes geo rules to be skipped.' | t: i18n.language() }}</small></span></label>
+        @if (geo(); as geo) { <dl class="kv">
+          <dt>{{ 'Source' | t: i18n.language() }}</dt><dd>{{ geo.source === 'dbip-lite' ? 'DB-IP Lite' : geo.source }}</dd>
+          <dt>{{ 'Database' | t: i18n.language() }}</dt><dd><span class="status" [class.on]="geo.available" [class.warning]="!geo.available">{{ (geo.available ? 'Available' : 'Unavailable') | t: i18n.language() }}</span></dd>
+          <dt>{{ 'Edition' | t: i18n.language() }}</dt><dd>{{ geo.edition ?? ('None' | t: i18n.language()) }}</dd>
+          <dt>{{ 'Last updated' | t: i18n.language() }}</dt><dd>{{ ((geo.updatedAt | localDate: i18n.language()) ?? 'Never') | t: i18n.language() }}</dd>
+        </dl> }
+        @if (updating() === 'geoip') { <div class="callout" role="status"><app-icon name="clock" /><div>{{ 'Downloading the database. This can take a few minutes.' | t: i18n.language() }}</div></div> }
+        <p class="hint">{{ 'IP geolocation by' | t: i18n.language() }} <a href="https://db-ip.com/" target="_blank" rel="noopener noreferrer">DB-IP</a>{{ '. DB-IP Lite data is licensed under' | t: i18n.language() }} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{{ 'Creative Commons Attribution 4.0' | t: i18n.language() }}</a>{{ '.' | t: i18n.language() }}</p>
+      </div>
+    </section>
+    <section class="panel" id="log-privacy">
+      <div class="panel-head"><div><h2><app-icon name="file-text" />{{ 'IP addresses in logs' | t: i18n.language() }}</h2><p>{{ 'How visitor addresses are written to the access log.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body options">
+        <label class="option"><input type="checkbox" class="switch" formControlName="privacyLogging"><span><strong>{{ 'Anonymise IP addresses in JSON access logs' | t: i18n.language() }}</strong><small>{{ 'CrowdSec retains real addresses in its separate, rotated access log.' | t: i18n.language() }}</small></span></label>
+      </div>
+    </section>
+  }
+  @case ('admin') {
+    <section class="panel" id="admin-host" formGroupName="adminHost">
+      <div class="panel-head"><div><h2><app-icon name="lock-keyhole" />{{ 'Admin host' | t: i18n.language() }}</h2><p>{{ 'Reach this admin UI on your own domain through nginx, with TLS.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body">
+        <div class="form-section split">
+          <div class="form-section-head"><h3>{{ 'Address' | t: i18n.language() }}</h3><p>{{ 'The domain that serves the admin UI.' | t: i18n.language() }}</p></div>
+          <div class="stack">
+            <label class="option"><input type="checkbox" class="switch" formControlName="enabled"><span><strong>{{ 'Serve administration through nginx' | t: i18n.language() }}</strong></span></label>
+            <div class="field"><label for="admin-domain">{{ 'Domain name' | t: i18n.language() }}</label><input id="admin-domain" formControlName="domainName" spellcheck="false" autocomplete="off" [placeholder]="'admin.example.com' | t: i18n.language()"><p class="error">{{ (errorFor(form, 'security.adminHost.domainName')) | t: i18n.language() }}</p></div>
+            <label class="option"><input type="checkbox" class="switch" formControlName="http3"><span><strong>HTTP/3</strong></span></label>
+          </div>
+        </div>
+        <div class="form-section split">
+          <div class="form-section-head"><h3>TLS</h3><p>{{ 'Only issued server certificates covering this domain are selectable.' | t: i18n.language() }}</p></div>
+          <div class="stack">
+            <div class="field"><label for="admin-certificate">{{ 'TLS certificate' | t: i18n.language() }}</label><select id="admin-certificate" formControlName="certificateId"><option [ngValue]="null">{{ 'None' | t: i18n.language() }}</option>@if (missingServerSelection()) { <option [ngValue]="fields.adminHost.controls.certificateId.value" disabled>{{ 'Current certificate is unavailable or does not cover this domain' | t: i18n.language() }}</option> }@for (certificate of serverCertificates(); track certificate.id) { <option [ngValue]="certificate.id">{{ certificate.name }}</option> }</select><p class="error">{{ (errorFor(form, 'security.adminHost.certificateId')) | t: i18n.language() }}</p></div>
+            <div class="field"><label for="admin-ca">{{ 'Client CA' | t: i18n.language() }}</label><select id="admin-ca" formControlName="clientCaCertificateId"><option [ngValue]="null">{{ 'No client certificate required' | t: i18n.language() }}</option>@if (missingCaSelection()) { <option [ngValue]="fields.adminHost.controls.clientCaCertificateId.value" disabled>{{ 'Current client CA is unavailable' | t: i18n.language() }}</option> }@for (certificate of clientCas(); track certificate.id) { <option [ngValue]="certificate.id">{{ certificate.name }}</option> }</select></div>
+            @if (certificateWarning()) { <div class="callout warning" role="status"><app-icon name="triangle-alert" /><div>{{ (certificateWarning()) | t: i18n.language() }}</div></div> }
+          </div>
+        </div>
+        <div class="form-section split">
+          <div class="form-section-head"><h3>{{ 'Access' | t: i18n.language() }}</h3><p>{{ 'Limit who can reach the admin host.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="admin-cidrs">{{ 'Allowed IPs / CIDRs' | t: i18n.language() }}</label><textarea id="admin-cidrs" class="code" spellcheck="false" formControlName="allowCidrs"></textarea><p class="hint">{{ 'One IP or CIDR per line. An empty list permits all addresses.' | t: i18n.language() }}</p></div>
+        </div>
+        <div class="callout"><app-icon name="shield-check" /><div>{{ 'WAF block mode and the relaxed rate-limit preset always apply. The direct admin listener remains available.' | t: i18n.language() }}</div></div>
+      </div>
+    </section>
+    <section class="panel" id="sign-in">
+      <div class="panel-head"><div><h2><app-icon name="key-round" />{{ 'Admin sign-in' | t: i18n.language() }}</h2><p>{{ 'How users sign in to this admin UI.' | t: i18n.language() }}</p></div></div>
+      <div class="panel-body options">
+        <label class="option"><input type="checkbox" class="switch" formControlName="passkeyLogin"><span><strong>{{ 'Allow passkeys to replace password sign-in' | t: i18n.language() }}</strong><small>{{ 'Passkeys can still be used after a password as a second factor when this is disabled.' | t: i18n.language() }}</small></span></label>
+      </div>
+    </section>
+  }
+  }
+  </div>
+  <app-form-errors [form]="form" />
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  <app-apply-result [result]="state.apply()" />
+  @if (permissions.admin()) { <div class="save-bar" [class.inline]="page === 'crowdsec'">
+    <span class="state">{{ (form.dirty ? 'Unsaved changes' : 'All changes are saved') | t: i18n.language() }}</span>
+    @if (form.dirty) { <button appButton type="button" variant="ghost" [disabled]="state.busy()" (click)="revert()">{{ 'Discard' | t: i18n.language() }}</button> }
+    <button appButton type="submit" variant="primary" [disabled]="form.invalid || state.busy() || blockedByCertificate()">{{ (state.busy() && updating() === null ? 'Saving…' : 'Save settings') | t: i18n.language() }}</button>
+  </div> }
+</form>
+}

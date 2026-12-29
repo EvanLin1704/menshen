@@ -1,0 +1,185 @@
+<div class="page">
+  <app-page-header [title]="heading.title" [description]="heading.description" />
+
+  <section class="panel profile" [attr.aria-label]="'Your profile' | t: i18n.language()">
+    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+    <div class="identity">
+      <div class="name-row"><h2>{{ auth.session.user()?.name }}</h2>@if (auth.session.role(); as role) { <app-badge [tone]="roleTones[role]">{{ (roleLabels[role]) | t: i18n.language() }}</app-badge> }</div>
+      <p class="muted">{{ auth.session.user()?.email }}</p>
+      @if (auth.session.role() === 'admin') { <p class="hint">{{ 'Change your name or email in Users.' | t: i18n.language() }}</p> }
+      @else { <p class="hint">{{ 'Ask an administrator to change your name or email in Users.' | t: i18n.language() }}</p> }
+    </div>
+    <div class="prefs">
+      @if (auth.session.role() === 'admin') { <a appButton size="sm" routerLink="/users"><app-icon name="users" />{{ 'Open Users' | t: i18n.language() }}</a> }
+      <div class="language"><app-language-switch /><p class="hint">{{ 'Saved in this browser only.' | t: i18n.language() }}</p></div>
+    </div>
+  </section>
+
+  <div class="page-grid methods">
+    <section class="panel method" aria-labelledby="password-title">
+      <div class="method-head"><span class="method-icon"><app-icon name="lock-keyhole" /></span><div class="method-text"><h2 id="password-title">{{ 'Password' | t: i18n.language() }}</h2><p>{{ 'Changing it signs out every other session.' | t: i18n.language() }}</p></div></div>
+      <div class="method-foot"><button appButton type="button" (click)="openPassword()"><app-icon name="key-round" />{{ 'Change password' | t: i18n.language() }}</button></div>
+    </section>
+
+    <section class="panel method" aria-labelledby="totp-title">
+      <div class="method-head"><span class="method-icon" [class.on]="auth.session.totpEnabled()"><app-icon name="shield-check" /></span><div class="method-text">
+        <div class="title-row"><h2 id="totp-title">{{ 'Two-step verification' | t: i18n.language() }}</h2>@if (auth.session.totpEnabled()) { <app-badge tone="success">{{ 'On' | t: i18n.language() }}</app-badge> } @else { <app-badge>{{ 'Off' | t: i18n.language() }}</app-badge> }</div>
+        <p>{{ (auth.session.totpEnabled() ? 'Sign-in asks for a code from your authenticator app.' : 'Protect your account with a time-based authenticator.') | t: i18n.language() }}</p></div></div>
+      <div class="method-foot">
+        @if (auth.session.totpEnabled()) { <button appButton type="button" variant="danger-ghost" (click)="openDisable()"><app-icon name="circle-off" />{{ 'Turn off' | t: i18n.language() }}</button> }
+        @else { <button appButton type="button" variant="primary" (click)="openTotp()"><app-icon name="shield-check" />{{ 'Set up authenticator' | t: i18n.language() }}</button> }
+      </div>
+    </section>
+
+    <section class="panel method" aria-labelledby="passkeys-title">
+      <div class="method-head"><span class="method-icon" [class.on]="passkeys().length > 0"><app-icon name="key-round" /></span><div class="method-text">
+        <div class="title-row"><h2 id="passkeys-title">{{ 'Passkeys' | t: i18n.language() }}</h2>@if (passkeys().length) { <app-badge tone="success">{{ i18n.number(passkeys().length) }}</app-badge> }</div>
+        <p>{{ 'Sign in with a device PIN, fingerprint or security key instead of a password.' | t: i18n.language() }}</p></div></div>
+      @if (passkeyLoading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (passkeyLoading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="loadPasskeys()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+      @if (passkeyActions.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (passkeyActions.error()) | t: i18n.language() }}</div></div> }
+      @if (passkeys().length) {
+        <ul class="keys" [attr.aria-label]="'Passkeys' | t: i18n.language()">@for (item of passkeys(); track item.id) {
+          <li><div class="cell-main"><strong>{{ item.name }}</strong><small>{{ 'Added {date}' | t: i18n.language(): {date: (item.createdAt | localDate: i18n.language())} }} · @if (item.lastUsedAt) { {{ 'used {when}' | t: i18n.language(): {when: relative(item.lastUsedAt)} }} } @else { {{ 'never used' | t: i18n.language() }} }</small></div>
+            <div class="row-actions">
+              <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="passkeyActions.busy()" [attr.aria-label]="'Rename {name}' | t: i18n.language(): {name: item.name}" [title]="'Rename' | t: i18n.language()" (click)="editPasskey(item)"><app-icon name="pencil" /></button>
+              <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="passkeyActions.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: item.name}" [title]="'Delete' | t: i18n.language()" (click)="removePasskey(item)"><app-icon name="trash-2" /></button>
+            </div></li>
+        }</ul>
+      } @else if (!passkeyLoading.busy() && !passkeyLoading.error()) { <p class="faint none">{{ 'No passkeys registered.' | t: i18n.language() }}</p> }
+      @if (!passkeysAvailable) { <p class="hint">{{ 'Registering a passkey requires a supported browser and HTTPS (or localhost).' | t: i18n.language() }}</p> }
+      <div class="method-foot"><button appButton type="button" [disabled]="!passkeysAvailable || passkeys().length >= 100" (click)="openPasskey()"><app-icon name="plus" />{{ 'Add passkey' | t: i18n.language() }}</button></div>
+    </section>
+  </div>
+
+  <section class="stack tokens" aria-labelledby="tokens-title">
+    <div class="section-head">
+      <div><h2 id="tokens-title">{{ 'Personal API tokens' | t: i18n.language() }}</h2><p>{{ 'For scripts and automation. A token acts with your role; read and write access are chosen separately.' | t: i18n.language() }}</p></div>
+      <button appButton type="button" (click)="openToken()"><app-icon name="plus" />{{ 'Create token' | t: i18n.language() }}</button>
+    </div>
+    @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+    @if (tokenActions.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokenActions.error()) | t: i18n.language() }}</div></div> }
+    <app-data-table class="stacked" [caption]="'API tokens' | t: i18n.language()" [columns]="6" emptyIcon="key-round" [empty]="tokens().length === 0" [emptyMessage]="(loading.busy() ? 'Loading…' : 'No API tokens.') | t: i18n.language()" [emptyHint]="(loading.busy() ? '' : 'Create one when a script needs to call the API.') | t: i18n.language()">
+      <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Name' | t: i18n.language() }}</th><th scope="col">{{ 'Token' | t: i18n.language() }}</th><th scope="col">{{ 'Scopes' | t: i18n.language() }}</th><th scope="col">{{ 'Expires' | t: i18n.language() }}</th><th scope="col">{{ 'Last used' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+      <ng-container table-rows>@for (item of tokens(); track item.id) {
+        <tr class="t-row">
+          <td><div class="cell-main"><strong>{{ item.name }}</strong><small>{{ 'Created {date}' | t: i18n.language(): {date: (item.createdAt | localDate: i18n.language())} }}</small></div></td>
+          <td class="c-hide"><code class="mono">{{ item.prefix }}…</code></td>
+          <td><div class="chips">@for (scope of item.scopes; track scope) { <app-badge [tone]="scope === 'write' ? 'warning' : 'info'">{{ (scopeLabels[scope]) | t: i18n.language() }}</app-badge> }</div></td>
+          <td><div class="cell-main"><span class="nowrap">{{ item.expiresAt | localDate: i18n.language() }}</span>@if (expired(item)) { <small class="danger-text">{{ 'Expired' | t: i18n.language() }}</small> } @else if (expiresSoon(item)) { <small class="warning-text">{{ 'Expires {when}' | t: i18n.language(): {when: relative(item.expiresAt)} }}</small> }</div></td>
+          <td class="c-hide">@if (item.lastUsedAt) { <span [title]="item.lastUsedAt | localDate: i18n.language()">{{ relative(item.lastUsedAt) }}</span> } @else { <span class="faint">{{ 'Never' | t: i18n.language() }}</span> }</td>
+          <td class="actions c-act"><div class="row-actions"><button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="tokenActions.busy()" [attr.aria-label]="'Revoke {name}' | t: i18n.language(): {name: item.name}" [title]="'Revoke' | t: i18n.language()" (click)="revoke(item)"><app-icon name="trash-2" /></button></div></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+    @if (total() > 50) { <app-pagination [page]="page()" [total]="total()" [busy]="loading.busy() || tokenActions.busy()" (changed)="load($event)" /> }
+  </section>
+</div>
+
+<app-dialog #passwordDialog dialogId="password-dialog" [title]="'Change password' | t: i18n.language()" [subtitle]="'Other sessions are signed out after the change.' | t: i18n.language()" (dismissed)="password.reset()">
+  <form id="password-form" class="form-stack" [formGroup]="password" (ngSubmit)="changePassword()" novalidate>
+    <div class="field"><label for="account-password-currentPassword">{{ 'Current password' | t: i18n.language() }}</label><input id="account-password-currentPassword" type="password" autocomplete="current-password" formControlName="currentPassword"><p class="error">{{ (errorFor(password, 'currentPassword')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="account-password-newPassword">{{ 'New password' | t: i18n.language() }}</label><input id="account-password-newPassword" type="password" autocomplete="new-password" formControlName="newPassword"><p class="error">{{ (errorFor(password, 'newPassword')) | t: i18n.language() }}</p><p class="hint">{{ (rules.Password) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="account-password-repeat">{{ 'Repeat new password' | t: i18n.language() }}</label><input id="account-password-repeat" type="password" autocomplete="new-password" formControlName="repeatPassword"><p class="error">{{ (errorFor(password, 'repeatPassword')) | t: i18n.language() }}</p></div>
+    @if (passwordState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (passwordState.error()) | t: i18n.language() }}</div></div> }
+  </form>
+  <div dialog-actions>
+    <button appButton type="button" (click)="passwordDialog.close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="password-form" variant="primary" [disabled]="passwordState.busy()">{{ (passwordState.busy() ? 'Saving…' : 'Change password') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>
+
+<app-dialog #totpDialog dialogId="totp-dialog" size="md" [title]="(recoveryCodes().length ? 'Save your recovery codes' : 'Set up two-step verification') | t: i18n.language()" [canClose]="closeTotp" (dismissed)="totpClosed()">
+  @if (recoveryCodes().length) {
+    <section class="form-stack recovery" [attr.aria-label]="'Recovery codes' | t: i18n.language()">
+      <div class="callout success"><app-icon name="circle-check" /><div><strong>{{ 'Two-step verification is on.' | t: i18n.language() }}</strong><span>{{ 'These codes are shown once. Store them securely; each can be used once.' | t: i18n.language() }}</span></div></div>
+      <ol class="codes">@for (code of recoveryCodes(); track code) { <li><code>{{ code }}</code></li> }</ol>
+      <div class="row"><button appButton type="button" [disabled]="state.busy()" (click)="copy(recoveryCodes().join('\n'), state, codesCopied)"><app-icon [name]="codesCopied() ? 'check' : 'copy'" />{{ 'Copy codes' | t: i18n.language() }}</button><span class="hint">{{ 'Use a code instead of the app if you lose your phone.' | t: i18n.language() }}</span></div>
+    </section>
+  } @else if (enrollment(); as factor) {
+    <div class="enroll">
+      <div class="qr"><app-qr-code [text]="factor.otpauthUrl" /></div>
+      <ol class="enroll-steps">
+        <li><strong>{{ 'Scan the QR code with your authenticator app.' | t: i18n.language() }}</strong><span class="hint">{{ 'Any app that supports time-based codes (TOTP) works.' | t: i18n.language() }}</span></li>
+        <li><strong>{{ 'Or enter this secret by hand:' | t: i18n.language() }}</strong><div class="secret-row"><code class="secret grouped">@for (line of secretLines(factor.secret); track $index) { <span>{{ line }}</span> }</code><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Copy secret' | t: i18n.language()" [title]="'Copy secret' | t: i18n.language()" (click)="copy(factor.secret, state)"><app-icon name="copy" /></button></div></li>
+        <li><form id="totp-form" class="field" [formGroup]="confirm" (ngSubmit)="confirmTotp()" novalidate><label for="account-confirm-code">{{ 'Enter the six-digit code from the app' | t: i18n.language() }}</label><input id="account-confirm-code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" spellcheck="false" formControlName="code"><p class="error">{{ (errorFor(confirm, 'code')) | t: i18n.language() }}</p></form></li>
+      </ol>
+    </div>
+  } @else if (state.busy()) { <p class="loading muted" role="status">{{ 'Preparing your authenticator secret…' | t: i18n.language() }}</p> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}@if (!enrollment() && !recoveryCodes().length) { <div><button appButton type="button" size="sm" (click)="enroll()">{{ 'Retry' | t: i18n.language() }}</button></div> }</div></div> }
+  <div dialog-actions>
+    @if (recoveryCodes().length) { <button appButton type="button" variant="primary" (click)="finishTotp()"><app-icon name="check" />{{ 'I saved them' | t: i18n.language() }}</button> }
+    @else {
+      <button appButton type="button" (click)="totpDialog.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+      <button appButton type="submit" form="totp-form" variant="primary" [disabled]="state.busy() || !enrollment()">{{ (state.busy() ? 'Checking…' : 'Verify and turn on') | t: i18n.language() }}</button>
+    }
+  </div>
+</app-dialog>
+
+<app-dialog #disableDialog dialogId="totp-disable-dialog" [title]="'Turn off two-step verification' | t: i18n.language()" (dismissed)="disable.reset()">
+  <form id="totp-disable-form" class="form-stack" [formGroup]="disable" (ngSubmit)="disableTotp()" novalidate>
+    <div class="callout warning"><app-icon name="triangle-alert" /><div>{{ 'TOTP is enabled. Disabling it requires your password and a fresh authenticator code.' | t: i18n.language() }}</div></div>
+    <div class="field"><label for="account-disable-password">{{ 'Current password' | t: i18n.language() }}</label><input id="account-disable-password" type="password" autocomplete="current-password" formControlName="password"><p class="error">{{ (errorFor(disable, 'password')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="account-disable-code">{{ 'Authentication code' | t: i18n.language() }}</label><input id="account-disable-code" class="code-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" formControlName="code"><p class="error">{{ (errorFor(disable, 'code')) | t: i18n.language() }}</p></div>
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  </form>
+  <div dialog-actions>
+    <button appButton type="button" (click)="disableDialog.close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="totp-disable-form" variant="danger" [disabled]="state.busy()">{{ (state.busy() ? 'Turning off…' : 'Turn off') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>
+
+<app-dialog #passkeyDialog dialogId="passkey-dialog" [title]="'Add a passkey' | t: i18n.language()" (dismissed)="passkeyForm.reset()">
+  <form id="passkey-form" class="form-stack" [formGroup]="passkeyForm" (ngSubmit)="registerPasskey()" novalidate>
+    <p class="muted">{{ 'Use a device PIN, fingerprint, or security key to sign in. Passkeys belong to the hostname where you register them.' | t: i18n.language() }}</p>
+    <div class="field"><label for="passkey-name">{{ 'Passkey name' | t: i18n.language() }}</label><input id="passkey-name" type="text" autocomplete="off" formControlName="name" [placeholder]="'For example: Work laptop' | t: i18n.language()"><p class="error">{{ (errorFor(passkeyForm, 'name')) | t: i18n.language() }}</p><p class="hint">{{ 'Your browser asks you to confirm with the device after you continue.' | t: i18n.language() }}</p></div>
+    @if (passkeyState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (passkeyState.error()) | t: i18n.language() }}</div></div> }
+  </form>
+  <div dialog-actions>
+    <button appButton type="button" (click)="passkeyDialog.close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="passkey-form" variant="primary" [disabled]="passkeyState.busy() || passkeys().length >= 100">{{ (passkeyState.busy() ? 'Waiting for the device…' : 'Register passkey') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>
+
+<app-dialog #renameDialog dialogId="passkey-rename-dialog" [title]="'Rename passkey' | t: i18n.language()" [subtitle]="editingPasskey()?.name ?? ''" (dismissed)="editingPasskey.set(null)">
+  <form id="passkey-rename-form" class="form-stack" [formGroup]="passkeyRename" (ngSubmit)="renamePasskey()" [attr.aria-label]="'Rename passkey' | t: i18n.language()" novalidate>
+    <div class="field"><label for="passkey-rename">{{ 'New name' | t: i18n.language() }}</label><input id="passkey-rename" type="text" autocomplete="off" formControlName="name"><p class="error">{{ (errorFor(passkeyRename, 'name')) | t: i18n.language() }}</p></div>
+    @if (passkeyState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (passkeyState.error()) | t: i18n.language() }}</div></div> }
+  </form>
+  <div dialog-actions>
+    <button appButton type="button" (click)="renameDialog.close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="passkey-rename-form" variant="primary" [disabled]="passkeyState.busy()">{{ 'Save name' | t: i18n.language() }}</button>
+  </div>
+</app-dialog>
+
+<app-dialog #tokenDialog dialogId="token-dialog" size="md" [title]="(token() ? 'Copy your new token' : 'Create API token') | t: i18n.language()" [canClose]="closeToken" (dismissed)="tokenClosed()">
+  @if (token()) {
+    <section class="form-stack" [attr.aria-label]="'New API token' | t: i18n.language()">
+      <div class="callout success"><app-icon name="circle-check" /><div><strong>{{ 'Token created.' | t: i18n.language() }}</strong><span>{{ 'Copy this token now. It is shown only once.' | t: i18n.language() }}</span></div></div>
+      <div class="secret-row"><code class="secret">{{ token() }}</code><button appButton type="button" [disabled]="tokenState.busy()" (click)="copy(token(), tokenState, tokenCopied)"><app-icon [name]="tokenCopied() ? 'check' : 'copy'" />{{ 'Copy token' | t: i18n.language() }}</button></div>
+      <p class="hint">{{ 'Send it in the Authorization header as a bearer token.' | t: i18n.language() }}</p>
+      @if (tokenState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokenState.error()) | t: i18n.language() }}</div></div> }
+    </section>
+  } @else {
+    <form id="token-form" class="form-stack" [formGroup]="tokenForm" (ngSubmit)="createToken()" novalidate>
+      <p class="muted">{{ 'Tokens inherit your role. Expiry is required and must be within 365 days. Read and write scopes are independent.' | t: i18n.language() }}</p>
+      <div class="field"><label for="account-tokenForm-name">{{ 'Token name' | t: i18n.language() }}</label><input id="account-tokenForm-name" type="text" autocomplete="off" formControlName="name" [placeholder]="'For example: Backup script' | t: i18n.language()"><p class="error">{{ (errorFor(tokenForm, 'name')) | t: i18n.language() }}</p></div>
+      <div class="field"><label for="token-expiry">{{ 'Expires at (local time)' | t: i18n.language() }}</label>
+        <div class="expiry"><input id="token-expiry" type="datetime-local" formControlName="expiresAt"><div class="presets" role="group" [attr.aria-label]="'Quick expiry' | t: i18n.language()">@for (preset of expiryPresets; track preset.days) { <button appButton type="button" variant="ghost" size="sm" (click)="setExpiry(preset.days)">{{ (preset.label) | t: i18n.language() }}</button> }</div></div>
+        <p class="error">{{ (errorFor(tokenForm, 'expiresAt')) | t: i18n.language() }}</p></div>
+      <fieldset class="field"><legend class="field-label">{{ 'Scopes' | t: i18n.language() }}</legend>
+        <div class="options scopes">
+          <label class="option option-card"><input type="checkbox" class="switch" [checked]="hasScope('read')" (change)="toggleScope('read', $event)"><span><strong>{{ 'Read' | t: i18n.language() }}</strong><small>{{ 'Read data (GET requests).' | t: i18n.language() }}</small></span></label>
+          <label class="option option-card"><input type="checkbox" class="switch" [checked]="hasScope('write')" (change)="toggleScope('write', $event)"><span><strong>{{ 'Write' | t: i18n.language() }}</strong><small>{{ 'Make changes (POST, PATCH and DELETE requests).' | t: i18n.language() }}</small></span></label>
+        </div>
+        <p class="error">{{ (errorFor(tokenForm, 'scopes')) | t: i18n.language() }}</p></fieldset>
+      @if (tokenState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokenState.error()) | t: i18n.language() }}</div></div> }
+    </form>
+  }
+  <div dialog-actions>
+    @if (token()) { <button appButton type="button" variant="primary" (click)="finishToken()">{{ 'I saved it' | t: i18n.language() }}</button> }
+    @else {
+      <button appButton type="button" (click)="tokenDialog.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+      <button appButton type="submit" form="token-form" variant="primary" [disabled]="tokenState.busy()">{{ (tokenState.busy() ? 'Creating…' : 'Create token') | t: i18n.language() }}</button>
+    }
+  </div>
+</app-dialog>

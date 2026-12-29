@@ -1,0 +1,44 @@
+<div class="page">
+  <app-page-header [title]="header.title" [description]="header.description">
+    <button appButton type="button" [disabled]="loading()" (click)="load()"><app-icon name="rotate-cw" [class.spin]="loading()" />{{ 'Refresh' | t: i18n.language() }}</button>
+  </app-page-header>
+  <div class="toolbar filters">
+    <div class="segmented" role="radiogroup" [attr.aria-label]="'Range' | t: i18n.language()">@for (option of ranges; track option) { <label><input type="radio" name="metrics-range" [value]="option" [checked]="option === range()" (change)="changeRange(option)"><span>{{ option | t: i18n.language() }}</span></label> }</div>
+    <div class="host-filter"><app-icon name="globe" /><select id="metrics-host" [attr.aria-label]="'Host' | t: i18n.language()" #hostSelect (change)="changeHost(hostSelect.value)"><option value="" [selected]="hostId() === ''">{{ 'All hosts' | t: i18n.language() }}</option>@for (host of hosts(); track host.hostId) { <option [value]="host.hostId" [selected]="host.hostId === hostId()">{{ hostName(host) }} · {{ host.hostId }}</option> }</select></div>
+    <span class="spacer"></span>
+    @if (period()) { <span class="period faint">{{ period() }}</span> }
+  </div>
+  @if (error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (error()) | t: i18n.language() }}</div></div> }
+  <div class="stats totals" role="group" [class.busy]="loading() && data()" [attr.aria-label]="'Totals for the range' | t: i18n.language()">
+    @let sum = totals();
+    <div class="stat"><span class="label">{{ 'Requests' | t: i18n.language() }}</span><span class="value">{{ data() ? i18n.number(sum.requests) : '—' }}</span><span class="sub">{{ '{value1} hosts with traffic' | t: i18n.language(): {value1: i18n.number(activeHosts())} }}</span></div>
+    <div class="stat"><span class="label">4xx</span><span class="value">{{ data() ? i18n.number(sum.s4xx) : '—' }}</span><span class="sub">{{ '{value1} of requests' | t: i18n.language(): {value1: share(sum.s4xx, sum.requests)} }}</span></div>
+    <div class="stat"><span class="label">5xx</span><span class="value">{{ data() ? i18n.number(sum.s5xx) : '—' }}</span><span class="sub">{{ '{value1} of requests' | t: i18n.language(): {value1: share(sum.s5xx, sum.requests)} }}</span></div>
+    <div class="stat"><span class="label">{{ 'Stopped' | t: i18n.language() }}</span><span class="value">{{ data() ? i18n.number(sum.stopped) : '—' }}</span><span class="sub">{{ '{value1} of requests' | t: i18n.language(): {value1: share(sum.stopped, sum.requests)} }}</span></div>
+    <div class="stat"><span class="label">{{ 'Bytes sent' | t: i18n.language() }}</span><span class="value">{{ data() ? bytes(sum.bytes) : '—' }}</span><span class="sub">{{ (range()) | t: i18n.language() }}</span></div>
+  </div>
+  <div class="charts">@for (chart of charts(); track chart.title) { <app-chart [title]="(chart.title) | t: i18n.language()" [unit]="chart.unit" [times]="times()" [series]="chart.series" [area]="chart.unit !== 'ms'" [loading]="loading()" /> }</div>
+  <p class="note"><app-icon name="info" /><span>{{ '≈ p95 uses request-time buckets. Values above 5,000 ms are shown as > 5,000 ms. Stopped requests may also appear in 4xx or 5xx. Gaps mean no sample.' | t: i18n.language() }}</span></p>
+  <section class="stack tight">
+    <div class="section-head"><h2>{{ 'Per-host summary' | t: i18n.language() }}</h2><span class="muted">{{ '{value1} traffic by host' | t: i18n.language(): {value1: ((range()) | t: i18n.language())} }}</span></div>
+    <app-data-table [class.busy]="loading() && data()" [caption]="'{value1} traffic by host' | t: i18n.language(): {value1: ((range()) | t: i18n.language())}" [empty]="!(data()?.summaries ?? []).length" [columns]="8" emptyIcon="activity" [emptyMessage]="(loading() ? 'Loading metrics…' : 'No hosts in this range.') | t: i18n.language()">
+      <ng-container table-header><tr class="head"><th scope="col">{{ 'Host' | t: i18n.language() }}</th><th scope="col" class="num">{{ 'Requests' | t: i18n.language() }}</th><th scope="col" class="num">{{ '5xx ratio' | t: i18n.language() }}</th><th scope="col" class="num">{{ 'Stopped' | t: i18n.language() }}</th><th scope="col" class="num">{{ 'Bytes sent' | t: i18n.language() }}</th><th scope="col" class="num">≈ p95</th><th scope="col">{{ 'Requests over time' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+      <ng-container table-rows>@for (host of data()?.summaries ?? []; track host.hostId) {
+        <tr class="host-row">
+          <td class="host"><div class="cell-main"><strong>{{ hostName(host) }}</strong><small class="mono">{{ host.hostId }}</small></div></td>
+          <td class="num" [attr.data-label]="'Requests' | t: i18n.language()">{{ i18n.number(host.requests) }}</td>
+          <td class="num" [attr.data-label]="'5xx ratio' | t: i18n.language()">{{ i18n.number(host.s5xxRatio, {style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2}) }}</td>
+          <td class="num" [attr.data-label]="'Stopped' | t: i18n.language()">{{ i18n.number(host.stopped) }}</td>
+          <td class="num" [attr.data-label]="'Bytes sent' | t: i18n.language()">{{ bytes(host.bytes) }}</td>
+          <td class="num" data-label="≈ p95">@if (host.p95Ms === null) { <span class="faint">—</span> } @else { {{ host.p95Overflow ? '> ' : '≈ ' }}{{ i18n.number(host.p95Ms) }} {{ 'ms' }} }</td>
+          <td class="trend" [attr.data-label]="'Requests over time' | t: i18n.language()"><app-sparkline [values]="sparkline(host.sparkline)" [label]="'{host}: requests over time' | t: i18n.language(): {host: hostName(host)}" /></td>
+          <td class="actions"><div class="row-actions">@if (hostId() === host.hostId) {
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="loading()" [attr.aria-label]="'Show all hosts' | t: i18n.language()" [title]="'Show all hosts' | t: i18n.language()" (click)="changeHost('')"><app-icon name="x" /></button>
+          } @else {
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="loading()" [attr.aria-label]="'Show only {host}' | t: i18n.language(): {host: hostName(host)}" [title]="'Show only this host' | t: i18n.language()" (click)="changeHost(host.hostId)"><app-icon name="filter" /></button>
+          }</div></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+  </section>
+</div>

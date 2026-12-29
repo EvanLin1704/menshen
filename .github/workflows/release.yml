@@ -1,0 +1,188 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag on main to publish (for example v0.1.0)
+        required: true
+        type: string
+      platforms:
+        description: Image platforms (arm64 requires the runner QEMU build)
+        required: true
+        type: choice
+        default: linux/amd64
+        options:
+          - linux/amd64
+          - linux/amd64,linux/arm64
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      platforms: ${{ steps.platforms.outputs.matrix }}
+    env:
+      RELEASE_PLATFORMS: ${{ inputs.platforms }}
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: Validate the requested image tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] || (( ${#RELEASE_TAG} > 128 )); then
+            echo 'Expected a version tag such as v0.1.0 or v0.1.0-rc.1.' >&2
+            exit 1
+          fi
+      - name: Validate the platform matrix
+        id: platforms
+        run: |
+          case "$RELEASE_PLATFORMS" in
+            linux/amd64) echo 'matrix=["linux/amd64"]' >> "$GITHUB_OUTPUT" ;;
+            linux/amd64,linux/arm64) echo 'matrix=["linux/amd64","linux/arm64"]' >> "$GITHUB_OUTPUT" ;;
+            *) echo 'Unsupported platform selection.' >&2; exit 1 ;;
+          esac
+
+  release:
+    needs: [validate]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    environment: release
+    permissions:
+      contents: write
+      packages: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      DOCKER_BUILD_SUMMARY: "false"
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    steps:
+      - name: Validate the requested image tag
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]] || (( ${#RELEASE_TAG} > 128 )); then
+            echo 'Expected a version tag such as v0.1.0 or v0.1.0-rc.1.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a release commit on main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - name: Require release notes before building
+        run: |
+          if [[ ! -f "docs/releases/$RELEASE_TAG.md" ]]; then
+            echo "Missing release notes: docs/releases/$RELEASE_TAG.md" >&2
+            exit 1
+          fi
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - run: python3 image/scripts/inventory.py --check
+      - run: bun run check-third-party
+      - name: Load pinned tools
+        id: tools
+        run: |
+          source image/versions.env
+          echo "binfmt=$BINFMT_IMAGE" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        if: contains(needs.validate.outputs.platforms, 'linux/arm64')
+        with:
+          image: ${{ steps.tools.outputs.binfmt }}
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the linux/amd64 Docker archive
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: image/Dockerfile
+          platforms: linux/amd64
+          tags: ghcr.io/evanlin1704/menshen:${{ inputs.tag }}
+          labels: |
+            org.opencontainers.image.title=Menshen
+            org.opencontainers.image.description=Security-first nginx reverse proxy manager with CrowdSec WAF, HTTP/3 and update alerts
+            org.opencontainers.image.source=https://github.com/EvanLin1704/menshen
+            org.opencontainers.image.version=${{ inputs.tag }}
+          outputs: type=docker,dest=${{ runner.temp }}/image-amd64.tar
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=npc-amd64
+          cache-to: type=gha,scope=npc-amd64,mode=max
+      - name: Build the linux/arm64 Docker archive
+        if: contains(needs.validate.outputs.platforms, 'linux/arm64')
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: image/Dockerfile
+          platforms: linux/arm64
+          tags: ghcr.io/evanlin1704/menshen:${{ inputs.tag }}
+          labels: |
+            org.opencontainers.image.title=Menshen
+            org.opencontainers.image.description=Security-first nginx reverse proxy manager with CrowdSec WAF, HTTP/3 and update alerts
+            org.opencontainers.image.source=https://github.com/EvanLin1704/menshen
+            org.opencontainers.image.version=${{ inputs.tag }}
+          outputs: type=docker,dest=${{ runner.temp }}/image-arm64.tar
+          provenance: false
+          sbom: false
+          cache-from: type=gha,scope=npc-arm64
+          cache-to: type=gha,scope=npc-arm64,mode=max
+      - name: Stage the image tars
+        run: |
+          mkdir -p dist
+          for arch in amd64 arm64; do
+            if [[ -f "$RUNNER_TEMP/image-$arch.tar" ]]; then
+              mv -- "$RUNNER_TEMP/image-$arch.tar" "dist/menshen-$RELEASE_TAG-linux-$arch.tar"
+            fi
+          done
+      - name: Prepare and validate the release assets
+        run: bash scripts/release-assets.sh "$RELEASE_TAG" dist
+      - name: Push the linux/amd64 image to the GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          trap 'docker logout ghcr.io' EXIT
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$REGISTRY_TOKEN"
+          docker load --input "dist/menshen-$RELEASE_TAG-linux-amd64.tar"
+          docker push "ghcr.io/evanlin1704/menshen:$RELEASE_TAG"
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/* --clobber
+            gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/release-assets.txt"
+            while IFS= read -r asset; do
+              if [[ "$asset" == */* || ! -f "dist/$asset" ]]; then
+                gh release delete-asset "$RELEASE_TAG" "$asset" --yes
+              fi
+            done < "$RUNNER_TEMP/release-assets.txt"
+            gh release edit "$RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md"
+          else
+            flags=()
+            if [[ "$RELEASE_TAG" == *-* ]]; then flags+=(--prerelease); fi
+            gh release create "$RELEASE_TAG" dist/* --verify-tag \
+              --title "Menshen $RELEASE_TAG" --notes-file "docs/releases/$RELEASE_TAG.md" "${flags[@]}"
+          fi
+      - name: Summarize release assets
+        run: |
+          python3 -I - <<'PYTHON'
+          import os
+          from pathlib import Path
+
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
+              summary.write('| Asset | Size (bytes) |\n|---|---:|\n')
+              for path in sorted(Path('dist').iterdir(), key=lambda path: path.name.encode('ascii')):
+                  summary.write(f'| {path.name} | {path.stat().st_size} |\n')
+          PYTHON

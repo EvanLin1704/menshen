@@ -1,0 +1,58 @@
+[
+  {
+    "name": "release-1.31.8",
+    "commit": {
+      "sha": "140aa942711868a8daeb95810bc9a81f272ada72",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/140aa942711868a8daeb95810bc9a81f272ada72"
+    }
+  },
+  {
+    "name": "release-1.31.7",
+    "commit": {
+      "sha": "28c4fc458a90c1defcfb9753ae9295740a651c40",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/28c4fc458a90c1defcfb9753ae9295740a651c40"
+    }
+  },
+  {
+    "name": "release-1.31.6",
+    "commit": {
+      "sha": "0a5db852e18d1c22c62a5ede1412ac3f416111a0",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/0a5db852e18d1c22c62a5ede1412ac3f416111a0"
+    }
+  },
+  {
+    "name": "release-1.31.5",
+    "commit": {
+      "sha": "231a60ee3e90a43b829b9ca0a3013a8359b98d7e",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/231a60ee3e90a43b829b9ca0a3013a8359b98d7e"
+    }
+  },
+  {
+    "name": "release-1.31.4",
+    "commit": {
+      "sha": "39ffdd8ece695aeb3874c7d3eaf863dc64e82482",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/39ffdd8ece695aeb3874c7d3eaf863dc64e82482"
+    }
+  },
+  {
+    "name": "release-1.31.3",
+    "commit": {
+      "sha": "073ab5db06ec5f5079280a60a28f450b8f1ac504",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/073ab5db06ec5f5079280a60a28f450b8f1ac504"
+    }
+  },
+  {
+    "name": "release-1.31.2",
+    "commit": {
+      "sha": "2fd01ed47a1fd2965754c83f53b33a789d0e07f1",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/2fd01ed47a1fd2965754c83f53b33a789d0e07f1"
+    }
+  },
+  {
+    "name": "release-1.31.1",
+    "commit": {
+      "sha": "d44205284fa41662da803b796d6056fc1e59b1f3",
+      "url": "https://api.github.com/repos/nginx/nginx/commits/d44205284fa41662da803b796d6056fc1e59b1f3"
+    }
+  }
+]

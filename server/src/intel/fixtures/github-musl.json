@@ -1,0 +1,23 @@
+[
+  {
+    "name": "v1.2.6",
+    "commit": {
+      "sha": "9fa28ece75d8a2191de7c5bb53bed224c5947417",
+      "url": "https://api.github.com/repos/ifduyue/musl/commits/9fa28ece75d8a2191de7c5bb53bed224c5947417"
+    }
+  },
+  {
+    "name": "v1.2.5",
+    "commit": {
+      "sha": "0784374d561435f7c787a555aeab8ede699ed298",
+      "url": "https://api.github.com/repos/ifduyue/musl/commits/0784374d561435f7c787a555aeab8ede699ed298"
+    }
+  },
+  {
+    "name": "v1.2.4",
+    "commit": {
+      "sha": "f5f55d6589940fd2c2188d76686efe3a530e64e0",
+      "url": "https://api.github.com/repos/ifduyue/musl/commits/f5f55d6589940fd2c2188d76686efe3a530e64e0"
+    }
+  }
+]

@@ -1,0 +1,215 @@
+<app-dialog dialogId="host-editor" size="lg" [open]="true" [title]="title()" [subtitle]="subtitle()" [canClose]="canClose" (dismissed)="closed()">
+  @if (loaded() && tabs().length > 1) { <app-tabs dialog-tabs prefix="host" [label]="'Host sections' | t: i18n.language()" [tabs]="tabs()" [selected]="tab()" (selectedChange)="tab.set($any($event))" /> }
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+  @if (!loaded() && !loading.error()) { <p class="loading muted" role="status">{{ 'Loading…' | t: i18n.language() }}</p> }
+  @if (loaded()) {
+  @if (!editable()) { <div class="callout warning"><app-icon name="lock" /><div>{{ (adminRequired() ? 'An administrator must edit hosts that contain advanced config.' : 'You can only edit hosts you own.') | t: i18n.language() }}</div></div> }
+  <form id="host-form" class="host-form" [formGroup]="form" (ngSubmit)="save()" novalidate [hidden]="tab() === 'exclusions'">
+
+    <section class="form-stack" role="tabpanel" id="host-panel-details" aria-labelledby="host-tab-details" [hidden]="tab() !== 'details'">
+      @if (kind !== 'streams') { <app-domain-input [control]="form.controls.domainNames" [invalid]="errorFor(form, 'domainNames')" /> }
+      @if (kind === 'proxy') {
+        <div class="forward">
+          <div class="field"><label for="forward-scheme">{{ 'Scheme' | t: i18n.language() }}</label><select id="forward-scheme" formControlName="forwardScheme"><option value="http">HTTP</option><option value="https">HTTPS</option></select></div>
+          <div class="field"><label for="forward-host">{{ 'Forward host' | t: i18n.language() }}</label><input id="forward-host" formControlName="forwardHost" autocomplete="off" spellcheck="false" [placeholder]="'192.168.1.10 or app.internal' | t: i18n.language()"><p class="error">{{ (errorFor(form, 'forwardHost')) | t: i18n.language() }}</p></div>
+          <div class="field"><label for="forward-port">{{ 'Forward port' | t: i18n.language() }}</label><input id="forward-port" type="number" min="1" max="65535" formControlName="forwardPort"><p class="error">{{ (errorFor(form, 'forwardPort')) | t: i18n.language() }}</p></div>
+        </div>
+        <div class="field"><label for="access-list">{{ 'Access list' | t: i18n.language() }}</label><select id="access-list" formControlName="accessListId"><option [ngValue]="null">{{ 'Public — anyone can reach it' | t: i18n.language() }}</option>@for (list of accessLists(); track list.id) { <option [ngValue]="list.id">{{ list.name }}</option> }</select></div>
+        <div class="options two">
+          <label class="option"><input type="checkbox" class="switch" formControlName="allowWebsocketUpgrade"><span><strong>{{ 'Websockets' | t: i18n.language() }}</strong><small>{{ 'Allow Upgrade headers for WebSocket applications.' | t: i18n.language() }}</small></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="cachingEnabled"><span><strong>{{ 'Cache assets' | t: i18n.language() }}</strong><small>{{ 'Let nginx cache static files from the upstream.' | t: i18n.language() }}</small></span></label>
+        </div>
+      }
+      @if (kind === 'redirection') {
+        <div class="forward">
+          <div class="field"><label for="forward-scheme">{{ 'Scheme' | t: i18n.language() }}</label><select id="forward-scheme" formControlName="forwardScheme"><option value="auto">{{ 'Auto' | t: i18n.language() }}</option><option value="http">HTTP</option><option value="https">HTTPS</option></select></div>
+          <div class="field"><label for="forward-domain">{{ 'Forward domain' | t: i18n.language() }}</label><input id="forward-domain" formControlName="forwardDomainName" autocomplete="off" spellcheck="false" [placeholder]="'www.example.com' | t: i18n.language()"><p class="error">{{ (errorFor(form, 'forwardDomainName')) | t: i18n.language() }}</p></div>
+          <div class="field"><label for="http-code">{{ 'HTTP code' | t: i18n.language() }}</label><select id="http-code" formControlName="forwardHttpCode">@for (code of [301, 302, 307, 308, 300, 303]; track code) { <option [ngValue]="code">{{ code }}</option> }</select></div>
+        </div>
+        <label class="option"><input type="checkbox" class="switch" formControlName="preservePath"><span><strong>{{ 'Preserve path' | t: i18n.language() }}</strong><small>{{ 'Keep the requested path and query when redirecting.' | t: i18n.language() }}</small></span></label>
+      }
+      @if (kind === 'streams') {
+        <div class="forward">
+          <div class="field"><label for="incoming-port">{{ 'Incoming port' | t: i18n.language() }}</label><input id="incoming-port" type="number" min="1" max="65535" formControlName="incomingPort"><p class="error">{{ (errorFor(form, 'incomingPort')) | t: i18n.language() }}</p></div>
+          <div class="field"><label for="forwarding-host">{{ 'Destination host' | t: i18n.language() }}</label><input id="forwarding-host" formControlName="forwardingHost" autocomplete="off" spellcheck="false"><p class="error">{{ (errorFor(form, 'forwardingHost')) | t: i18n.language() }}</p></div>
+          <div class="field"><label for="forwarding-port">{{ 'Destination port' | t: i18n.language() }}</label><input id="forwarding-port" type="number" min="1" max="65535" formControlName="forwardingPort"><p class="error">{{ (errorFor(form, 'forwardingPort')) | t: i18n.language() }}</p></div>
+        </div>
+        <div class="options two">
+          <label class="option"><input type="checkbox" class="switch" formControlName="tcpForwarding"><span><strong>TCP</strong></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="udpForwarding"><span><strong>UDP</strong></span></label>
+        </div>
+        <div class="callout"><app-icon name="info" /><div>{{ 'Streams do not terminate TLS. Publish the incoming port in compose.yaml too.' | t: i18n.language() }}</div></div>
+      }
+      @if (kind === 'proxy' || kind === 'redirection') { <label class="option"><input type="checkbox" class="switch" disabled [checked]="form.controls.blockExploits.value"><span><strong>{{ 'Block common exploits' | t: i18n.language() }}</strong><small>{{ 'Handled by the WAF on the Security tab.' | t: i18n.language() }}</small></span></label> }
+      @if (checkable) {
+        <div class="options" id="health-check">
+          <label class="option"><input type="checkbox" class="switch" formControlName="healthCheck"><span><strong>{{ 'Health check' | t: i18n.language() }}</strong><small>{{ (kind === 'proxy' ? 'Check the destination every minute and send a notification when it goes down or comes back.' : form.controls.tcpForwarding.value ? 'Check every minute whether the TCP port accepts connections and send a notification when it goes down or comes back.' : 'Needs TCP. UDP cannot be checked.') | t: i18n.language() }}</small></span></label>
+          @if (form.controls.healthCheck.value) {
+            @if (kind === 'proxy') { <div class="field nested"><label for="health-check-path">{{ 'Check path' | t: i18n.language() }}</label><input id="health-check-path" class="mono" formControlName="healthCheckPath" autocomplete="off" spellcheck="false" placeholder="/"><p class="error">{{ (errorFor(form, 'healthCheckPath')) | t: i18n.language() }}</p><p class="hint">{{ 'Any response with a status below 500 counts as healthy, including a login page.' | t: i18n.language() }}</p></div> }
+            @else { <p class="hint nested">{{ 'MySQL and MariaDB count each check as a failed connection and may block Menshen’s address after 100 in a row without a successful login.' | t: i18n.language() }}</p> }
+            @if (channelsEnabled() === 0) { <div class="callout warning nested" role="status"><app-icon name="triangle-alert" /><div><span>{{ 'No notification channel is enabled, so nobody will be notified.' | t: i18n.language() }} <a routerLink="/notifications" target="_blank" rel="noopener">{{ 'Set up a notification channel' | t: i18n.language() }}</a></span></div></div> }
+          }
+        </div>
+      }
+      <hr>
+      <label class="option"><input type="checkbox" class="switch" formControlName="enabled"><span><strong>{{ 'Enabled' | t: i18n.language() }}</strong><small>{{ 'Disabled hosts keep their settings but receive no traffic.' | t: i18n.language() }}</small></span></label>
+    </section>
+
+    @if (kind === 'proxy') {
+    <section class="form-stack" role="tabpanel" id="host-panel-locations" aria-labelledby="host-tab-locations" [hidden]="tab() !== 'locations'" formArrayName="locations">
+      <p class="muted">{{ 'Send chosen path prefixes to another upstream. The longest matching prefix wins, whatever the order.' | t: i18n.language() }}</p>
+      @for (location of form.controls.locations.controls; track location; let i = $index) {
+        <div class="location" [formGroupName]="i">
+          <div class="location-head"><strong>{{ 'Location {value1}' | t: i18n.language(): {value1: i + 1} }}</strong><div class="row-actions">
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="!editable() || i === 0" [attr.aria-label]="'Move up' | t: i18n.language()" [title]="'Move up' | t: i18n.language()" (click)="moveLocation(i, -1)"><app-icon name="arrow-up" /></button>
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="!editable() || i === form.controls.locations.length - 1" [attr.aria-label]="'Move down' | t: i18n.language()" [title]="'Move down' | t: i18n.language()" (click)="moveLocation(i, 1)"><app-icon name="arrow-down" /></button>
+            <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="!editable()" [attr.aria-label]="'Remove location' | t: i18n.language()" [title]="'Remove location' | t: i18n.language()" (click)="removeLocation(i)"><app-icon name="trash-2" /></button></div></div>
+          <div class="location-grid">
+            <div class="field"><label [for]="'location-path-' + i">{{ 'Path' | t: i18n.language() }}</label><input [id]="'location-path-' + i" formControlName="path" class="mono" spellcheck="false"><p class="error">{{ (errorFor(form, 'locations.' + i + '.path')) | t: i18n.language() }}</p></div>
+            <div class="field"><label [for]="'location-scheme-' + i">{{ 'Scheme' | t: i18n.language() }}</label><select [id]="'location-scheme-' + i" formControlName="forwardScheme"><option value="http">HTTP</option><option value="https">HTTPS</option></select></div>
+            <div class="field"><label [for]="'location-host-' + i">{{ 'Host' | t: i18n.language() }}</label><input [id]="'location-host-' + i" formControlName="forwardHost" spellcheck="false"><p class="error">{{ (errorFor(form, 'locations.' + i + '.forwardHost')) | t: i18n.language() }}</p></div>
+            <div class="field"><label [for]="'location-port-' + i">{{ 'Port' | t: i18n.language() }}</label><input [id]="'location-port-' + i" type="number" min="1" max="65535" formControlName="forwardPort"><p class="error">{{ (errorFor(form, 'locations.' + i + '.forwardPort')) | t: i18n.language() }}</p></div>
+          </div>
+          @if (permissions.admin()) { <details class="location-advanced" [open]="!!location.controls.advancedConfig.value"><summary>{{ 'Advanced config' | t: i18n.language() }}</summary><div class="field"><textarea class="code" [id]="'location-advanced-' + i" formControlName="advancedConfig" spellcheck="false"></textarea><p class="hint">{{ 'nginx config applied verbatim after nginx -t. Administrator access required.' | t: i18n.language() }}</p></div></details> }
+        </div>
+      } @empty { <div class="empty-state"><span class="empty-icon"><app-icon name="route" /></span><strong>{{ 'No custom locations.' | t: i18n.language() }}</strong><span>{{ 'Every path goes to the forward host on the Details tab.' | t: i18n.language() }}</span></div> }
+      <div><button appButton type="button" [disabled]="!editable() || form.controls.locations.length >= 100" (click)="addLocation()"><app-icon name="plus" />{{ 'Add location' | t: i18n.language() }}</button></div>
+    </section>
+    }
+
+    @if (kind !== 'streams') {
+    <section class="form-stack" role="tabpanel" id="host-panel-tls" aria-labelledby="host-tab-tls" [hidden]="tab() !== 'tls'">
+      <div class="field"><label for="certificate">{{ 'Certificate' | t: i18n.language() }}</label>
+        <select id="certificate" [disabled]="!editable() || !!issuing()" (change)="chooseCertificate($any($event.target).value)">
+          <option value="" [selected]="certificateChoice() === ''">{{ 'None — HTTP only' | t: i18n.language() }}</option>
+          @if (permissions.writable()) { <option value="new" [selected]="certificateChoice() === 'new'">{{ 'Request a new Let’s Encrypt certificate' | t: i18n.language() }}</option> }
+          @if (unavailableSelection()) { <option [value]="form.controls.certificateId.value" [selected]="true" disabled>{{ 'Current certificate is unavailable or does not cover these domains' | t: i18n.language() }}</option> }
+          @for (certificate of matchingCertificates(); track certificate.id) { <option [value]="certificate.id" [selected]="certificateChoice() === '' + certificate.id">{{ certificate.name }} — {{ certificate.domainNames.join(', ') }}</option> }
+        </select>
+        <p class="hint">{{ 'Only issued certificates whose names cover every domain of this host are listed. A wildcard covers one label.' | t: i18n.language() }}</p>
+      </div>
+      @if (requestNew()) {
+        <div class="letsencrypt">
+          <div class="le-head"><span class="le-mark"><app-icon name="badge-check" /></span><div><strong>{{ 'Let’s Encrypt' | t: i18n.language() }}</strong><small>{{ 'Requested for this host’s domains when you save. Renewal is automatic.' | t: i18n.language() }}</small></div></div>
+          <div class="chips">@for (domain of form.controls.domainNames.value; track domain) { <span class="chip">{{ domain }}</span> } @empty { <span class="faint">{{ 'Add domain names on the Details tab.' | t: i18n.language() }}</span> }</div>
+          @if (acmeReady()) { <p class="muted">{{ 'Account email: {email}' | t: i18n.language(): {email: acme()?.email ?? ''} }}</p> }
+          @else if (permissions.admin()) { <div class="field"><label for="acme-email">{{ 'Email for Let’s Encrypt' | t: i18n.language() }}</label><input id="acme-email" type="email" autocomplete="email" [value]="acmeEmail()" (input)="acmeEmail.set($any($event.target).value)"><p class="hint">{{ 'Used for expiry notices from the CA. Saved in Settings → ACME for later certificates.' | t: i18n.language() }}</p></div> }
+          <label class="option"><input type="checkbox" class="switch" [checked]="dnsChallenge()" [disabled]="!!issuing()" (change)="setDnsChallenge($any($event.target).checked)"><span><strong>{{ 'Use a DNS challenge (Cloudflare)' | t: i18n.language() }}</strong><small>{{ 'Needed for wildcard domains or when port 80 is not reachable from the internet.' | t: i18n.language() }}</small></span></label>
+          @if (dnsChallenge()) {
+            @if (dnsCredentials().length) { <div class="field"><label for="dns-credential">{{ 'DNS credential' | t: i18n.language() }}</label><select id="dns-credential" [disabled]="!!issuing()" (change)="dnsCredentialId.set(+$any($event.target).value)">@for (credential of dnsCredentials(); track credential.id) { <option [value]="credential.id" [selected]="dnsCredentialId() === credential.id">{{ credential.name }}</option> }</select></div> }
+            @else { <div class="callout warning"><app-icon name="triangle-alert" /><div>{{ 'No DNS credential yet.' | t: i18n.language() }} <a routerLink="/certificates/dns-credentials">{{ 'Add a Cloudflare API token' | t: i18n.language() }}</a></div></div> }
+          } @else { <p class="hint">{{ 'HTTP challenge: the domains must point to this server and public port 80 must reach it.' | t: i18n.language() }}</p> }
+          <p class="hint">{{ 'By requesting a certificate you agree to the Let’s Encrypt' | t: i18n.language() }} <a href="https://letsencrypt.org/repository/" target="_blank" rel="noopener noreferrer">{{ 'Subscriber Agreement' | t: i18n.language() }}</a>{{ '.' | t: i18n.language() }}</p>
+          @if (issuing(); as progress) { <div class="callout" role="status"><span class="spinner" aria-hidden="true"></span><div><strong>{{ 'Requesting the certificate… {value1} s' | t: i18n.language(): {value1: progress.elapsed} }}</strong><span class="muted">{{ 'Let’s Encrypt is checking the domains. This usually takes under a minute.' | t: i18n.language() }}</span></div></div> }
+          @if (certificateError()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div><strong>{{ 'The certificate was not issued.' | t: i18n.language() }}</strong><span>{{ (certificateError()) | t: i18n.language() }}</span></div></div> }
+          @if (newCertificateProblem(); as problem) { <p class="error">{{ (problem) | t: i18n.language() }}</p> }
+        </div>
+      }
+      @if (certificateWarning()) { <div class="callout warning" role="status"><app-icon name="triangle-alert" /><div>{{ (certificateWarning()) | t: i18n.language() }}</div></div> }
+      <div class="options">
+        <label class="option"><input type="checkbox" class="switch" formControlName="sslForced"><span><strong>{{ 'Force SSL' | t: i18n.language() }}</strong><small>{{ 'Redirect HTTP requests to HTTPS.' | t: i18n.language() }}</small></span></label>
+        <label class="option"><input type="checkbox" class="switch" formControlName="http3"><span><strong>HTTP/3</strong><small>{{ 'Serve QUIC on UDP 443 next to HTTPS.' | t: i18n.language() }}</small></span></label>
+        <label class="option"><input type="checkbox" class="switch" formControlName="hstsEnabled"><span><strong>HSTS</strong><small>{{ 'Tell browsers to use HTTPS only for a year.' | t: i18n.language() }}</small></span></label>
+        @if (form.controls.hstsEnabled.value) { <label class="option nested"><input type="checkbox" class="switch" formControlName="hstsSubdomains"><span><strong>{{ 'HSTS subdomains' | t: i18n.language() }}</strong><small>{{ 'Apply HSTS to every subdomain too.' | t: i18n.language() }}</small></span></label> }
+        @if (form.controls.hstsEnabled.value && form.controls.hstsSubdomains.value) { <label class="option nested"><input type="checkbox" class="switch" formControlName="hstsPreload"><span><strong>{{ 'HSTS preload' | t: i18n.language() }}</strong><small>{{ 'Only if you will submit the domain to the browser preload list.' | t: i18n.language() }}</small></span></label> }
+      </div>
+    </section>
+    }
+
+    <section class="form-stack" role="tabpanel" id="host-panel-security" aria-labelledby="host-tab-security" [hidden]="tab() !== 'security'">
+      @if (kind === 'streams') {
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'Allowed sources' | t: i18n.language() }}</h3><p>{{ 'Only these addresses may connect. Leave empty to allow everyone.' | t: i18n.language() }}</p></div>
+        <div class="field"><label for="allowed-sources">{{ 'IP addresses or CIDR ranges, one per line' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><textarea id="allowed-sources" class="code" rows="4" formControlName="allowedSources" spellcheck="false" autocomplete="off" placeholder="203.0.113.10&#10;198.51.100.0/24"></textarea><p class="error">{{ (sourcesError()) | t: i18n.language() }}</p></div>
+        <label class="option"><input type="checkbox" class="switch" formControlName="crowdsecBans"><span><strong>{{ 'Apply CrowdSec bans' | t: i18n.language() }}</strong><small>{{ 'Addresses CrowdSec banned, for example for attacking your sites, cannot connect either. Captcha decisions do not apply to streams.' | t: i18n.language() }}</small></span></label>
+      </div>
+      } @else {
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'Web application firewall' | t: i18n.language() }}</h3><p>{{ (kind === 'proxy' ? 'Detect only records what the WAF finds: it blocks no request and bans no address. The blocklist applies in every mode.' : 'The blocklist (ban, captcha) applies to redirect and 404 responses too; WAF mode works as for proxy hosts.') | t: i18n.language() }}</p></div>
+        <div class="choices" id="waf-mode" role="radiogroup" [attr.aria-label]="'WAF mode' | t: i18n.language()">
+          <label class="choice"><input type="radio" formControlName="wafMode" value="off"><strong>{{ 'Off' | t: i18n.language() }}</strong><small>{{ 'No AppSec inspection.' | t: i18n.language() }}</small></label>
+          <label class="choice"><input type="radio" formControlName="wafMode" value="detect"><strong>{{ 'Detect' | t: i18n.language() }}</strong><small>{{ 'Log matches, block nothing.' | t: i18n.language() }}</small></label>
+          <label class="choice"><input type="radio" formControlName="wafMode" value="block"><strong>{{ 'Block' | t: i18n.language() }}</strong><small>{{ 'Stop matching requests.' | t: i18n.language() }}</small></label>
+        </div>
+        @if (kind === 'proxy') {
+          <div class="form-grid">
+            <div class="field"><label for="waf-remediation">{{ 'Remediation' | t: i18n.language() }}</label><select id="waf-remediation" formControlName="wafRemediation"><option value="ban">{{ 'Ban' | t: i18n.language() }}</option><option value="captcha" [disabled]="!captchaConfigured()">{{ 'Captcha' | t: i18n.language() }}</option></select>@if (!captchaConfigured()) { <p class="hint">{{ 'Captcha requires configured keys in Security settings → WAF.' | t: i18n.language() }}</p> }</div>
+            <div class="field"><label for="rate-limit">{{ 'Rate-limit preset' | t: i18n.language() }}</label><select id="rate-limit" formControlName="rateLimitPreset"><option value="off">{{ 'Off' | t: i18n.language() }}</option><option value="relaxed">{{ 'Relaxed · 30 req/s · 50 connections' | t: i18n.language() }}</option><option value="standard">{{ 'Standard · 10 req/s · 20 connections' | t: i18n.language() }}</option><option value="strict">{{ 'Strict · 3 req/s · 10 connections' | t: i18n.language() }}</option></select></div>
+          </div>
+          <label class="option"><input type="checkbox" class="switch" formControlName="wafBodyInspection"><span><strong>{{ 'Inspect request bodies' | t: i18n.language() }}</strong><small>{{ 'Also check form posts and JSON bodies.' | t: i18n.language() }}</small></span></label>
+          @if (form.controls.wafMode.value !== 'off') {
+          <div class="waf-tuning" id="waf-tuning">
+            <div class="tuning-head"><div><strong>{{ 'Fine-tune for this website' | t: i18n.language() }}</strong><small>{{ 'Applies to the OWASP CRS rules only; virtual patches for known CVEs always stay on.' | t: i18n.language() }}</small></div><a routerLink="/security/waf/protection" target="_blank" rel="noopener">{{ 'What does the WAF check?' | t: i18n.language() }}<app-icon name="external-link" /></a></div>
+            <div class="form-grid">
+              <div class="field"><label for="waf-paranoia">{{ 'Strictness' | t: i18n.language() }}</label>
+                <select id="waf-paranoia" formControlName="wafParanoiaLevel"><option [ngValue]="null">{{ inheritLabel() }}</option>@for (level of paranoiaLevels; track level[0]) { <option [ngValue]="level[0]">{{ 'Level {value1}' | t: i18n.language(): {value1: level[0]} }} · {{ (level[1]) | t: i18n.language() }}</option> }</select>
+                <p class="hint">{{ 'Higher levels run more rules: more attacks caught, more legitimate requests blocked by mistake.' | t: i18n.language() }}</p>
+              </div>
+              <div class="field"><span class="field-label" id="waf-threshold-label">{{ 'Blocking threshold' | t: i18n.language() }}</span>
+                <div class="presets" role="group" aria-labelledby="waf-threshold-label">
+                  @for (preset of thresholdPresets; track preset[0]) { <button appButton type="button" size="sm" [variant]="thresholdPreset() === preset[0] ? 'primary' : 'secondary'" [attr.aria-pressed]="thresholdPreset() === preset[0]" [disabled]="!editable()" (click)="setThreshold(preset[0])">{{ (preset[1]) | t: i18n.language() }}</button> }
+                  <button appButton type="button" size="sm" [variant]="thresholdPreset() === 'custom' ? 'primary' : 'secondary'" [attr.aria-pressed]="thresholdPreset() === 'custom'" [disabled]="!editable()" (click)="setThreshold('custom')">{{ 'Custom' | t: i18n.language() }}</button>
+                  @if (thresholdPreset() === 'custom') { <input id="waf-threshold" class="threshold" type="number" min="3" max="100" step="1" formControlName="wafAnomalyThreshold" [attr.aria-label]="'Custom blocking threshold (3–100)' | t: i18n.language()"> }
+                </div>
+                <p class="error">{{ (errorFor(form, 'wafAnomalyThreshold')) | t: i18n.language() }}</p>
+                <p class="hint">{{ 'Each matching rule adds points (critical 5, error 4, warning 3, notice 2); the request is blocked once the total reaches the threshold. The default 5 blocks on one critical rule. A higher number means fewer false positives but weaker protection.' | t: i18n.language() }}</p>
+              </div>
+            </div>
+            <div class="field"><span class="field-label" id="waf-categories-label">{{ 'Attack categories checked' | t: i18n.language() }}</span>
+              <p class="hint">{{ 'Untick a category and this website is no longer checked for that kind of attack.' | t: i18n.language() }}</p>
+              <div class="categories" id="waf-categories" role="group" aria-labelledby="waf-categories-label">@for (category of wafCategories; track category.key) { <label [title]="(category.summary) | t: i18n.language()"><input type="checkbox" [value]="category.key" [checked]="categoryChecked(category.key)" [disabled]="!editable()" (change)="toggleCategory(category.key)"><span>{{ (category.name) | t: i18n.language() }}</span></label> }</div>
+              @if (disabledCategoryNames(); as names) { <div class="callout warning" role="status"><app-icon name="triangle-alert" /><div>{{ 'Not checked on this website: {names}.' | t: i18n.language(): {names: names} }}</div></div> }
+            </div>
+          </div>
+          } @else { <p class="hint">{{ 'Choose Detect or Block to fine-tune the WAF for this website.' | t: i18n.language() }}</p> }
+        }
+      </div>
+      @if (kind === 'proxy') {
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'Authentication' | t: i18n.language() }}</h3><p>{{ 'Optional extra checks before a request reaches the upstream.' | t: i18n.language() }}</p></div>
+        <div class="form-grid">
+          <div class="field"><label for="forward-auth">{{ 'Forward-auth URL' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="forward-auth" formControlName="forwardAuthUrl" spellcheck="false" [placeholder]="'http://authelia:9091/api/verify' | t: i18n.language()"><p class="error">{{ (errorFor(form, 'forwardAuthUrl')) | t: i18n.language() }}</p><p class="hint">{{ 'Optional HTTP(S) authentication endpoint for Authelia / authentik.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="client-ca">{{ 'Client CA' | t: i18n.language() }}</label><select id="client-ca" formControlName="clientCaCertificateId"><option [ngValue]="null">{{ 'No client certificate required' | t: i18n.language() }}</option>@if (unavailableCaSelection()) { <option [ngValue]="form.controls.clientCaCertificateId.value" disabled>{{ 'Current client CA is unavailable' | t: i18n.language() }}</option> }@for (certificate of clientCas(); track certificate.id) { <option [ngValue]="certificate.id">{{ certificate.name }}</option> }</select><p class="hint">{{ 'mTLS: browsers must present a certificate signed by this CA.' | t: i18n.language() }}</p></div>
+        </div>
+      </div>
+      }
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'Response headers' | t: i18n.language() }}</h3></div>
+        <div class="field"><label for="header-preset">{{ 'Header preset' | t: i18n.language() }}</label><select id="header-preset" formControlName="headerPreset"><option value="basic">{{ 'Basic' | t: i18n.language() }}</option><option value="strict">{{ 'Strict' | t: i18n.language() }}</option><option value="custom">{{ 'Custom CSP' | t: i18n.language() }}</option></select></div>
+        @if (form.controls.headerPreset.value === 'custom') { <div class="field"><label for="custom-csp">{{ 'Custom CSP' | t: i18n.language() }}</label><textarea id="custom-csp" class="code" formControlName="customCsp" maxlength="4096" spellcheck="false"></textarea><p class="error">{{ (errorFor(form, 'customCsp')) | t: i18n.language() }}</p><p class="hint">{{ 'Up to 4096 printable ASCII characters. Quotes and newlines are not allowed; use the strict preset for the built-in quoted keywords.' | t: i18n.language() }}</p></div> }
+      </div>
+      }
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'GeoIP' | t: i18n.language() }}</h3><p>{{ 'GeoIP must be enabled with a downloaded database.' | t: i18n.language() }}</p></div>
+        <div class="choices">
+          <label class="choice"><input type="radio" formControlName="geoMode" value="off"><strong>{{ 'Off' | t: i18n.language() }}</strong><small>{{ 'Every country.' | t: i18n.language() }}</small></label>
+          <label class="choice"><input type="radio" formControlName="geoMode" value="allow"><strong>{{ 'Allow selected countries' | t: i18n.language() }}</strong><small>{{ 'Block the rest.' | t: i18n.language() }}</small></label>
+          <label class="choice"><input type="radio" formControlName="geoMode" value="deny"><strong>{{ 'Deny selected countries' | t: i18n.language() }}</strong><small>{{ 'Allow the rest.' | t: i18n.language() }}</small></label>
+        </div>
+        @if (form.controls.geoMode.value !== 'off' || form.controls.geoCountries.value.length) { <app-country-picker [control]="form.controls.geoCountries" /><p class="error">{{ (errorFor(form, 'geoCountries')) | t: i18n.language() }}</p> }
+        @if (kind === 'streams') { <p class="hint">{{ 'Private and LAN addresses have no country and are never blocked by a country rule.' | t: i18n.language() }}</p> }
+      </div>
+      @if (kind === 'streams') { <div class="callout"><app-icon name="info" /><div>{{ 'A connection must pass every rule: not banned, in the allowed sources when they are set, and the country rule when it is set.' | t: i18n.language() }}</div></div> }
+      @if (securityWarning()) { <div class="callout warning" role="status"><app-icon name="triangle-alert" /><div>{{ (securityWarning()) | t: i18n.language() }}</div></div> }
+    </section>
+
+    @if (kind !== 'streams' && permissions.admin()) {
+    <section class="form-stack" role="tabpanel" id="host-panel-advanced" aria-labelledby="host-tab-advanced" [hidden]="tab() !== 'advanced'">
+      <div class="callout warning"><app-icon name="triangle-alert" /><div>{{ 'This is nginx config applied verbatim after nginx -t. It has root-equivalent privileges inside the container and is audited.' | t: i18n.language() }}</div></div>
+      <div class="field"><label for="advanced">{{ 'Server config' | t: i18n.language() }}</label><textarea id="advanced" class="code advanced" formControlName="advancedConfig" spellcheck="false" [placeholder]="'# location /example { … }' | t: i18n.language()"></textarea><p class="error">{{ (errorFor(form, 'advancedConfig')) | t: i18n.language() }}</p></div>
+    </section>
+    }
+  </form>
+  @if (kind === 'proxy' && id(); as hostId) { <section role="tabpanel" id="host-panel-exclusions" aria-labelledby="host-tab-exclusions" [hidden]="tab() !== 'exclusions'"><app-waf-exclusions [hostId]="hostId" [editable]="canEditExclusions()" /></section> }
+  <div class="form-foot">
+    @if (submitted()) { <app-form-errors [form]="form" /> }
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+    <app-apply-result [result]="state.apply()" />
+  </div>
+  }
+  <div dialog-actions>
+    @if (tab() === 'exclusions') { <span class="foot-note">{{ 'Exclusions are saved on their own.' | t: i18n.language() }}</span> }
+    <button appButton type="button" (click)="dialog()?.requestClose()">{{ (form.dirty ? 'Cancel' : 'Close') | t: i18n.language() }}</button>
+    <button appButton type="submit" form="host-form" variant="primary" [disabled]="saveDisabled()">@if (issuing()) { {{ 'Requesting certificate…' | t: i18n.language() }} } @else { {{ (state.busy() ? 'Saving…' : 'Save') | t: i18n.language() }} }</button>
+  </div>
+</app-dialog>

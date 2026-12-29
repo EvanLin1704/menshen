@@ -1,0 +1,11 @@
+<dialog #dialog [attr.data-size]="size()" [attr.aria-labelledby]="dialogId() + '-title'" (cancel)="onCancel($event)" (close)="dismissed.emit()">
+  <div class="frame">
+    <header>
+      <div class="titles"><h2 [id]="dialogId() + '-title'">{{ (title()) | t: i18n.language() }}</h2>@if (subtitle()) { <p>{{ (subtitle()) | t: i18n.language() }}</p> }</div>
+      <button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Close dialog' | t: i18n.language()" [title]="'Close' | t: i18n.language()" (click)="requestClose()"><app-icon name="x" /></button>
+    </header>
+    <ng-content select="[dialog-tabs]" />
+    <div class="body"><ng-content /></div>
+    <footer><ng-content select="[dialog-actions]" /></footer>
+  </div>
+</dialog>

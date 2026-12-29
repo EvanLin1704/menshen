@@ -1,0 +1,34 @@
+<div class="page">
+  <app-page-header [title]="title" [description]="description">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    @if (permissions.writable()) { <a appButton variant="primary" routerLink="new"><app-icon name="plus" />{{ 'Add access list' | t: i18n.language() }}</a> }
+  </app-page-header>
+  <div class="toolbar">
+    <div class="search"><app-icon name="search" /><input #filter id="access-filter" type="search" [placeholder]="'Filter access lists' | t: i18n.language()" [attr.aria-label]="'Filter access lists' | t: i18n.language()" (input)="table.filter(filter.value)"></div>
+    <span class="spacer"></span>
+    <span class="muted num">{{ '{value1} access lists' | t: i18n.language(): {value1: i18n.number(table.filtered().length)} }}</span>
+  </div>
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  <app-data-table [caption]="'Access lists' | t: i18n.language()" [empty]="!loading.busy() && table.rows().length === 0" [columns]="permissions.admin() ? 7 : 6" emptyIcon="lock-keyhole" [emptyMessage]="(table.items().length ? 'No access lists match the filter.' : 'No access lists yet.') | t: i18n.language()" [emptyHint]="(table.items().length || !permissions.writable() ? '' : 'Create one to ask for a password or to limit which addresses can reach a host.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ 'Name' | t: i18n.language() }}</th><th scope="col">{{ 'Satisfy' | t: i18n.language() }}</th><th scope="col">{{ 'Basic-auth users' | t: i18n.language() }}</th><th scope="col">{{ 'Client rules' | t: i18n.language() }}</th><th scope="col">{{ 'Pass auth' | t: i18n.language() }}</th>@if (permissions.admin()) { <th scope="col">{{ 'Owner' | t: i18n.language() }}</th> }<th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (list of table.rows(); track list.id) {
+      <tr>
+        <td class="name"><div class="cell-main">@if (permissions.canEdit(list)) { <a [routerLink]="[list.id, 'edit']">{{ list.name }}</a> } @else { <strong>{{ list.name }}</strong> }<small>{{ (list.satisfyAny ? 'A valid user or an allowed address is enough.' : 'Needs a valid user and an allowed address.') | t: i18n.language() }}</small></div></td>
+        <td><app-badge [tone]="list.satisfyAny ? 'warning' : 'info'">{{ (list.satisfyAny ? 'Any' : 'All') | t: i18n.language() }}</app-badge></td>
+        <td>@if (list.auth.length) { <div class="chips">@for (user of list.auth.slice(0, 3); track user.username) { <span class="chip"><app-icon name="user" />{{ user.username }}</span> }@if (list.auth.length > 3) { <span class="chip more" [title]="usernames(list.auth.slice(3))">+{{ list.auth.length - 3 }}</span> }</div> } @else { <span class="faint">{{ 'None' | t: i18n.language() }}</span> }</td>
+        <td>@if (list.clients.length) { <div class="cell-main"><span class="num">{{ '{value1} allow · {value2} deny' | t: i18n.language(): {value1: count(list, 'allow'), value2: count(list, 'deny')} }}</span><small>{{ firstRule(list) }}</small></div> } @else { <span class="faint">{{ 'None' | t: i18n.language() }}</span> }</td>
+        <td [class.muted]="!list.passAuth">{{ (list.passAuth ? 'Yes' : 'No') | t: i18n.language() }}</td>
+        @if (permissions.admin()) { <td class="muted">#{{ list.ownerUserId }}</td> }
+        <td class="actions">@if (permissions.canEdit(list)) { <div class="row-actions">
+          <a appButton variant="ghost" size="sm" iconOnly [routerLink]="[list.id, 'edit']" [attr.aria-label]="'Edit {name}' | t: i18n.language(): {name: list.name}" [title]="'Edit' | t: i18n.language()"><app-icon name="pencil" /></a>
+          <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy() || loading.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: list.name}" [title]="'Delete' | t: i18n.language()" (click)="remove(list)"><app-icon name="trash-2" /></button>
+        </div> } @else { <span class="faint">{{ 'Read only' | t: i18n.language() }}</span> }</td>
+      </tr>
+    }</ng-container>
+    @if (permissions.writable() && !table.items().length) { <a appButton table-empty variant="primary" routerLink="new"><app-icon name="plus" />{{ 'Add access list' | t: i18n.language() }}</a> }
+  </app-data-table>
+  @if (table.filtered().length > table.perPage) { <app-pagination [page]="table.page()" [perPage]="table.perPage" [total]="table.filtered().length" [busy]="loading.busy()" (changed)="table.page.set($event)" /> }
+  <app-apply-result [result]="failedApply()" />
+</div>
+<router-outlet />

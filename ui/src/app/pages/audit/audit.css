@@ -1,0 +1,38 @@
+:host { display: block; }
+.filters { display: grid; grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) repeat(2, minmax(0, 1.15fr)); gap: var(--space-3); align-items: start; padding: var(--space-3) var(--space-4); }
+.filters .field > label { font-size: var(--font-size-small); color: var(--color-muted); }
+.filters .span-all { grid-column: 1 / -1; }
+.with-icon { position: relative; }
+.with-icon > app-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--color-faint); pointer-events: none; }
+.with-icon > input { padding-left: 34px; }
+.toolbar { margin-block: calc(-1 * var(--space-2)); }
+.cell-main .truncate { max-width: 260px; }
+.detail h3 { font-size: var(--font-size-section); }
+.detail pre { max-height: 420px; }
+@media (max-width: 1180px) {
+  .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hide-md { display: none; }
+}
+@media (max-width: 640px) {
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: var(--space-3); }
+  .filters .actor, .filters .field:has(input[type=datetime-local]) { grid-column: 1 / -1; }
+  .stacked tr.t-row > td.c-action { order: 1; font-weight: 600; }
+  .stacked tr.t-row > td.c-actor { order: 2; }
+  .stacked tr.t-row > td.c-actor .cell-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+  .stacked tr.t-row > td.c-actor .cell-main > strong { font-weight: 400; }
+  .stacked tr.t-row > td.c-time { order: 3; }
+  .stacked tr.t-row > td.c-time .cell-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--color-muted); font-size: var(--font-size-small); }
+  .hide-sm { display: none; }
+  .cell-main .truncate { max-width: 150px; }
+}
+
+@media (max-width: 640px) {
+  .stacked tr.t-head { display: none; }
+  .stacked tr.t-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--space-2); padding: 10px var(--space-3); border-bottom: var(--border); }
+  .stacked tr.t-row:last-child { border-bottom: 0; }
+  .stacked tr.t-row > td { display: block; height: auto; padding: 0; border: 0; }
+  .stacked tr.t-row > td:not(.c-act, .c-side) { grid-column: 1; }
+  .stacked tr.t-row > td.c-act { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .stacked tr.t-row > td.c-side { grid-column: 2; grid-row: 1; justify-self: end; }
+  .stacked tr.t-row > td.c-hide { display: none; }
+}

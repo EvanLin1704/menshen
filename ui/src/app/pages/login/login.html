@@ -1,0 +1,30 @@
+<main>
+  <div class="brand"><span class="brand-mark"><app-brand-mark /></span><app-brand-wordmark /></div>
+  <section class="card">
+    <div class="card-head"><h1>{{ (challenge() ? 'Verify your identity' : 'Sign in') | t: i18n.language() }}</h1><p>{{ (challenge() ? 'Two-step verification is on for this account.' : 'Manage your proxy infrastructure.') | t: i18n.language() }}</p></div>
+    @if (!challenge()) {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <app-text-input inputId="login-email" [label]="'Email address' | t: i18n.language()" type="email" autocomplete="username" formControlName="email" [required]="true" [error]="errorFor(form, 'email')" />
+        <app-text-input inputId="login-password" [label]="'Password' | t: i18n.language()" type="password" autocomplete="current-password" formControlName="password" [required]="true" [error]="errorFor(form, 'password')" />
+        @if (state.error()) { <p role="alert">{{ (state.error()) | t: i18n.language() }}</p> }
+        <button appButton class="submit" type="submit" variant="primary" [disabled]="form.invalid || state.busy()">{{ (state.busy() ? 'Signing in…' : 'Sign in') | t: i18n.language() }}</button>
+      </form>
+    } @else {
+      <form [formGroup]="factor" (ngSubmit)="verify()">
+        @if (recovery()) {
+          <app-text-input inputId="login-recovery-code" [label]="'Recovery code' | t: i18n.language()" autocomplete="one-time-code" formControlName="recoveryCode" [required]="true" [hint]="'A recovery code can be used only once.' | t: i18n.language()" [error]="errorFor(factor, 'recoveryCode')" />
+        } @else {
+          <app-text-input inputId="login-code" [label]="'Authentication code' | t: i18n.language()" inputmode="numeric" autocomplete="one-time-code" formControlName="code" [required]="true" [hint]="'Enter the six-digit code from your authenticator. The challenge expires after five minutes.' | t: i18n.language()" [error]="errorFor(factor, 'code')" />
+        }
+        @if (state.error()) { <p role="alert">{{ (state.error()) | t: i18n.language() }}</p> }
+        <button appButton class="submit" type="submit" variant="primary" [disabled]="factor.invalid || state.busy()">{{ 'Verify' | t: i18n.language() }}</button>
+        <div class="secondary-actions"><button appButton type="button" variant="ghost" size="sm" [disabled]="state.busy()" (click)="toggleRecovery()">{{ (recovery() ? 'Use authenticator' : 'Use a recovery code') | t: i18n.language() }}</button><button appButton type="button" variant="ghost" size="sm" [disabled]="state.busy()" (click)="restart()">{{ 'Start again' | t: i18n.language() }}</button></div>
+      </form>
+    }
+    @if (passkeysAvailable) {
+      <div class="divider">{{ 'or' | t: i18n.language() }}</div>
+      <button appButton class="passkey-button" type="button" [disabled]="state.busy()" (click)="usePasskey()"><app-icon name="key-round" />{{ 'Use a passkey' | t: i18n.language() }}</button>
+    }
+  </section>
+  <app-language-switch class="language" [compact]="true" />
+</main>

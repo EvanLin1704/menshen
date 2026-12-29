@@ -1,0 +1,8 @@
+id,source,ip,reason,action,country,as,events_count,expiration,simulated,alert_id
+2403,cscli,Ip:2001:db8::7,ipv6 ban,ban,,,1,59m57s,false,19606
+2402,cscli,Range:198.51.100.0/24,"quoted ""x"" range",ban,,,1,29m56s,false,19605
+2401,cscli,Ip:203.0.113.5,"manual, with comma",captcha,,,1,1h59m56s,false,19604
+2400,crowdsec,Ip:45.10.149.9,crowdsecurity/appsec-native,ban,,,4,3h57m32s,false,19599
+2399,crowdsec,Ip:45.10.143.9,crowdsecurity/appsec-native,ban,,,4,3h57m32s,false,19597
+2,crowdsec,Ip:45.1.4.9,crowdsecurity/appsec-native,ban,,,4,3h55m39s,false,5215
+1,crowdsec,Ip:45.1.2.9,crowdsecurity/appsec-native,ban,,,4,3h55m39s,false,5210

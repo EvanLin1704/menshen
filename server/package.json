@@ -1,0 +1,19 @@
+{
+  "name": "@npc/server",
+  "version": "0.4.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compile": "bun build --compile --target=bun-linux-x64-musl --minify --sourcemap src/main.ts --outfile out/npc",
+    "compile:arm64": "bun build --compile --target=bun-linux-arm64-musl --minify --sourcemap src/main.ts --outfile out/npc"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "@npc/shared": "workspace:*",
+    "@simplewebauthn/server": "14.2.1",
+    "hono": "5.0.5",
+    "nodemailer": "10.6.11"
+  }
+}

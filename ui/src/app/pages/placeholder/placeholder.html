@@ -1,0 +1,4 @@
+<div class="page">
+  <app-page-header [title]="header.title" [description]="header.description" />
+  <div class="panel"><div class="empty-state"><span class="empty-icon"><app-icon name="layout-dashboard" /></span><strong>{{ 'Coming next' | t: i18n.language() }}</strong><span>{{ 'This workspace is ready for the next phase. Management controls will be added here.' | t: i18n.language() }}</span><a appButton routerLink="/dashboard"><app-icon name="arrow-left" />{{ 'Back to the dashboard' | t: i18n.language() }}</a></div></div>
+</div>

@@ -1,0 +1,24 @@
+<header><h3>{{ (title()) | t: i18n.language() }}</h3>@if (series().length >= 2) { <ul class="legend" [attr.aria-label]="'Chart legend' | t: i18n.language()">@for (line of series(); track line.key) { <li><span class="swatch" [attr.data-slot]="line.slot" aria-hidden="true"></span>{{ (line.label) | t: i18n.language() }}</li> }</ul> }<button appButton variant="ghost" size="sm" type="button" [attr.aria-label]="(table() ? 'Show chart: {title}' : 'Show as table: {title}') | t: i18n.language(): {title: (title() | t: i18n.language())}" [attr.aria-pressed]="table()" (click)="table.set(!table())"><app-icon [name]="table() ? 'activity' : 'list'" />{{ (table() ? 'Show chart' : 'Show as table') | t: i18n.language() }}</button></header>
+@if (empty()) { <p class="state" role="status">{{ (loading() ? 'Loading metrics…' : 'No samples in this range.') | t: i18n.language() }}</p> }
+@else if (table()) {
+  <div class="table-region" [class.busy]="loading()" tabindex="0" role="region" [attr.aria-label]="(title()) | t: i18n.language()"><table><caption>{{ (title()) | t: i18n.language() }}@if (unit()) { ({{ unit() | t: i18n.language() }}) }</caption><thead><tr><th scope="col">{{ 'Time' | t: i18n.language() }}</th>@for (line of series(); track line.key) { <th scope="col" class="num">{{ (line.label) | t: i18n.language() }}</th> }</tr></thead><tbody>
+    @for (time of times(); track time; let i = $index) { <tr><th scope="row">{{ this.time(time) }}</th>@for (line of series(); track line.key) { <td class="num">{{ value(line, i) }}</td> }</tr> }
+  </tbody></table></div>
+} @else {
+  <svg class="plot" [class.busy]="loading()" role="group" [attr.aria-label]="'{title}. Use left and right arrow keys to explore points.' | t: i18n.language(): {title: (title() | t: i18n.language())}" [attr.viewBox]="'0 0 ' + width() + ' ' + height">
+    @for (tick of ticks(); track tick.value) { <line class="grid" [class.baseline]="tick.value === 0" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="tick.y" [attr.y2]="tick.y" /><text class="axis" [attr.x]="left - 8" [attr.y]="tick.y + 4" text-anchor="end">{{ number(tick.value) }}</text> }
+    @for (tick of timeTicks(); track tick.index) { <text class="axis" [attr.x]="tick.x" [attr.y]="bottom + 20" [attr.text-anchor]="tick.anchor">{{ tick.label }}</text> }
+    @for (line of lines(); track line.key) { @if (line.area) { <path class="area" [attr.data-slot]="line.slot" [attr.d]="line.area" /> }<path class="series" [attr.data-slot]="line.slot" [attr.d]="line.path" />@for (dot of line.dots; track dot.x) { <circle class="dot" [attr.data-slot]="line.slot" [attr.cx]="dot.x" [attr.cy]="dot.y" r="2.5" /> } }
+    @if (activeTime()) { <line class="crosshair" [attr.x1]="x(active()!)" [attr.x2]="x(active()!)" [attr.y1]="top" [attr.y2]="bottom" /> }
+    @for (end of ends(); track end.key) {
+      @if (labelled()) { <line class="leader" [attr.data-slot]="end.slot" [attr.x1]="end.x" [attr.y1]="end.y" [attr.x2]="right() + 6" [attr.y2]="end.labelY" /><text class="end-label" [attr.x]="right() + 8" [attr.y]="end.labelY + 4">{{ (end.label) | t: i18n.language() }}</text> }
+      <circle class="endpoint" [attr.data-slot]="end.slot" [attr.cx]="end.x" [attr.cy]="end.y" r="3.5" />
+    }
+    @for (marker of markers(); track marker.key) { <circle class="marker" [attr.data-slot]="marker.slot" [attr.cx]="x(active()!)" [attr.cy]="marker.y" r="4" /> }
+    <rect class="hit" [attr.x]="left - 8" [attr.y]="top" [attr.width]="right() - left + 16" [attr.height]="bottom - top" (pointermove)="hover($event)" (pointerleave)="active.set(null)" />
+    @for (time of times(); track time; let i = $index) {
+      <circle class="point" [attr.data-point]="i" [attr.cx]="x(i)" [attr.cy]="bottom" r="7" [attr.tabindex]="i === (active() ?? 0) ? 0 : -1" role="img" [attr.aria-label]="this.time(time)" (focus)="active.set(i)" (blur)="active.set(null)" (keydown)="key($event, i)" />
+    }
+  </svg>
+  <div class="tooltip" role="status" aria-live="polite">@if (activeTime(); as time) { <strong>{{ this.time(time) }}</strong>@for (line of series(); track line.key) { <span><span class="key" [attr.data-slot]="line.slot" aria-hidden="true"></span>{{ (line.label) | t: i18n.language() }}: <b>{{ value(line, active()!) }}</b></span> } } @else { <span>{{ 'Hover or focus a point for details.' | t: i18n.language() }}</span> }</div>
+}

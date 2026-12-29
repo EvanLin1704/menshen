@@ -1,0 +1,148 @@
+{
+  "appsec-configs": {
+    "crowdsecurity/appsec-bot-challenge-detect-codecs": {
+      "version": "0.4"
+    },
+    "crowdsecurity/appsec-bot-challenge-detect-cpu-arch": {
+      "version": "0.3"
+    },
+    "crowdsecurity/appsec-bot-challenge-detect-fonts": {
+      "version": "0.3"
+    },
+    "crowdsecurity/appsec-bot-challenge-detect-form-factor": {
+      "version": "0.3"
+    },
+    "crowdsecurity/appsec-bot-challenge-detect-headers": {
+      "version": "0.2"
+    },
+    "crowdsecurity/appsec-bot-challenge-exclude-ai-crawlers": {
+      "version": "0.2"
+    }
+  },
+  "appsec-rules": {
+    "crowdsecurity/appsec-generic-test": {
+      "version": "0.3"
+    },
+    "crowdsecurity/base-config": {
+      "version": "0.1"
+    },
+    "crowdsecurity/crs": {
+      "version": "0.6"
+    },
+    "crowdsecurity/crs-exclusion-plugin-cpanel": {
+      "version": "0.1"
+    },
+    "crowdsecurity/crs-exclusion-plugin-dokuwiki": {
+      "version": "0.1"
+    },
+    "crowdsecurity/crs-exclusion-plugin-drupal": {
+      "version": "0.1"
+    },
+    "crowdsecurity/vpatch-CVE-2002-1131": {
+      "version": "0.2"
+    },
+    "crowdsecurity/vpatch-CVE-2007-0885": {
+      "version": "0.2"
+    }
+  },
+  "collections": {
+    "Azlaroc/sftpgo": {
+      "version": "0.4"
+    },
+    "Dominic-Wagner/vaultwarden": {
+      "version": "0.1"
+    },
+    "Guezli/mailcow": {
+      "version": "0.1"
+    },
+    "Jgigantino31/calibre-web": {
+      "version": "0.2"
+    },
+    "Jgigantino31/mealie": {
+      "version": "0.1"
+    },
+    "Jgigantino31/ntfy": {
+      "version": "0.2"
+    }
+  },
+  "contexts": {
+    "crowdsecurity/appsec-bot-detection": {
+      "version": "0.3"
+    },
+    "crowdsecurity/appsec_base": {
+      "version": "1.2"
+    },
+    "crowdsecurity/bf_base": {
+      "version": "0.1"
+    },
+    "crowdsecurity/firewall_base": {
+      "version": "0.2"
+    },
+    "crowdsecurity/fortinet": {
+      "version": "0.1"
+    },
+    "crowdsecurity/http_base": {
+      "version": "0.3"
+    }
+  },
+  "parsers": {
+    "Azlaroc/sftpgo-logs": {
+      "version": "0.4"
+    },
+    "Dominic-Wagner/vaultwarden-logs": {
+      "version": "0.4"
+    },
+    "Guezli/mailcow-f2b-bans": {
+      "version": "0.1"
+    },
+    "Jgigantino31/calibre-web-logs": {
+      "version": "0.1"
+    },
+    "Jgigantino31/mealie-logs": {
+      "version": "0.1"
+    },
+    "Jgigantino31/ntfy-logs": {
+      "version": "0.1"
+    }
+  },
+  "postoverflows": {
+    "crowdsecurity/auditd-nix-wrappers-whitelist-process": {
+      "version": "0.1"
+    },
+    "crowdsecurity/auditd-nvm-whitelist-process": {
+      "version": "0.1"
+    },
+    "crowdsecurity/auditd-whitelisted-process": {
+      "version": "0.2"
+    },
+    "crowdsecurity/cdn-arvan-whitelist": {
+      "version": "0.1"
+    },
+    "crowdsecurity/cdn-bunny-whitelist": {
+      "version": "0.1"
+    },
+    "crowdsecurity/cdn-qc-whitelsit": {
+      "version": "0.2"
+    }
+  },
+  "scenarios": {
+    "Azlaroc/sftpgo-bf": {
+      "version": "0.3"
+    },
+    "Dominic-Wagner/vaultwarden-bf": {
+      "version": "0.3"
+    },
+    "Guezli/mailcow-f2b-feed": {
+      "version": "0.1"
+    },
+    "Guezli/postfix-honeypot-users": {
+      "version": "0.3"
+    },
+    "Guezli/postfix-sasl-bf": {
+      "version": "0.1"
+    },
+    "Jgigantino31/calibre-web-bf": {
+      "version": "0.1"
+    }
+  }
+}

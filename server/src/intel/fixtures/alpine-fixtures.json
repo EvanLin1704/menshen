@@ -1,0 +1,21 @@
+{
+  "provenance": "Synthetic contract fixtures from the implementer's sandbox (no network) plus live captures by the lead from the dev host on 2026-11-02: the x86_64 v3.24 main APKINDEX.tar.gz (unmodified) and the OSV record ALPINE-CVE-2025-26519 (trimmed to the fields the extractor reads).",
+  "captureAttemptedAt": "2026-11-02T03:02:50Z",
+  "capturedAt": "2026-11-02",
+  "intendedEcosystem": "Alpine:v3.24",
+  "ecosystemVerified": true,
+  "urls": [
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/APKINDEX.tar.gz",
+    "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/aarch64/APKINDEX.tar.gz",
+    "https://api.osv.dev/v1/querybatch"
+  ],
+  "files": [
+    "alpine-main-x86_64.synthetic.tar.gz",
+    "alpine-main-aarch64.synthetic.tar.gz",
+    "osv-alpine.synthetic.json",
+    "osv-alpine-batch.synthetic.json",
+    "alpine-v3.24-main-x86_64.live-2026-11-02.tar.gz",
+    "osv-alpine-musl.live-2026-11-02.json"
+  ],
+  "verifiedEcosystem": "Alpine:v3.24"
+}

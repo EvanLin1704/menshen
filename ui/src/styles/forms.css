@@ -1,0 +1,73 @@
+input:not([type=checkbox], [type=radio], [type=file], [type=range], [type=color]), select, textarea {
+  display: block; width: 100%; min-height: var(--control-height); padding: 0 10px;
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm);
+  background: var(--color-surface); color: var(--color-text); font-size: var(--font-size-base); line-height: 1.4;
+  transition: border-color var(--motion-fast) var(--motion-easing), box-shadow var(--motion-fast) var(--motion-easing);
+}
+input:not([type=checkbox], [type=radio], [type=file]):hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: var(--color-faint); }
+input:not([type=checkbox], [type=radio], [type=file]):focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-focus-ring); }
+input::placeholder, textarea::placeholder { color: var(--color-faint); }
+input[type=number] { font-variant-numeric: tabular-nums; }
+textarea { min-height: 96px; padding: 8px 10px; resize: vertical; line-height: 1.55; }
+textarea.code, textarea[data-code] { font-family: var(--font-mono); font-size: 12.5px; }
+select { appearance: none; padding-right: 32px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238796aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 16px; }
+select[multiple] { padding: 4px; background-image: none; min-height: 120px; }
+select[multiple] option { padding: 3px 6px; border-radius: 4px; }
+input:disabled, select:disabled, textarea:disabled { background-color: var(--color-subtle); color: var(--color-muted); cursor: not-allowed; }
+input[aria-invalid=true], select[aria-invalid=true], textarea[aria-invalid=true],
+input.ng-invalid.ng-touched:not(form), select.ng-invalid.ng-touched, textarea.ng-invalid.ng-touched { border-color: var(--color-danger); }
+input[type=checkbox], input[type=radio] { width: 16px; height: 16px; margin: 0; flex: 0 0 auto; accent-color: var(--color-primary); cursor: pointer; }
+input[type=checkbox]:disabled, input[type=radio]:disabled { cursor: not-allowed; }
+input[type=file] { font-size: var(--font-size-small); }
+input[type=file]::file-selector-button { margin-right: var(--space-3); padding: 5px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+
+input[type=checkbox].switch { appearance: none; position: relative; width: 34px; height: 20px; border-radius: var(--radius-pill); background: var(--color-border-strong); transition: background var(--motion-fast) var(--motion-easing); }
+input[type=checkbox].switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 25%); transition: transform var(--motion-fast) var(--motion-easing); }
+input[type=checkbox].switch:checked { background: var(--color-primary); }
+input[type=checkbox].switch:checked::before { transform: translateX(14px); }
+input[type=checkbox].switch:disabled { opacity: .5; }
+
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.field > label, .field-label { font-size: var(--font-size-label); font-weight: 600; color: var(--color-text); }
+.field > label .optional, .field-label .optional { margin-left: 4px; color: var(--color-faint); font-weight: 400; }
+.hint { color: var(--color-muted); font-size: var(--font-size-small); line-height: 1.5; }
+.error, .field-error { color: var(--color-danger); font-size: var(--font-size-small); overflow-wrap: anywhere; }
+.error:empty, .field-error:empty, .hint:empty { display: none; }
+.input-group { display: flex; gap: var(--space-2); align-items: stretch; }
+.input-group > input, .input-group > select { flex: 1; min-width: 0; }
+
+.option { display: flex; align-items: flex-start; gap: var(--space-3); padding: 2px 0; cursor: pointer; font-size: var(--font-size-base); }
+.option > input { margin-top: 2px; }
+.option > span { display: grid; gap: 2px; min-width: 0; }
+.option > span > strong { font-weight: 600; }
+.option > span > small, .option > span > .hint { color: var(--color-muted); font-size: var(--font-size-small); font-weight: 400; }
+.option:has(input:disabled) { cursor: not-allowed; opacity: .65; }
+.options { display: grid; gap: var(--space-3); }
+.option-card { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
+.option-card:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-subtle); }
+
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: var(--space-2); }
+.choice { position: relative; display: grid; gap: 2px; padding: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice strong { font-weight: 600; }
+.choice small { color: var(--color-muted); }
+.choice:hover { border-color: var(--color-faint); }
+.choice:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-subtle); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.choice:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+.form-stack { display: grid; gap: var(--space-4); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); align-items: start; }
+.form-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.form-grid > .span-2, .form-grid > .full { grid-column: 1 / -1; }
+.form-section { display: grid; gap: var(--space-4); }
+.form-section + .form-section { padding-top: var(--space-5); border-top: var(--border); }
+.form-section-head { display: grid; gap: 2px; }
+.form-section-head h3 { font-size: var(--font-size-base); }
+.form-section-head p { color: var(--color-muted); font-size: var(--font-size-small); }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; }
+@media (max-width: 640px) {
+  .form-grid, .form-grid.three { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,12 @@
+:host { display: block; }
+.state { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.health-note { display: grid; min-width: 140px; max-width: 240px; margin-top: 2px; color: var(--color-muted); line-height: 1.4; }
+.health-note small::first-letter { text-transform: uppercase; }
+@media (max-width: 640px) {
+  :host ::ng-deep app-data-table thead { display: none; }
+  :host ::ng-deep app-data-table tbody tr:not(.empty-row) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: var(--border); }
+  :host ::ng-deep app-data-table tbody tr:not(.empty-row):last-child { border-bottom: 0; }
+  :host ::ng-deep app-data-table tbody tr:not(.empty-row) td { grid-column: 1; height: auto; padding: 0; border: 0; }
+  :host ::ng-deep app-data-table tbody tr:not(.empty-row) td.actions { grid-column: 2; grid-row: 1 / span 3; align-self: start; }
+  :host ::ng-deep app-data-table tbody tr:not(.empty-row) td .mono { overflow-wrap: anywhere; }
+}

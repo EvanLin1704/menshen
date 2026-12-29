@@ -1,0 +1,22 @@
+{
+  "appsec-rules": [
+    {
+      "name": "crowdsecurity/vpatch-CVE-2002-1131",
+      "local_version": "0.2",
+      "local_path": "/data/crowdsec/appsec-rules/vpatch-CVE-2002-1131.yaml",
+      "description": "Detects XSS attempts in SquirrelMail 1.2.6/1.2.7 via unsanitized input in addressbook, options, search, and help modules.",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "crowdsecurity/CVE-2017-9841",
+      "local_version": "0.2",
+      "local_path": "/data/crowdsec/scenarios/CVE-2017-9841.yaml",
+      "description": "Detect CVE-2017-9841 exploits",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ]
+}

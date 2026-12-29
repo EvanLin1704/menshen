@@ -1,0 +1,4 @@
+:host { display: block; overflow: hidden; border: var(--border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm); }
+.scroll-region { position: relative; overflow-x: auto; }
+.scroll-region:focus-visible { outline-offset: -2px; }
+tr.empty-row:hover td { background: none !important; }

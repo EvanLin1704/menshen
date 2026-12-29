@@ -1,0 +1,7 @@
+:host { display: block; min-width: 0; }
+.panel-head > div { display: grid; gap: 2px; min-width: 0; }
+.credential-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.credential-head label { font-size: var(--font-size-label); font-weight: 600; }
+.credential .option { margin-top: var(--space-1); }
+.choice .severity { text-transform: capitalize; }
+.save-bar { margin-top: var(--space-2); }

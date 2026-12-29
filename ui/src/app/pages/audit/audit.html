@@ -1,0 +1,55 @@
+<div class="page">
+  <app-page-header [title]="heading.title" [description]="heading.description">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+  </app-page-header>
+
+  <form id="audit-filters" class="panel filters" [formGroup]="form" (ngSubmit)="filter()" [attr.aria-label]="'Filter the audit log' | t: i18n.language()" novalidate>
+    <div class="field actor"><label for="audit-actor">{{ 'Actor (exact label)' | t: i18n.language() }}</label><div class="with-icon"><app-icon name="search" /><input id="audit-actor" type="text" formControlName="actor" spellcheck="false" [attr.aria-invalid]="errorFor(form, 'actor') ? true : null"></div><p class="error">{{ (errorFor(form, 'actor')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="audit-action">{{ 'Action' | t: i18n.language() }}</label><select id="audit-action" formControlName="action" [attr.aria-invalid]="errorFor(form, 'action') ? true : null"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (action of actions; track action) { <option [value]="action">{{ catalog.auditAction(action) }}</option> }</select><p class="error">{{ (errorFor(form, 'action')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="audit-objectType">{{ 'Object type' | t: i18n.language() }}</label><select id="audit-objectType" formControlName="objectType" [attr.aria-invalid]="errorFor(form, 'objectType') ? true : null"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (type of objectTypes; track type) { <option [value]="type">{{ catalog.auditObject(type) }}</option> }</select><p class="error">{{ (errorFor(form, 'objectType')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="audit-from">{{ 'From (local time)' | t: i18n.language() }}</label><input id="audit-from" type="datetime-local" formControlName="from" [attr.aria-invalid]="errorFor(form, 'from') ? true : null"><p class="error">{{ (errorFor(form, 'from')) | t: i18n.language() }}</p></div>
+    <div class="field"><label for="audit-to">{{ 'To (local time)' | t: i18n.language() }}</label><input id="audit-to" type="datetime-local" formControlName="to" [attr.aria-invalid]="errorFor(form, 'to') ? true : null"><p class="error">{{ (errorFor(form, 'to')) | t: i18n.language() }}</p></div>
+    @if (errorFor(form)) { <p class="error span-all" role="alert">{{ (errorFor(form)) | t: i18n.language() }}</p> }
+  </form>
+
+  <div class="toolbar">
+    <span class="muted num">{{ (filtered() ? '{value1} matching entries' : '{value1} entries') | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+    <span class="spacer"></span>
+    @if (filtered() || form.dirty) { <button appButton type="button" variant="ghost" size="sm" [disabled]="state.busy()" (click)="clear()"><app-icon name="x" />{{ 'Clear' | t: i18n.language() }}</button> }
+    <button appButton type="submit" form="audit-filters" size="sm" variant="primary" [disabled]="state.busy()"><app-icon name="filter" />{{ 'Filter' | t: i18n.language() }}</button>
+  </div>
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  <app-data-table class="stacked" [caption]="'Audit log' | t: i18n.language()" [columns]="6" emptyIcon="history" [empty]="items().length === 0" [emptyMessage]="(state.busy() ? 'Loading…' : 'No matching entries.') | t: i18n.language()">
+    <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Time' | t: i18n.language() }}</th><th scope="col">{{ 'Actor' | t: i18n.language() }}</th><th scope="col">{{ 'Action' | t: i18n.language() }}</th><th scope="col" class="hide-sm">{{ 'Object' | t: i18n.language() }}</th><th scope="col" class="hide-md">{{ 'IP address' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Details' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (entry of items(); track entry.id) {
+      <tr class="t-row clickable" (click)="open(entry)">
+        <td class="c-time"><div class="cell-main"><span class="nowrap num">{{ entry.ts | localDate: i18n.language() }}</span><small>{{ relative(entry.ts) }}</small></div></td>
+        <td class="c-actor"><div class="cell-main"><strong class="truncate">{{ entry.actorLabel }}</strong><small>{{ (actorTypes[entry.actorType]) | t: i18n.language() }}</small></div></td>
+        <td class="c-action">{{ catalog.auditAction(entry.action, entry.diff) }}</td>
+        <td class="hide-sm c-hide muted">{{ catalog.auditObject(entry.objectType) }} {{ entry.objectId }}</td>
+        <td class="hide-md c-hide"><span class="mono muted">{{ entry.ip ?? '—' }}</span></td>
+        <td class="actions c-act"><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Show details of entry {id}' | t: i18n.language(): {id: entry.id}" [title]="'Details' | t: i18n.language()" (click)="open(entry)"><app-icon name="eye" /></button></td>
+      </tr>
+    }</ng-container>
+  </app-data-table>
+  @if (total() > 50) { <app-pagination [page]="page()" [total]="total()" [busy]="state.busy()" (changed)="load($event)" /> }
+</div>
+
+<app-dialog #detail dialogId="audit-detail" size="lg" [title]="detailTitle()" (dismissed)="selected.set(null)">
+  @if (selected(); as entry) {
+    <div class="form-stack detail">
+      <h3>{{ catalog.auditAction(entry.action, entry.diff) }}</h3>
+      <dl class="kv">
+        <dt>{{ 'Time' | t: i18n.language() }}</dt><dd>{{ entry.ts | localDate: i18n.language() }} <span class="faint">({{ relative(entry.ts) }})</span></dd>
+        <dt>{{ 'Actor' | t: i18n.language() }}</dt><dd>{{ entry.actorLabel }} <span class="faint">· {{ (actorTypes[entry.actorType]) | t: i18n.language() }}@if (entry.actorId !== null) { #{{ entry.actorId }} }</span></dd>
+        <dt>{{ 'Action' | t: i18n.language() }}</dt><dd>{{ catalog.auditAction(entry.action) }} <code class="faint">{{ entry.action }}</code></dd>
+        <dt>{{ 'Object' | t: i18n.language() }}</dt><dd>{{ catalog.auditObject(entry.objectType) }} {{ entry.objectId }}</dd>
+        <dt>{{ 'IP address' | t: i18n.language() }}</dt><dd class="mono">{{ entry.ip ?? ('unavailable' | t: i18n.language()) }}</dd>
+        <dt>{{ 'Request ID' | t: i18n.language() }}</dt><dd class="mono">{{ entry.requestId ?? ('unavailable' | t: i18n.language()) }}</dd>
+      </dl>
+      @if (entry.summary) { <div class="field"><span class="field-label">{{ 'Summary' | t: i18n.language() }}</span><p>{{ entry.summary }}</p></div> }
+      <div class="field"><span class="field-label">{{ 'Redacted diff' | t: i18n.language() }}</span>@if (entry.diff !== null) { <pre [attr.aria-label]="'Redacted diff' | t: i18n.language()">{{ entry.diff | json }}</pre> } @else { <p class="faint">{{ 'No changes were recorded for this entry.' | t: i18n.language() }}</p> }</div>
+    </div>
+  }
+  <div dialog-actions><button appButton type="button" (click)="detail.close()">{{ 'Close' | t: i18n.language() }}</button></div>
+</app-dialog>

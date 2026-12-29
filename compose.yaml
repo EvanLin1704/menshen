@@ -1,0 +1,47 @@
+services:
+  npc:
+    build: { context: ., dockerfile: image/Dockerfile }
+    image: ghcr.io/evanlin1704/menshen:dev
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      # Admin UI on every interface (headless servers). Prefix "127.0.0.1:" to keep it on
+      # loopback only. Reachable over plain HTTP: firewall port 81 to your admin network, or serve it over
+      # HTTPS through Security settings -> Admin access (certificate, WAF, IP allowlist, optional mTLS).
+      - "81:81"
+    volumes:
+      - ./data:/data
+    read_only: true
+    tmpfs: [/run, /tmp]
+    cap_drop: [ALL]
+    # Rootless with no capabilities: lets the unprivileged user bind 80/443/81 inside the container
+    # (Docker's own default since 20.10; set here so it does not depend on the engine).
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0
+    security_opt: [no-new-privileges:true]
+    environment:
+      TZ: Asia/Taipei
+
+  # IPS (Suricata). Off until an admin turns it on in Security settings -> IPS; until then this container only waits.
+  ips:
+    image: ghcr.io/evanlin1704/menshen:dev
+    pull_policy: never
+    # Only IPS is root. The shared PGID grants npc access without CHOWN/SETUID/SETGID caps.
+    user: "0:${PGID:-1000}"
+    network_mode: "service:npc"
+    depends_on: [npc]
+    entrypoint: ["/sbin/tini", "--", "/usr/local/bin/npc-ips"]
+    command: []
+    restart: unless-stopped
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, NET_ADMIN, SYS_NICE]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: [/run, /tmp]
+    volumes:
+      - ./data/suricata:/data/suricata
+    environment:
+      TZ: Asia/Taipei

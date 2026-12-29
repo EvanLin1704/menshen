@@ -1,0 +1,99 @@
+<div class="page">
+  <app-page-header [title]="title()">
+    @if (proposal(); as item) {
+      <div header-meta class="meta">
+        <app-badge id="proposal-status" [tone]="statusTexts[item.status].tone">{{ (statusTexts[item.status].label) | t: i18n.language() }}</app-badge>
+        <span><app-icon name="key-round" />{{ 'Token' | t: i18n.language() }} <bdi>{{ item.tokenName }}</bdi></span>
+        <span><app-icon name="history" />{{ 'Created {date}' | t: i18n.language(): {date: (item.createdAt | localDate: i18n.language())} }}</span>
+        @if (item.status === 'pending') { <span [title]="item.expiresAt | localDate: i18n.language()"><app-icon name="clock" />{{ 'Expires {when}' | t: i18n.language(): {when: i18n.relative(item.expiresAt)} }}</span> }
+      </div>
+    }
+    <a appButton variant="ghost" routerLink="/ai-assistant"><app-icon name="arrow-left" />{{ 'AI assistant' | t: i18n.language() }}</a>
+  </app-page-header>
+  <p class="sr-only" role="status">{{ announcement() }}</p>
+
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div><span>{{ (loading.error()) | t: i18n.language() }}</span><div><button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div></div> }
+  @if (!proposal() && loading.busy()) { <p class="muted loading" role="status">{{ 'Loading…' | t: i18n.language() }}</p> }
+  @if (missing()) {
+    <div class="panel"><div class="empty-state"><span class="empty-icon"><app-icon name="bot" /></span><strong>{{ 'This proposal does not exist.' | t: i18n.language() }}</strong><span>{{ 'Check the link, or open the AI assistant page to see all proposals.' | t: i18n.language() }}</span></div></div>
+  }
+
+  @if (proposal(); as item) {
+    @if (item.status !== 'pending') {
+      <section #result id="proposal-result" class="result" tabindex="-1" [attr.aria-label]="'Result' | t: i18n.language()">
+        @if (item.status === 'applying') {
+          <div class="callout"><span class="spinner" aria-hidden="true"></span><div><strong>{{ 'Applying the changes…' | t: i18n.language() }}</strong><span>{{ 'Issuing a certificate can take several minutes. You can leave this page; the work continues.' | t: i18n.language() }}</span>
+            @if (unreachable()) { <span class="warning-text">{{ 'The current status could not be loaded. Trying again…' | t: i18n.language() }}</span> }</div></div>
+        } @else if (item.status === 'failed') {
+          <div class="callout danger"><app-icon name="circle-alert" /><div>
+            <strong>{{ (item.failure ? failureTexts[item.failure.code].title : 'The changes could not be applied.') | t: i18n.language() }}</strong>
+            @if (item.failure; as failure) {
+              @if (failure.operation; as operation) { <span><button type="button" class="jump" (click)="jump(operation)">{{ 'Failed at change {number}' | t: i18n.language(): {number: operation} }}</button></span> }
+              @if (failure.message) { <pre>{{ (failure.message) | t: i18n.language() }}</pre> }
+              <span id="proposal-consequence">{{ (failureConsequence(failure)) | t: i18n.language() }}</span>
+              @if (failure.saved && failure.code !== 'unban_failed') { <div><a appButton size="sm" routerLink="/dashboard">{{ 'Open dashboard' | t: i18n.language() }}</a></div> }
+            }
+            @if (item.decidedBy) { <small>{{ 'Approved by {name}' | t: i18n.language(): {name: item.decidedBy} }} · {{ (item.finishedAt ?? item.decidedAt) | localDate: i18n.language() }}</small> }
+          </div></div>
+        } @else {
+          @if (outcome(); as outcome) {
+            <div class="callout" [class.success]="outcome.look === 'success'" [class.plain]="outcome.look === 'plain'"><app-icon [name]="outcome.icon" /><div><strong>{{ (outcome.title) | t: i18n.language() }}</strong>
+              @if (outcome.detail) { <span>{{ (outcome.detail) | t: i18n.language() }}</span> }
+              @if (item.decidedBy) { <small>{{ (item.status === 'rejected' ? 'Rejected by {name}' : 'Approved by {name}') | t: i18n.language(): {name: item.decidedBy} }} · {{ (item.finishedAt ?? item.decidedAt) | localDate: i18n.language() }}</small> }
+              @else if (item.finishedAt) { <small>{{ item.finishedAt | localDate: i18n.language() }}</small> }</div></div>
+          }
+        }
+        @if (keepsCertificates(item)) { <p class="kept-certificates">{{ 'Certificates that were already requested stay in the certificate list.' | t: i18n.language() }} <a routerLink="/certificates">{{ 'Open certificates' | t: i18n.language() }}</a></p> }
+      </section>
+    }
+
+    @if (risky().length) {
+      <section class="panel attention" aria-labelledby="attention-title">
+        <div class="panel-head"><h2 id="attention-title"><app-icon name="triangle-alert" />{{ 'Needs attention' | t: i18n.language() }}</h2></div>
+        <ul>@for (change of risky(); track change.operation) {
+          <li><button type="button" class="jump" (click)="jump(change.operation)"><span class="number">{{ change.operation }}</span><span class="what">{{ (changeAction(change)) | t: i18n.language() }}@if (changeSubject(change); as subject) {<bdi>{{ subject }}</bdi>}</span></button>
+            <span class="risks">@for (risk of sortedRisks(change.risks); track risk) { <app-badge [tone]="riskTexts[risk].tone">{{ (riskTexts[risk].label) | t: i18n.language() }}</app-badge> }</span></li>
+        }</ul>
+      </section>
+    }
+
+    <section class="stack" aria-labelledby="changes-title">
+      <div class="section-head"><h2 id="changes-title">{{ 'Changes ({count})' | t: i18n.language(): {count: item.changes.length} }}</h2><p>{{ 'Worked out by Menshen from the settings at the time of the proposal.' | t: i18n.language() }}</p></div>
+      <ol class="changes">@for (change of item.changes; track change.operation) {
+        <li class="panel change">
+          <h3 tabindex="-1" [id]="'change-' + change.operation"><span class="number">{{ change.operation }}</span><span class="what">{{ (changeAction(change)) | t: i18n.language() }}@if (changeSubject(change); as subject) {@if (hostLink(change, item); as link) {<a [routerLink]="link"><bdi>{{ subject }}</bdi></a>} @else {<bdi>{{ subject }}</bdi>}}</span></h3>
+          @if (change.fields.length) {
+            @if (changeLayout(change.type) === 'changed') {
+              <table><caption class="sr-only">{{ (changeAction(change)) | t: i18n.language() }}</caption>
+                <thead><tr><th scope="col">{{ 'Setting' | t: i18n.language() }}</th><th scope="col">{{ 'Before' | t: i18n.language() }}</th><th scope="col">{{ 'After' | t: i18n.language() }}</th></tr></thead>
+                <tbody>@for (field of change.fields; track $index) {
+                  <tr [class.risky]="field.risk"><th scope="row">{{ (fieldTexts[field.name].label) | t: i18n.language() }}@if (field.risk) { <span class="risk" [class.danger]="riskTexts[field.risk].tone === 'danger'"><app-icon name="triangle-alert" />{{ (riskTexts[field.risk].label) | t: i18n.language() }}</span> }</th>
+                    <td class="before"><span class="side">{{ 'Before' | t: i18n.language() }}</span><app-proposal-value side="before" [name]="field.name" [value]="field.before" [other]="field.after" /></td>
+                    <td class="after"><span class="side">{{ 'After' | t: i18n.language() }}</span><app-proposal-value side="after" [name]="field.name" [value]="field.after" [other]="field.before" /></td></tr>
+                }</tbody></table>
+            } @else {
+              <dl>@for (field of change.fields; track $index) {
+                <div [class.risky]="field.risk"><dt>{{ (fieldTexts[field.name].label) | t: i18n.language() }}@if (field.risk) { <span class="risk" [class.danger]="riskTexts[field.risk].tone === 'danger'"><app-icon name="triangle-alert" />{{ (riskTexts[field.risk].label) | t: i18n.language() }}</span> }</dt><dd><app-proposal-value [name]="field.name" [value]="shown(change, field)" /></dd></div>
+              }</dl>
+            }
+          }
+          @if (change.keepsAdvancedConfig) { <p class="kept"><app-icon name="info" />{{ 'The advanced configuration of this host stays as it is.' | t: i18n.language() }}</p> }
+        </li>
+      }</ol>
+    </section>
+
+    <section class="ai-note" aria-labelledby="reason-title">
+      <div class="section-head"><h2 id="reason-title"><app-icon name="bot" />{{ 'Explanation by the AI' | t: i18n.language() }}</h2><p>{{ 'Written by the AI, not verified.' | t: i18n.language() }}</p></div>
+      <blockquote><p class="ai-title"><bdi>{{ item.title }}</bdi></p>@if (item.reason) { <p class="ai-reason"><bdi>{{ item.reason }}</bdi></p> }</blockquote>
+    </section>
+
+    @if (item.status === 'pending') {
+      <div class="save-bar">
+        @if (decision.error()) { <span class="state failure" role="alert"><app-icon name="circle-alert" />{{ (decision.error()) | t: i18n.language() }}</span> }
+        @else { <span class="state">{{ 'Nothing has been changed yet.' | t: i18n.language() }}</span> }
+        <button appButton type="button" id="proposal-reject" [disabled]="decision.busy()" (click)="reject()"><app-icon name="x" />{{ 'Reject' | t: i18n.language() }}</button>
+        <button appButton type="button" id="proposal-approve" variant="primary" [disabled]="decision.busy()" (click)="approve()"><app-icon name="check" />{{ 'Apply all' | t: i18n.language() }}</button>
+      </div>
+    }
+  }
+</div>

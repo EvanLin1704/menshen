@@ -1,0 +1,24 @@
+:host { display: contents; }
+dialog { width: min(440px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 0; border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-overlay); overflow: hidden; }
+dialog[data-size="md"] { width: min(580px, calc(100vw - 32px)); }
+dialog[data-size="lg"] { width: min(780px, calc(100vw - 32px)); }
+dialog[data-size="xl"] { width: min(980px, calc(100vw - 32px)); }
+dialog[open] { animation: modal-in var(--motion-normal) var(--motion-easing); }
+dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(2px); }
+dialog[open]::backdrop { animation: backdrop-in var(--motion-normal) var(--motion-easing); }
+.frame { display: flex; flex-direction: column; max-height: calc(100dvh - 48px); }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5); }
+.titles { display: grid; gap: 2px; min-width: 0; padding-top: 2px; }
+h2 { font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.titles p { color: var(--color-muted); font-size: var(--font-size-small); overflow-wrap: anywhere; }
+.body { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--space-2) var(--space-5) var(--space-5); overscroll-behavior: contain; }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: var(--border); background: var(--color-subtle); }
+footer:not(:has(*)) { display: none; }
+::ng-deep [dialog-tabs] { padding: 0 var(--space-4); border-bottom: var(--border); }
+::ng-deep div[dialog-actions], ::ng-deep span[dialog-actions] { display: contents; }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 640px) {
+  dialog, dialog[data-size] { width: 100vw; max-height: 100dvh; margin: auto 0 0; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .frame { max-height: 92dvh; }
+}

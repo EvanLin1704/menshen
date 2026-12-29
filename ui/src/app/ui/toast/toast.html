@@ -1,0 +1,5 @@
+<div class="region" aria-live="polite" aria-relevant="additions text" [attr.aria-label]="'Notifications' | t: i18n.language()">
+  @for (item of toasts.items(); track item.id) {
+    <div class="toast" [attr.data-tone]="item.tone"><app-icon [name]="item.tone === 'success' ? 'circle-check' : item.tone === 'error' ? 'circle-alert' : 'info'" /><p role="status">{{ (item.message) | t: i18n.language() }}</p><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Dismiss notification' | t: i18n.language()" [title]="'Dismiss' | t: i18n.language()" (click)="toasts.dismiss(item.id)"><app-icon name="x" /></button></div>
+  }
+</div>

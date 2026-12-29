@@ -1,0 +1,111 @@
+{
+  "appsec-configs": [
+    {
+      "name": "crowdsecurity/appsec-default",
+      "local_version": "0.4",
+      "local_path": "/data/crowdsec/appsec-configs/appsec-default.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/crs",
+      "local_version": "0.3",
+      "local_path": "/data/crowdsec/appsec-configs/crs.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "appsec-rules": [
+    {
+      "name": "crowdsecurity/appsec-generic-test",
+      "local_version": "0.3",
+      "local_path": "/data/crowdsec/appsec-rules/appsec-generic-test.yaml",
+      "description": "AppSec Generic Test: trigger on GET /crowdsec-test-NtktlJHV4TfBSK3wvlhiOBnl`",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/base-config",
+      "local_version": "0.1",
+      "local_path": "/data/crowdsec/appsec-rules/base-config.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "collections": [
+    {
+      "name": "crowdsecurity/appsec-crs",
+      "local_version": "0.8",
+      "local_path": "/data/crowdsec/collections/appsec-crs.yaml",
+      "description": "WAF: Non-Blocking OWASP Core Rule Set",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/appsec-generic-rules",
+      "local_version": "1.1",
+      "local_path": "/data/crowdsec/collections/appsec-generic-rules.yaml",
+      "description": "A collection of generic attack vectors for additional protection.",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "contexts": [
+    {
+      "name": "crowdsecurity/appsec_base",
+      "local_version": "1.2",
+      "local_path": "/data/crowdsec/contexts/appsec_base.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/http_base",
+      "local_version": "0.3",
+      "local_path": "/data/crowdsec/contexts/http_base.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "parsers": [
+    {
+      "name": "crowdsecurity/appsec-logs",
+      "local_version": "0.7",
+      "local_path": "/data/crowdsec/parsers/s01-parse/appsec-logs.yaml",
+      "description": "Parse Appsec events",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/http-logs",
+      "local_version": "1.4",
+      "local_path": "/data/crowdsec/parsers/s02-enrich/http-logs.yaml",
+      "description": "Parse more Specifically HTTP logs, such as HTTP Code, HTTP path, HTTP args and if its a static ressource",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ],
+  "postoverflows": [],
+  "scenarios": [
+    {
+      "name": "crowdsecurity/apache_log4j2_cve-2021-44228",
+      "local_version": "0.7",
+      "local_path": "/data/crowdsec/scenarios/apache_log4j2_cve-2021-44228.yaml",
+      "description": "Detect cve-2021-44228 exploitation attempts",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/appsec-generic-test",
+      "local_version": "0.2",
+      "local_path": "/data/crowdsec/scenarios/appsec-generic-test.yaml",
+      "description": "Crowdsec Generic Test Scenario for AppSec: generate an alert for appsec out of band rule for testing",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ]
+}

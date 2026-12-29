@@ -1,0 +1,83 @@
+<div class="page">
+  <app-section-header [title]="title" [description]="description" [label]="pagesLabel" base="/notifications" [pages]="pages">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    @if (permissions.admin()) { <button appButton type="button" variant="primary" [disabled]="state.busy() || editor().state.busy()" (click)="open()"><app-icon name="plus" />{{ 'Add channel' | t: i18n.language() }}</button> }
+  </app-section-header>
+
+  @if (!permissions.admin()) { <div class="callout"><app-icon name="lock" /><div>{{ 'Read only. An administrator can manage channels and send tests.' | t: i18n.language() }}</div></div> }
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+
+  <div class="stats">
+    <div class="stat"><span class="label">{{ 'Enabled channels' | t: i18n.language() }}</span><span class="value">@if (status(); as summary) { {{ i18n.number(summary.channelsEnabled) }} / {{ i18n.number(summary.channelsTotal) }} } @else { — }</span></div>
+    <div class="stat" [attr.data-tone]="status()?.queued ? 'warning' : null"><span class="label">{{ 'Queued' | t: i18n.language() }}</span><span class="value">{{ i18n.number(status()?.queued) }}</span><span class="sub">{{ 'Waiting for delivery or quiet hours' | t: i18n.language() }}</span></div>
+    <div class="stat" [attr.data-tone]="status()?.failed ? 'danger' : null"><span class="label">{{ 'Failed' | t: i18n.language() }}</span><span class="value">{{ i18n.number(status()?.failed) }}</span><span class="sub">{{ 'Gave up after retries' | t: i18n.language() }}</span></div>
+    <div class="stat"><span class="label">{{ 'Last sent' | t: i18n.language() }}</span><span class="value date">{{ (status() ? ((status()?.lastSentAt | shortDate: i18n.language()) ?? 'Never') : '—') | t: i18n.language() }}</span></div>
+    <div class="stat"><span class="label">{{ 'Next digest' | t: i18n.language() }}</span><span class="value date">{{ (status() ? ((status()?.nextDigestAt | shortDate: i18n.language()) ?? 'None scheduled') : '—') | t: i18n.language() }}</span></div>
+  </div>
+  @if (status()?.lastError; as error) { <div class="callout warning"><app-icon name="triangle-alert" /><div><strong>{{ 'Last delivery error' | t: i18n.language() }}</strong><span>{{ (error) | t: i18n.language() }}</span></div></div> }
+
+  @if (testing(); as name) { <div class="callout" role="status"><span class="spinner" aria-hidden="true"></span><div>{{ 'Sending a test message to {name}…' | t: i18n.language(): {name} }}</div></div> }
+  @if (lastTest(); as test) {
+    <div class="callout" [class.success]="test.result.ok" [class.danger]="!test.result.ok" role="status">
+      <app-icon [name]="test.result.ok ? 'circle-check' : 'circle-alert'" />
+      <div><strong>{{ (test.result.ok ? 'Test delivered' : 'Test failed') | t: i18n.language() }} · {{ test.name }}</strong>@if (test.result.error) { <span>{{ (test.result.error) | t: i18n.language() }}</span> }<span class="muted">{{ '{value1} ms · {value2}' | t: i18n.language(): {value1: (test.result.durationMs), value2: (test.result.testedAt | localDate: i18n.language())} }}</span></div>
+      <button appButton type="button" variant="ghost" size="sm" iconOnly class="dismiss" [attr.aria-label]="'Dismiss test result' | t: i18n.language()" [title]="'Dismiss' | t: i18n.language()" (click)="lastTest.set(null)"><app-icon name="x" /></button>
+    </div>
+  }
+
+  <app-data-table [caption]="'Notification channels' | t: i18n.language()" [empty]="!channels().length" [columns]="7" emptyIcon="bell" [emptyMessage]="(loading.busy() ? 'Loading channels…' : 'No notification channels yet.') | t: i18n.language()" [emptyHint]="(permissions.admin() && !loading.busy() ? 'Add a Telegram chat or an email address to receive alerts.' : '') | t: i18n.language()">
+    <tr table-header><th scope="col">{{ 'Channel' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Threshold' | t: i18n.language() }}</th><th scope="col">{{ 'Schedule' | t: i18n.language() }}</th><th scope="col">{{ 'Last test' | t: i18n.language() }}</th><th scope="col">{{ 'Last delivery' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr>
+    <ng-container table-rows>@for (channel of channels(); track channel.id) {
+      <tr>
+        <td><div class="channel"><span class="kind-icon" [attr.data-kind]="channel.kind"><app-icon [name]="channel.kind === 'telegram' ? 'send' : 'mail'" /></span><div class="cell-main"><strong>{{ channel.name }}</strong><small>{{ (kindLabel(channel.kind)) | t: i18n.language() }} · {{ destination(channel) }}</small></div></div></td>
+        <td><div class="cell-main"><span class="status" [class.on]="channel.enabled" [class.off]="!channel.enabled">{{ (channel.enabled ? 'Enabled' : 'Disabled') | t: i18n.language() }}</span>@if (needsSecret(channel)) { <small class="warn">{{ 'No credentials' | t: i18n.language() }}</small> }</div></td>
+        <td class="nowrap"><span class="severity">{{ '{severity} and above' | t: i18n.language(): {severity: catalog.severity(channel.threshold)} }}</span></td>
+        <td class="nowrap"><div class="cell-main"><span>{{ 'Digest at {hour}' | t: i18n.language(): {hour: quietTime(channel.digestHour * 60)} }}</span><small>{{ (channel.quietFrom === null ? 'No quiet hours' : 'Quiet {from} – {to}') | t: i18n.language(): {from: quietTime(channel.quietFrom), to: quietTime(channel.quietTo)} }}</small></div></td>
+        <td class="nowrap"><div class="cell-main"><span class="status" [class]="channel.lastTestOk === null ? 'off' : channel.lastTestOk ? 'on' : 'danger'">{{ (channel.lastTestOk === null ? 'Never' : channel.lastTestOk ? 'Passed' : 'Failed') | t: i18n.language() }}</span>@if (channel.lastTestAt) { <small>{{ channel.lastTestAt | shortDate: i18n.language() }}</small> }</div></td>
+        <td class="nowrap">@if (deliveries()[channel.id]; as row) { <div class="cell-main"><span class="status" [class]="statusClass(row.status)">{{ catalog.outboxStatus(row.status) }}</span><small>{{ (row.sentAt ?? row.createdAt) | shortDate: i18n.language() }}</small></div> } @else { <span class="faint">{{ (deliveries()[channel.id] === null ? 'Nothing sent yet' : 'Unknown') | t: i18n.language() }}</span> }</td>
+        <td class="actions"><div class="row-actions">
+          @if (permissions.admin()) {
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || editor().state.busy()" [attr.aria-label]="'Send a test message to {name}' | t: i18n.language(): {name: channel.name}" [title]="'Send test' | t: i18n.language()" (click)="test(channel)"><app-icon name="send" /></button>
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || editor().state.busy()" [attr.aria-label]="'Edit {name}' | t: i18n.language(): {name: channel.name}" [title]="'Edit' | t: i18n.language()" (click)="open(channel)"><app-icon name="pencil" /></button>
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || editor().state.busy()" [attr.aria-label]="(channel.enabled ? 'Disable {name}' : 'Enable {name}') | t: i18n.language(): {name: channel.name}" [title]="(channel.enabled ? 'Disable' : 'Enable') | t: i18n.language()" (click)="toggle(channel)"><app-icon name="power" /></button>
+            <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy() || editor().state.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: channel.name}" [title]="'Delete' | t: i18n.language()" (click)="remove(channel)"><app-icon name="trash-2" /></button>
+          } @else {
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Details for {id}' | t: i18n.language(): {id: channel.name}" [title]="'Details' | t: i18n.language()" (click)="showDetails(channel)"><app-icon name="file-text" /></button>
+          }
+        </div></td>
+      </tr>
+    }</ng-container>
+    @if (permissions.admin() && !loading.busy() && !channels().length) { <button appButton table-empty type="button" variant="primary" (click)="open()"><app-icon name="plus" />{{ 'Add channel' | t: i18n.language() }}</button> }
+  </app-data-table>
+  <p class="hint">{{ 'Digest and quiet hours use the instance\'s local timezone. Delivery settings and event routing are configured per channel.' | t: i18n.language() }}</p>
+</div>
+
+<app-dialog #detailDialog dialogId="channel-detail" size="md" [title]="detail()?.name ?? ''" [subtitle]="detail() ? kindLabel(detail()!.kind) : ''" (dismissed)="detail.set(null)">
+  @if (detail(); as channel) {
+    <div class="form-stack">
+      <div class="chips"><span class="status" [class.on]="channel.enabled" [class.off]="!channel.enabled">{{ (channel.enabled ? 'Enabled' : 'Disabled') | t: i18n.language() }}</span><app-badge [tone]="channel.hasSecret ? 'success' : 'neutral'"><app-icon name="lock" />{{ (channel.hasSecret ? 'Secret stored' : 'Secret not stored') | t: i18n.language() }}</app-badge></div>
+      <dl class="kv">
+        @if (channel.kind === 'telegram') {
+          <dt>{{ 'Chat ID' | t: i18n.language() }}</dt><dd class="mono">{{ channel.config.chatId }}</dd>
+          <dt>{{ 'Thread ID' | t: i18n.language() }}</dt><dd>{{ channel.config.threadId ?? ('None' | t: i18n.language()) }}</dd>
+        } @else {
+          <dt>{{ 'SMTP host' | t: i18n.language() }}</dt><dd class="mono">{{ channel.config.host }}:{{ channel.config.port }} · {{ channel.config.security }}</dd>
+          <dt>{{ 'Username' | t: i18n.language() }}</dt><dd>{{ channel.config.username ?? ('None' | t: i18n.language()) }}</dd>
+          <dt>{{ 'Sender' | t: i18n.language() }}</dt><dd>{{ channel.config.from }}</dd>
+          @for (severity of severities; track severity) { <dt>{{ '{value1} recipients' | t: i18n.language(): {value1: (catalog.severity(severity))} }}</dt><dd>{{ recipients(channel, severity) || ('None' | t: i18n.language()) }}</dd> }
+        }
+        <dt>{{ 'Threshold' | t: i18n.language() }}</dt><dd>{{ '{severity} and above' | t: i18n.language(): {severity: catalog.severity(channel.threshold)} }}</dd>
+        <dt>{{ 'Digest hour' | t: i18n.language() }}</dt><dd>{{ quietTime(channel.digestHour * 60) }}</dd>
+        <dt>{{ 'Quiet hours' | t: i18n.language() }}</dt><dd>{{ (channel.quietFrom === null ? 'None' : quietTime(channel.quietFrom) + ' – ' + quietTime(channel.quietTo)) | t: i18n.language() }}</dd>
+      </dl>
+      <div class="form-section-head"><h3>{{ 'Event routing' | t: i18n.language() }}</h3></div>
+      <dl class="kv routes">@for (type of eventTypes; track type) { <dt>{{ catalog.eventType(type) }}</dt><dd>{{ (channel.routing[type]) | t: i18n.language() }}</dd> }</dl>
+    </div>
+  }
+  <div dialog-actions>
+    <button appButton type="button" (click)="detailDialog.close()">{{ 'Close' | t: i18n.language() }}</button>
+    @if (permissions.admin() && detail(); as channel) { <button appButton type="button" variant="primary" (click)="open(channel)"><app-icon name="pencil" />{{ 'Edit' | t: i18n.language() }}</button> }
+  </div>
+</app-dialog>
+<app-channel-editor (saved)="saved($event)" />

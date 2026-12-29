@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+.angular/
+coverage/
+data/
+*.log
+.env
+.env.*
+.DS_Store
+*.tsbuildinfo

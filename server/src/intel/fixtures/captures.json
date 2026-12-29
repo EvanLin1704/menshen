@@ -1,0 +1,125 @@
+[
+  {
+    "file": "github-tags.json",
+    "url": "https://api.github.com/repos/nginx/nginx/tags?per_page=100",
+    "capturedAt": "2026-10-30T10:33:32.807622+00:00",
+    "originalBytes": 42936,
+    "fixtureBytes": 1787,
+    "fixtureSha256": "ae156e130d85b08f577a224b4171b4a2182593c4af2a7499d17d8daff72ee681"
+  },
+  {
+    "file": "github-releases.json",
+    "url": "https://api.github.com/repos/openssl/openssl/releases?per_page=20",
+    "capturedAt": "2026-10-30T10:33:32.995149+00:00",
+    "originalBytes": 218883,
+    "fixtureBytes": 1726,
+    "fixtureSha256": "0378e1b70d62443bbf2d143bbd261c2725030c9152a734c65340498d8506782d"
+  },
+  {
+    "file": "nginx.html",
+    "url": "https://nginx.org/en/security_advisories.html",
+    "capturedAt": "2026-10-30T10:33:33.661510+00:00",
+    "originalBytes": 25341,
+    "fixtureBytes": 22786,
+    "fixtureSha256": "25a7b8ce7114a4a889e9e8a908c7876bed34db2d4083d79cf2d7707174ed4e58"
+  },
+  {
+    "file": "openssl-index.html",
+    "url": "https://openssl-library.org/news/secjson/",
+    "capturedAt": "2026-10-30T10:33:33.162241+00:00",
+    "originalBytes": 51388,
+    "fixtureBytes": 1262,
+    "fixtureSha256": "53cb004e036ec92ce856d0c31060db36269e7a8bbf6b36f38a90a8fc8ce4d43d"
+  },
+  {
+    "file": "openssl-cve.json",
+    "url": "https://openssl-library.org/news/secjson/cve-2026-9076.json",
+    "capturedAt": "2026-10-30T10:33:33.041411+00:00",
+    "originalBytes": 9821,
+    "fixtureBytes": 3887,
+    "fixtureSha256": "368e54e2a5be36fd9dc2ecd0753551930fb2cd6c9802f1fb78d5c48c707100c6"
+  },
+  {
+    "file": "osv.json",
+    "url": "https://api.osv.dev/v1/vulns/GO-2025-3373",
+    "capturedAt": "2026-10-30T10:33:33.316636+00:00",
+    "originalBytes": 2227,
+    "fixtureBytes": 2227,
+    "fixtureSha256": "db10d3c2b5ca0dc978826af18e0b98abc1776a0b22a99dc20d9e9fa7607a5a9a"
+  },
+  {
+    "file": "hub.json",
+    "url": "https://raw.githubusercontent.com/crowdsecurity/hub/master/.index.json",
+    "capturedAt": "2026-10-30T10:48:25.216428+00:00",
+    "originalBytes": 3965685,
+    "fixtureBytes": 3280,
+    "fixtureSha256": "833bccd3c9989fac37aaa1ca8f3fdf03f7bc998fc157bcc4662c5258af9fb4b0"
+  },
+  {
+    "file": "cloudflare-v4.txt",
+    "url": "https://www.cloudflare.com/ips-v4",
+    "capturedAt": "2026-10-30T10:33:33.393486+00:00",
+    "originalBytes": 230,
+    "fixtureBytes": 230,
+    "fixtureSha256": "f02c6d83bc01ab0ae8577160e036d700c7455359bce054df884e5d7d9e4e9e7b"
+  },
+  {
+    "file": "cloudflare-v6.txt",
+    "url": "https://www.cloudflare.com/ips-v6",
+    "capturedAt": "2026-10-30T10:33:33.440653+00:00",
+    "originalBytes": 104,
+    "fixtureBytes": 104,
+    "fixtureSha256": "9e9d39e3e83bad00c4decafd53c63fa62029f3d95db68de937d2be28234ca0a9"
+  },
+  {
+    "file": "dbip.json",
+    "url": "https://download.db-ip.com/free/dbip-country-lite-2026-10.mmdb.gz",
+    "capturedAt": "2026-10-30T10:33:33.629050+00:00",
+    "originalBytes": 944,
+    "fixtureBytes": 944,
+    "fixtureSha256": "37358c45c90734e18251eefbbb06e46831e79e7967fd9134b75ef8a368dfd410"
+  },
+  {
+    "file": "osv-batch.json",
+    "url": "https://api.osv.dev/v1/querybatch",
+    "capturedAt": "2026-10-30T10:33:34.088822+00:00",
+    "originalBytes": 1432,
+    "fixtureBytes": 1432,
+    "fixtureSha256": "990a11d5b77804bc12d479722b96187e9f949d1772a026afdebcaf3dbfc4be93"
+  },
+  {
+    "file": "nvd.json",
+    "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-7347",
+    "capturedAt": "2026-10-30T10:44:49.058962+00:00",
+    "fixtureBytes": 8058,
+    "fixtureSha256": "85b3c5733240909e6f5ed3a1006ec83621d3cb2b3ed24f057b6a45f1ee44cb43"
+  },
+  {
+    "file": "github-go-refs.json",
+    "url": "https://api.github.com/repos/golang/go/git/matching-refs/tags/go",
+    "capturedAt": "2026-10-30T10:55:21.738107+00:00",
+    "fixtureBytes": 1266,
+    "fixtureSha256": "e58e3b332b9027490770b39a5f902610d222e66bd3e7fa7201aaff056af887e8"
+  },
+  {
+    "file": "github-musl.json",
+    "url": "https://api.github.com/repos/ifduyue/musl/tags?per_page=100",
+    "capturedAt": "2026-10-30",
+    "fixtureBytes": 651,
+    "fixtureSha256": "30c325b6229345e5f3314214dfccabeeb0b25391e70d35b78d44a7af5665cab1"
+  },
+  {
+    "file": "github-ca-certificates.json",
+    "url": "https://api.github.com/repos/alpinelinux/ca-certificates/tags?per_page=100",
+    "capturedAt": "2026-10-30",
+    "fixtureBytes": 702,
+    "fixtureSha256": "d0a39542fee4d676b0dae5810d96c44d88a6bcb1a314342aebe77df2791741ee"
+  },
+  {
+    "file": "github-lego.json",
+    "url": "https://api.github.com/repos/go-acme/lego/releases?per_page=20",
+    "capturedAt": "2026-10-30",
+    "fixtureBytes": 585,
+    "fixtureSha256": "965d505a3a1a43bb126de81d01343394c77fe50e7fec84c207c866539c709a08"
+  }
+]

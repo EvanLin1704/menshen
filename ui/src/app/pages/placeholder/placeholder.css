@@ -1,0 +1,3 @@
+:host { display: block; }
+.empty-state > span:not(.empty-icon) { max-width: 52ch; }
+.empty-state > a { margin-top: var(--space-2); }

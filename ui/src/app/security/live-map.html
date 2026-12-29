@@ -1,0 +1,67 @@
+<div class="live">
+  <section class="panel map" [attr.aria-label]="'Live map' | t: i18n.language()">
+    <div class="panel-head">
+      <div class="heading"><h2><app-icon name="globe" />{{ 'Live map' | t: i18n.language() }}</h2>
+        <span class="connection" [attr.data-state]="connection()" role="status"><span class="dot" aria-hidden="true"></span>{{ (connectionLabels[connection()]) | t: i18n.language() }}</span></div>
+      <label class="target"><i class="swatch target-mark" aria-hidden="true"></i><span>{{ 'Server location' | t: i18n.language() }}</span>
+        <select [value]="target()" (change)="setTarget($any($event.target).value)">@for (option of countryOptions(); track option.code) { <option [value]="option.code" [selected]="option.code === target()">{{ option.name }}</option> }</select>
+      </label>
+    </div>
+    @if (received() && !state().geoip) {
+      <p class="note warning" role="status"><app-icon name="triangle-alert" /><span>{{ 'GeoIP is off or its database is missing, so countries are unknown and no arcs are drawn.' | t: i18n.language() }} <a routerLink="/security/visitor-ip" fragment="geoip">{{ 'Open GeoIP settings' | t: i18n.language() }}</a></span></p>
+    }
+    @if (received() && !state().available) {
+      <p class="note warning" role="status"><app-icon name="triangle-alert" /><span>{{ 'nginx live counters cannot be read right now. The page keeps trying.' | t: i18n.language() }}</span></p>
+    }
+    @if (connection() === 'closed') {
+      <p class="note danger" role="status"><app-icon name="circle-alert" /><span>{{ 'The live connection dropped. Retrying in 10 seconds.' | t: i18n.language() }}</span></p>
+    }
+    <div class="stage">
+      <canvas #globe tabindex="0" role="img" [attr.aria-label]="'Globe: countries lit by connections, red arcs for requests CrowdSec stopped. Drag or use the arrow keys to turn it.' | t: i18n.language()"
+        (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerUp($event)" (pointercancel)="pointerUp($event)" (pointerleave)="hover.set(null)" (keydown)="key($event)"></canvas>
+      @if (hover(); as hover) {
+        <div class="tip" [style.left.px]="hover.x" [style.top.px]="hover.y" aria-hidden="true">
+          <strong>{{ countryName(hover.country) }}</strong>
+          <span>{{ 'Connections' | t: i18n.language() }} {{ i18n.number(hoverTotals(hover.country).requests) }} · {{ 'Stopped' | t: i18n.language() }} {{ i18n.number(hoverTotals(hover.country).stopped) }}</span>
+        </div>
+      }
+      @if (worldError()) { <p class="stage-note">{{ 'The world map could not be loaded.' | t: i18n.language() }}</p> }
+    </div>
+    <div class="figures">
+      <div class="stat"><span class="label">{{ 'Connections per second' | t: i18n.language() }}</span><span class="value">{{ rate() === null ? '—' : i18n.number(rate(), { maximumFractionDigits: 1 }) }}</span><span class="sub">{{ 'Last 10 seconds' | t: i18n.language() }}</span></div>
+      <div class="stat"><span class="label"><i class="swatch lit" aria-hidden="true"></i>{{ 'Connections' | t: i18n.language() }}</span><span class="value">{{ received() ? i18n.number(totals().requests) : '—' }}</span><span class="sub">{{ 'Since nginx last started' | t: i18n.language() }}</span></div>
+      <div class="stat"><span class="label"><i class="swatch stopped" aria-hidden="true"></i>{{ 'Stopped by CrowdSec' | t: i18n.language() }}</span><span class="value danger">{{ received() ? i18n.number(totals().stopped) : '—' }}</span><span class="sub">{{ 'Bans, captchas and WAF blocks' | t: i18n.language() }}</span></div>
+      <div class="stat"><span class="label">{{ 'Countries' | t: i18n.language() }}</span><span class="value">{{ received() ? i18n.number(totals().countries) : '—' }}</span><span class="sub">{{ 'Sources with a known country' | t: i18n.language() }}</span></div>
+    </div>
+  </section>
+
+  <div class="side">
+    <section class="panel countries">
+      <div class="panel-head"><h2>{{ 'Top countries' | t: i18n.language() }}</h2></div>
+      @if (top().length) {
+        <ol class="ranking">@for (row of top(); track row.country) {
+          <li>
+            <span class="name"><span class="code mono">{{ row.country }}</span>{{ countryName(row.country) }}</span>
+            <span class="count">{{ i18n.number(row.requests) }}@if (row.stopped) { <span class="stopped" [title]="'Stopped by CrowdSec' | t: i18n.language()">{{ i18n.number(row.stopped) }}</span> }</span>
+            <span class="bar" aria-hidden="true"><span [style.width.%]="share(row.requests)"></span></span>
+          </li>
+        }</ol>
+      } @else { <p class="empty">{{ (received() ? 'No connections since nginx last started.' : 'Waiting for live data…') | t: i18n.language() }}</p> }
+    </section>
+    <section class="panel events">
+      <div class="panel-head"><div><h2>{{ 'Latest stopped requests' | t: i18n.language() }}</h2><p>{{ 'Select a request to see its alerts.' | t: i18n.language() }}</p></div>
+        @if (state().dropped) { <span class="dropped">{{ '{count} not shown' | t: i18n.language(): { count: i18n.number(state().dropped) } }}</span> }</div>
+      @if (state().events.length) {
+        <ul class="event-list">@for (event of state().events; track event.id) {
+          <li><a [routerLink]="['/alerts']" [queryParams]="{ ip: event.sourceIp }" [title]="'Show alerts from {address}' | t: i18n.language(): { address: event.sourceIp }">
+            <time class="mono" [attr.datetime]="event.at">{{ time(event) }}</time>
+            <span class="who"><span class="mono ip">{{ event.sourceIp }}</span><span class="country"><span class="code mono">{{ event.country === 'ZZ' ? '—' : event.country }}</span>{{ countryName(event.country) }}</span></span>
+            <span class="where"><span class="host">@if (event.hostName) { {{ event.hostName }} } @else { {{ 'Default site' | t: i18n.language() }} }</span><span class="request mono"><b>{{ event.method }}</b> {{ event.path }}</span></span>
+            <span class="http-status mono">{{ event.status }}</span>
+            <app-icon name="arrow-right" />
+          </a></li>
+        }</ul>
+      } @else { <p class="empty">{{ (received() ? 'CrowdSec has not stopped any request since nginx last started.' : 'Waiting for live data…') | t: i18n.language() }}</p> }
+    </section>
+  </div>
+</div>

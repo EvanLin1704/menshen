@@ -1,0 +1,10 @@
+<div class="scroll-region" role="region" [attr.aria-label]="(caption()) | t: i18n.language()" tabindex="0">
+  <table>
+    <caption class="sr-only">{{ (caption()) | t: i18n.language() }}</caption>
+    <thead><ng-content select="[table-header]" /></thead>
+    <tbody>
+      <ng-content select="[table-rows]" />
+      @if (empty()) { <tr class="empty-row"><td [attr.colspan]="columns()"><div class="empty-state"><span class="empty-icon"><app-icon [name]="emptyIcon()" /></span><strong>{{ (emptyMessage()) | t: i18n.language() }}</strong>@if (emptyHint()) { <span>{{ (emptyHint()) | t: i18n.language() }}</span> }<ng-content select="[table-empty]" /></div></td></tr> }
+    </tbody>
+  </table>
+</div>

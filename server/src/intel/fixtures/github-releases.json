@@ -1,0 +1,58 @@
+[
+  {
+    "tag_name": "openssl-4.1.0",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-10-23T12:23:31Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.0"
+  },
+  {
+    "tag_name": "openssl-4.1.0-beta2",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-10-09T12:22:55Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.0-beta2"
+  },
+  {
+    "tag_name": "openssl-4.0.3",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-09-29T13:53:57Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-4.0.3"
+  },
+  {
+    "tag_name": "openssl-3.6.5",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-09-29T14:01:50Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-3.6.5"
+  },
+  {
+    "tag_name": "openssl-3.5.9",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-09-29T14:10:08Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-3.5.9"
+  },
+  {
+    "tag_name": "openssl-3.4.8",
+    "draft": false,
+    "prerelease": false,
+    "published_at": "2026-09-29T14:19:12Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-3.4.8"
+  },
+  {
+    "tag_name": "openssl-4.1.0-beta1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-09-23T13:24:11Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.0-beta1"
+  },
+  {
+    "tag_name": "openssl-4.1.0-alpha1",
+    "draft": false,
+    "prerelease": true,
+    "published_at": "2026-09-09T13:28:44Z",
+    "html_url": "https://github.com/openssl/openssl/releases/tag/openssl-4.1.0-alpha1"
+  }
+]

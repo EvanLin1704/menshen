@@ -1,0 +1,38 @@
+<div class="page">
+  <app-page-header [title]="title" [description]="description">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    <a appButton routerLink="dns-credentials"><app-icon name="key-round" />{{ 'DNS credentials' | t: i18n.language() }}</a>
+    @if (permissions.writable()) { <a appButton variant="primary" routerLink="request"><app-icon name="plus" />{{ 'Add certificate' | t: i18n.language() }}</a> }
+  </app-page-header>
+  <app-acme-banner />
+  <div class="toolbar">
+    <div class="search"><app-icon name="search" /><input #filter id="certificate-filter" type="search" [placeholder]="'Filter certificates' | t: i18n.language()" [attr.aria-label]="'Filter certificates' | t: i18n.language()" (input)="table.filter(filter.value)"></div>
+    <span class="spacer"></span>
+    <span class="muted num">{{ '{value1} certificates' | t: i18n.language(): {value1: i18n.number(table.filtered().length)} }}</span>
+  </div>
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  <app-data-table [caption]="'Certificates' | t: i18n.language()" [empty]="!loading.busy() && table.rows().length === 0" [columns]="permissions.admin() ? 7 : 6" emptyIcon="shield-check" [emptyMessage]="(table.items().length ? 'No certificates match the filter.' : 'No certificates yet.') | t: i18n.language()" [emptyHint]="(table.items().length || !permissions.writable() ? '' : 'Request a free Let’s Encrypt certificate or upload your own.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ 'Name' | t: i18n.language() }}</th><th scope="col">{{ 'Domains' | t: i18n.language() }}</th><th scope="col">{{ 'Type' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Expires' | t: i18n.language() }}</th>@if (permissions.admin()) { <th scope="col">{{ 'Owner' | t: i18n.language() }}</th> }<th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (certificate of table.rows(); track certificate.id) {
+      <tr>
+        <td class="name"><div class="cell-main"><a [routerLink]="[certificate.id]">{{ certificate.name }}</a><small>{{ keyType(certificate) }}</small></div></td>
+        <td class="domains">@if (certificate.domainNames.length) { <div class="chips">@for (domain of certificate.domainNames.slice(0, 3); track domain) { <span class="chip">{{ domain }}</span> }@if (certificate.domainNames.length > 3) { <span class="chip more" [title]="certificate.domainNames.slice(3).join(', ')">+{{ certificate.domainNames.length - 3 }}</span> }</div> } @else { <span class="faint">—</span> }</td>
+        <td><app-badge [tone]="typeTone(certificate)"><app-icon [name]="typeIcon(certificate)" />{{ (typeLabel(certificate)) | t: i18n.language() }}</app-badge></td>
+        <td><span class="status" [class]="statusTone(certificate)">{{ (statusLabel(certificate)) | t: i18n.language() }}</span></td>
+        <td class="nowrap">@if (certificate.notAfter) { <div class="cell-main"><span class="num">{{ shortDate(certificate.notAfter, i18n.language()) }}</span><small class="expiry" [class]="expiry(certificate).tone">{{ (expiry(certificate).text) | t: i18n.language() }}</small></div> } @else { <span class="faint">{{ (certificate.status === 'pending' ? 'Not issued yet' : '—') | t: i18n.language() }}</span> }</td>
+        @if (permissions.admin()) { <td class="muted">#{{ certificate.ownerUserId }}</td> }
+        <td class="actions"><div class="row-actions">
+          <a appButton variant="ghost" size="sm" iconOnly [routerLink]="[certificate.id]" [attr.aria-label]="'Details for {name}' | t: i18n.language(): {name: certificate.name}" [title]="'Details' | t: i18n.language()"><app-icon name="eye" /></a>
+          @if (permissions.canEdit(certificate) && certificate.provider === 'acme') { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || loading.busy()" [attr.aria-label]="'Renew {name}' | t: i18n.language(): {name: certificate.name}" [title]="'Renew now' | t: i18n.language()" (click)="renew(certificate)">@if (renewing() === certificate.id) { <span class="spinner" aria-hidden="true"></span> } @else { <app-icon name="rotate-cw" /> }</button> } @else if (permissions.canEdit(certificate)) { <span class="action-slot" aria-hidden="true"></span> }
+          <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || !certificate.notAfter" [attr.aria-label]="'Download the public chain of {name}' | t: i18n.language(): {name: certificate.name}" [title]="'Download public chain' | t: i18n.language()" (click)="download(certificate)"><app-icon name="download" /></button>
+          @if (permissions.canEdit(certificate)) { <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy() || loading.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: certificate.name}" [title]="'Delete' | t: i18n.language()" (click)="remove(certificate)"><app-icon name="trash-2" /></button> }
+        </div></td>
+      </tr>
+    }</ng-container>
+    @if (permissions.writable() && !table.items().length) { <a appButton table-empty variant="primary" routerLink="request"><app-icon name="plus" />{{ 'Add certificate' | t: i18n.language() }}</a> }
+  </app-data-table>
+  @if (table.filtered().length > table.perPage) { <app-pagination [page]="table.page()" [perPage]="table.perPage" [total]="table.filtered().length" [busy]="loading.busy()" (changed)="table.page.set($event)" /> }
+  <app-apply-result [result]="failedApply()" />
+</div>
+<router-outlet />

@@ -1,0 +1,5 @@
+:host { display: contents; }
+.message { display: flex; gap: var(--space-3); align-items: flex-start; }
+.mark { display: grid; place-items: center; flex: 0 0 36px; height: 36px; border-radius: 50%; background: var(--color-primary-subtle); color: var(--color-primary); }
+.mark[data-danger] { background: var(--color-danger-subtle); color: var(--color-danger); }
+p { padding-top: 7px; overflow-wrap: anywhere; }

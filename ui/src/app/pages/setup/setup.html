@@ -1,0 +1,16 @@
+<main>
+  <div class="brand"><span class="brand-mark"><app-brand-mark /></span><app-brand-wordmark /></div>
+  <section class="card">
+    <div class="card-head"><h1>{{ 'Create the first administrator' | t: i18n.language() }}</h1><p>{{ 'This is a new installation. Create the administrator account to start managing your proxy hosts.' | t: i18n.language() }}</p></div>
+    <div class="callout warning"><app-icon name="triangle-alert" /><div>{{ 'Until this account exists, anyone who can reach this port can create it. Finish setup now.' | t: i18n.language() }}</div></div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <app-text-input inputId="setup-email" [label]="'Email address' | t: i18n.language()" type="email" autocomplete="username" formControlName="email" [required]="true" [error]="errorFor(form, 'email')" />
+      <app-text-input inputId="setup-name" [label]="'Name' | t: i18n.language()" type="text" autocomplete="name" formControlName="name" [required]="true" [error]="errorFor(form, 'name')" />
+      <app-text-input inputId="setup-password" [hint]="(rules.Password) | t: i18n.language()" [label]="'Password' | t: i18n.language()" type="password" autocomplete="new-password" formControlName="password" [required]="true" [error]="errorFor(form, 'password')" />
+      <app-text-input inputId="setup-confirmation" [label]="'Confirm password' | t: i18n.language()" type="password" autocomplete="new-password" formControlName="confirmation" [required]="true" [error]="errorFor(form, 'confirmation')" />
+      @if (state.error()) { <p role="alert">{{ (state.error()) | t: i18n.language() }}</p> }
+      <button appButton class="submit" type="submit" variant="primary" [disabled]="form.invalid || state.busy()">{{ (state.busy() ? 'Creating…' : 'Create administrator') | t: i18n.language() }}</button>
+    </form>
+  </section>
+  <app-language-switch class="language" [compact]="true" />
+</main>

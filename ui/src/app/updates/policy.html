@@ -1,0 +1,64 @@
+<div class="page">
+  <app-section-header [title]="title" [description]="description" [label]="pagesLabel" base="/updates" [pages]="pages" />
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div> }
+  @if (loading.busy() && !baseline()) { <p class="muted">{{ 'Loading policy…' | t: i18n.language() }}</p> }
+  @if (baseline(); as settings) {
+    @if (!permissions.admin()) { <div class="callout"><app-icon name="lock" /><div>{{ 'Read only. An administrator can change the update policy.' | t: i18n.language() }}</div></div> }
+    <form id="policy-form" class="stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <section class="panel">
+        <div class="panel-head"><div><h2>{{ 'Update checks' | t: i18n.language() }}</h2><p>{{ 'How often npc asks the upstream sources for new releases and advisories.' | t: i18n.language() }}</p></div></div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field"><label for="check-interval">{{ 'Check interval (hours)' | t: i18n.language() }}</label><input id="check-interval" type="number" min="1" max="24" formControlName="checkEveryHours"><p class="error">{{ (errorFor(form, 'checkEveryHours')) | t: i18n.language() }}</p><p class="hint">{{ 'From 1 to 24 hours.' | t: i18n.language() }}</p></div>
+            <div class="field"><label for="hub-hour">{{ 'Hub update hour (instance local time)' | t: i18n.language() }}</label><input id="hub-hour" type="number" min="0" max="23" formControlName="hubHour"><p class="error">{{ (errorFor(form, 'hubHour')) | t: i18n.language() }}</p><p class="hint">{{ 'The CrowdSec hub is checked once a day at this hour (0–23).' | t: i18n.language() }}</p></div>
+            <div class="field span-2"><label for="manifest-url">{{ 'Release manifest URL' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="manifest-url" type="url" spellcheck="false" [placeholder]="'https://releases.example.com/manifest.json' | t: i18n.language()" formControlName="manifestUrl"><p class="error">{{ (errorFor(form, 'manifestUrl')) | t: i18n.language() }}</p><p class="hint">{{ 'An HTTPS manifest that announces new npc releases. Leave blank to rely on the other sources.' | t: i18n.language() }}</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" formGroupName="autoApply">
+        <div class="panel-head"><div><h2>{{ 'Automatic data updates' | t: i18n.language() }}</h2><p>{{ 'Data updates use rollback on failure. Image and runtime releases only generate notifications.' | t: i18n.language() }}</p></div></div>
+        <div class="panel-body options">
+          <label class="option"><input type="checkbox" class="switch" formControlName="hubRules"><span><strong>{{ 'Automatically apply hub rules' | t: i18n.language() }}</strong><small>{{ 'Install new CrowdSec scenarios, parsers and AppSec rules from the hub.' | t: i18n.language() }}</small></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="geoip"><span><strong>{{ 'Automatically apply GeoIP updates' | t: i18n.language() }}</strong><small>{{ 'Install the new DB-IP Lite country database when it is published.' | t: i18n.language() }}</small></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="cloudflare"><span><strong>{{ 'Automatically apply Cloudflare ranges' | t: i18n.language() }}</strong><small>{{ 'Keep the trusted Cloudflare proxy ranges current.' | t: i18n.language() }}</small></span></label>
+          <label class="option"><input type="checkbox" class="switch" formControlName="ipsRules"><span><strong>{{ 'Automatically apply IPS rules' | t: i18n.language() }}</strong><small>{{ 'Download the ET Open rules for Suricata daily, check them and reload the IPS.' | t: i18n.language() }}</small></span></label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><div><h2>{{ 'Source credentials' | t: i18n.language() }}</h2><p>{{ 'Optional keys raise the GitHub and NVD rate limits. They are write-only and never shown again.' | t: i18n.language() }}</p></div></div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="field credential">
+              <div class="credential-head"><label for="github-token">{{ 'GitHub token' | t: i18n.language() }}</label><app-badge [tone]="settings.githubToken ? 'success' : 'neutral'">{{ (settings.githubToken ? 'Stored' : 'Not stored') | t: i18n.language() }}</app-badge></div>
+              @if (permissions.admin()) {
+                <input id="github-token" type="password" autocomplete="new-password" spellcheck="false" formControlName="githubTokenValue" [readOnly]="fields.clearGithub.value" [placeholder]="(settings.githubToken ? 'Leave blank to keep the stored token' : 'Paste a token') | t: i18n.language()">
+                <p class="error">{{ (errorFor(form, 'githubTokenValue')) | t: i18n.language() }}</p>
+                @if (settings.githubToken) { <label class="option"><input type="checkbox" class="switch" formControlName="clearGithub"><span><strong>{{ 'Clear stored GitHub token' | t: i18n.language() }}</strong></span></label> }
+              }
+            </div>
+            <div class="field credential">
+              <div class="credential-head"><label for="nvd-key">{{ 'NVD API key' | t: i18n.language() }}</label><app-badge [tone]="settings.nvdApiKey ? 'success' : 'neutral'">{{ (settings.nvdApiKey ? 'Stored' : 'Not stored') | t: i18n.language() }}</app-badge></div>
+              @if (permissions.admin()) {
+                <input id="nvd-key" type="password" autocomplete="new-password" spellcheck="false" formControlName="nvdApiKeyValue" [readOnly]="fields.clearNvd.value" [placeholder]="(settings.nvdApiKey ? 'Leave blank to keep the stored key' : 'Paste a key') | t: i18n.language()">
+                <p class="error">{{ (errorFor(form, 'nvdApiKeyValue')) | t: i18n.language() }}</p>
+                @if (settings.nvdApiKey) { <label class="option"><input type="checkbox" class="switch" formControlName="clearNvd"><span><strong>{{ 'Clear stored NVD key' | t: i18n.language() }}</strong></span></label> }
+              }
+            </div>
+          </div>
+        </div>
+      </section>
+
+      @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+      <app-apply-result [result]="state.apply()" />
+      @if (permissions.admin()) {
+        <div class="save-bar">
+          <span class="state">{{ (hasChanges() ? 'Unsaved changes' : 'No unsaved changes') | t: i18n.language() }}</span>
+          <button appButton type="button" [disabled]="state.busy() || !hasChanges()" (click)="discard()">{{ 'Discard' | t: i18n.language() }}</button>
+          <button appButton type="submit" variant="primary" [disabled]="state.busy() || loading.busy() || form.invalid || !hasChanges()">{{ (state.busy() ? 'Saving…' : 'Save policy') | t: i18n.language() }}</button>
+        </div>
+      }
+    </form>
+  }
+</div>

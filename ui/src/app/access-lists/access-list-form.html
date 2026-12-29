@@ -1,0 +1,70 @@
+<app-dialog dialogId="access-list-editor" size="lg" [open]="true" [title]="dialogTitle()" [subtitle]="subtitle()" [canClose]="canClose" (dismissed)="closed()">
+  @if (loaded()) { <app-tabs dialog-tabs prefix="access" [label]="'Access list sections' | t: i18n.language()" [tabs]="tabs()" [selected]="tab()" (selectedChange)="tab.set($any($event))" /> }
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div><span>{{ (loading.error()) | t: i18n.language() }}</span><span><button appButton type="button" size="sm" (click)="load()"><app-icon name="rotate-cw" />{{ 'Retry' | t: i18n.language() }}</button></span></div></div> }
+  @if (!loaded() && !loading.error()) { <p class="loading muted" role="status">{{ 'Loading…' | t: i18n.language() }}</p> }
+  @if (loaded()) {
+  @if (!editable()) { <div class="callout warning"><app-icon name="lock" /><div>{{ 'You can only edit access lists you own.' | t: i18n.language() }}</div></div> }
+  <form id="access-list-form" class="access-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="form-stack" role="tabpanel" id="access-panel-details" aria-labelledby="access-tab-details" [hidden]="tab() !== 'details'">
+      <div class="field"><label for="list-name">{{ 'Name' | t: i18n.language() }}</label><input id="list-name" formControlName="name" autocomplete="off"><p class="error">{{ (errorFor(form, 'name')) | t: i18n.language() }}</p></div>
+      <div class="form-section">
+        <div class="form-section-head"><h3>{{ 'Satisfy' | t: i18n.language() }}</h3><p>{{ 'How basic-auth users and client rules combine when a list has both.' | t: i18n.language() }}</p></div>
+        <div class="choices" role="radiogroup" [attr.aria-label]="'Satisfy' | t: i18n.language()">
+          <label class="choice"><input type="radio" formControlName="satisfyAny" [value]="false"><strong>{{ 'All' | t: i18n.language() }}</strong><small>{{ 'Needs a valid user and an allowed address.' | t: i18n.language() }}</small></label>
+          <label class="choice"><input type="radio" formControlName="satisfyAny" [value]="true"><strong>{{ 'Any' | t: i18n.language() }}</strong><small>{{ 'A valid user or an allowed address is enough.' | t: i18n.language() }}</small></label>
+        </div>
+      </div>
+
+      <div class="form-section"><label class="option"><input type="checkbox" class="switch" formControlName="passAuth"><span><strong>{{ 'Pass Authorization to the upstream' | t: i18n.language() }}</strong><small>{{ 'Send the Authorization header on to the service. Off: it is removed after the check.' | t: i18n.language() }}</small></span></label></div>
+    </section>
+
+    <section class="form-stack" role="tabpanel" id="access-panel-users" aria-labelledby="access-tab-users" [hidden]="tab() !== 'users'" formArrayName="auth">
+      <p class="muted">{{ 'Existing usernames can keep their stored password. A new or renamed username requires a password of 10–128 characters.' | t: i18n.language() }}</p>
+      @if (form.controls.auth.length) {
+        <div class="rows">
+          <div class="rows-head user-row" aria-hidden="true"><span>{{ 'Username' | t: i18n.language() }}</span><span>{{ 'Password' | t: i18n.language() }}</span></div>
+          @for (user of form.controls.auth.controls; track user; let i = $index) {
+            <div class="user-row" [formGroupName]="i">
+              <div class="field"><label class="sr-only" [for]="'auth-username-' + i">{{ 'Username' | t: i18n.language() }}</label><input [id]="'auth-username-' + i" formControlName="username" autocomplete="off" spellcheck="false"><p class="error">{{ (errorFor(form, 'auth.' + i + '.username')) | t: i18n.language() }}</p></div>
+              <div class="field"><label class="sr-only" [for]="'auth-password-' + i">{{ 'Password' | t: i18n.language() }}</label><input [id]="'auth-password-' + i" type="password" formControlName="password" autocomplete="new-password" [required]="!isExisting(user.controls.username.value)" [placeholder]="(isExisting(user.controls.username.value) ? 'Keep the stored password' : '10–128 characters') | t: i18n.language()"><p class="error">{{ (errorFor(form, 'auth.' + i + '.password')) | t: i18n.language() }}</p></div>
+              <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="!editable()" [attr.aria-label]="'Remove user {name}' | t: i18n.language(): {name: user.controls.username.value}" [title]="'Remove user' | t: i18n.language()" (click)="removeUser(i)"><app-icon name="trash-2" /></button>
+            </div>
+          }
+        </div>
+      } @else { <div class="empty-state"><span class="empty-icon"><app-icon name="users" /></span><strong>{{ 'No basic-auth users.' | t: i18n.language() }}</strong><span>{{ 'Add users to ask visitors for a username and password.' | t: i18n.language() }}</span></div> }
+      @if (errorFor(form, 'auth'); as error) { <p class="error">{{ (error) | t: i18n.language() }}</p> }
+      <div><button appButton type="button" size="sm" [disabled]="!editable() || form.controls.auth.length >= 1000" (click)="addUser()"><app-icon name="plus" />{{ 'Add user' | t: i18n.language() }}</button></div>
+    </section>
+
+    <section class="form-stack" role="tabpanel" id="access-panel-clients" aria-labelledby="access-tab-clients" [hidden]="tab() !== 'clients'" formArrayName="clients">
+      <p class="muted">{{ 'Rules are checked from top to bottom and the first match wins. When there is a rule, addresses that match none are denied.' | t: i18n.language() }}</p>
+      @if (form.controls.clients.length) {
+        <div class="rows">
+          <div class="rows-head client-row" aria-hidden="true"><span>{{ 'Directive' | t: i18n.language() }}</span><span>{{ 'Address / CIDR' | t: i18n.language() }}</span></div>
+          @for (client of form.controls.clients.controls; track client; let i = $index) {
+            <div class="client-row" [formGroupName]="i">
+              <div class="field"><label class="sr-only" [for]="'client-directive-' + i">{{ 'Directive' | t: i18n.language() }}</label><select [id]="'client-directive-' + i" formControlName="directive"><option value="allow">{{ 'Allow' | t: i18n.language() }}</option><option value="deny">{{ 'Deny' | t: i18n.language() }}</option></select></div>
+              <div class="field"><label class="sr-only" [for]="'client-address-' + i">{{ 'Address / CIDR' | t: i18n.language() }}</label><input [id]="'client-address-' + i" class="mono" formControlName="address" autocomplete="off" spellcheck="false" [placeholder]="'192.0.2.0/24 or 2001:db8::/32' | t: i18n.language()"><p class="error">{{ (errorFor(form, 'clients.' + i + '.address')) | t: i18n.language() }}</p></div>
+              <div class="row-actions">
+                <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="!editable() || i === 0" [attr.aria-label]="'Move up' | t: i18n.language()" [title]="'Move up' | t: i18n.language()" (click)="moveClient(i, -1)"><app-icon name="arrow-up" /></button>
+                <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="!editable() || i === form.controls.clients.length - 1" [attr.aria-label]="'Move down' | t: i18n.language()" [title]="'Move down' | t: i18n.language()" (click)="moveClient(i, 1)"><app-icon name="arrow-down" /></button>
+                <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="!editable()" [attr.aria-label]="'Remove rule' | t: i18n.language()" [title]="'Remove rule' | t: i18n.language()" (click)="removeClient(i)"><app-icon name="trash-2" /></button>
+              </div>
+            </div>
+          }
+        </div>
+      } @else { <div class="empty-state"><span class="empty-icon"><app-icon name="network" /></span><strong>{{ 'No client rules.' | t: i18n.language() }}</strong><span>{{ 'Every address may connect. Add rules to allow or deny networks.' | t: i18n.language() }}</span></div> }
+      <div><button appButton type="button" size="sm" [disabled]="!editable() || form.controls.clients.length >= 1000" (click)="addClient()"><app-icon name="plus" />{{ 'Add client rule' | t: i18n.language() }}</button></div>
+    </section>
+  </form>
+  <div class="form-foot">
+    @if (submitted()) { <app-form-errors [form]="form" /> }
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+    <app-apply-result [result]="state.apply()" />
+  </div>
+  }
+  <div dialog-actions>
+    <button appButton type="button" (click)="dialog()?.requestClose()">{{ (form.dirty ? 'Cancel' : 'Close') | t: i18n.language() }}</button>
+    <button appButton type="submit" form="access-list-form" variant="primary" [disabled]="!editable() || state.busy()">{{ (state.busy() ? 'Saving…' : 'Save') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>

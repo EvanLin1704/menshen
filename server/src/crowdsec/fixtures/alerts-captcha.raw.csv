@@ -1,0 +1,2 @@
+id,scope,value,reason,country,as,decisions,created_at,kind
+19604,Ip,203.0.113.5,"manual, with comma",,,captcha:1,2026-11-11T06:14:00Z,cscli

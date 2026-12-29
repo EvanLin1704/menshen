@@ -1,0 +1,112 @@
+<div class="page">
+  <app-page-header [title]="'AI assistant' | t: i18n.language()" />
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <div><button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div></div> }
+  @if (enabled() === null && loading.busy()) { <p class="muted loading" role="status">{{ 'Loading…' | t: i18n.language() }}</p> }
+
+  @if (enabled() !== null) {
+    <section class="panel" aria-labelledby="mcp-title">
+      <div class="service">
+        <span class="service-icon" [class.on]="enabled()"><app-icon name="bot" /></span>
+        <div class="service-text">
+          <div class="title-row"><h2 id="mcp-title">{{ 'MCP server' | t: i18n.language() }}</h2><app-badge [tone]="enabled() ? 'success' : 'neutral'">{{ (enabled() ? 'Enabled' : 'Disabled') | t: i18n.language() }}</app-badge></div>
+          <p>{{ 'Lets your AI tools (such as Claude Code) look up settings, find out why a request was blocked and propose changes. Every change takes effect only after an administrator approves it here.' | t: i18n.language() }}</p>
+        </div>
+        <button appButton type="button" id="mcp-toggle" [variant]="enabled() ? 'secondary' : 'primary'" [disabled]="state.busy()" (click)="toggle()"><app-icon name="power" />{{ (state.busy() ? 'Saving…' : enabled() ? 'Disable' : 'Enable') | t: i18n.language() }}</button>
+      </div>
+      <p class="note"><app-icon name="info" /><span>{{ 'Your AI tool sends visitors’ IP addresses and request paths to the AI service you use. The values of query parameters are removed first.' | t: i18n.language() }}</span></p>
+    </section>
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+
+    @if (clearText) {
+      <div class="callout warning" id="mcp-clear-text"><app-icon name="triangle-alert" />
+        <div><strong>{{ 'This page is not using HTTPS' | t: i18n.language() }}</strong><span>{{ 'The token would be sent unencrypted, so others on the network could read it. Set up the admin host first, then connect through its HTTPS address.' | t: i18n.language() }}</span>
+          <div class="callout-action"><a appButton size="sm" routerLink="/security/admin"><app-icon name="lock" />{{ 'Open admin host settings' | t: i18n.language() }}</a></div></div>
+      </div>
+    }
+
+    <app-proposal-list [enabled]="enabled() === true" />
+
+    @if (enabled()) {
+      <section class="stack" aria-labelledby="connect-title">
+        <div class="section-head">
+          <div><h2 id="connect-title">{{ 'Connection' | t: i18n.language() }}</h2><p>{{ 'Create one token for each AI tool. These tokens work only for the AI assistant.' | t: i18n.language() }}</p></div>
+          <div class="row">
+            <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="tokensLoading.busy()" (click)="loadTokens()"><app-icon name="rotate-cw" /></button>
+            <button #createButton appButton type="button" variant="primary" id="mcp-create" (click)="openToken()"><app-icon name="plus" />{{ 'Create token' | t: i18n.language() }}</button>
+          </div>
+        </div>
+        <div class="panel address"><app-copy-field fieldId="mcp-address" [label]="'Address' | t: i18n.language()" [value]="address" /></div>
+        @if (tokensLoading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokensLoading.error()) | t: i18n.language() }}</div></div> }
+        @if (tokenActions.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokenActions.error()) | t: i18n.language() }}</div></div> }
+        <app-data-table class="stacked" [caption]="'AI assistant tokens' | t: i18n.language()" [columns]="7" emptyIcon="key-round" [empty]="tokens().length === 0" [emptyMessage]="(tokensLoading.busy() ? 'Loading…' : 'No tokens yet.') | t: i18n.language()" [emptyHint]="(tokensLoading.busy() ? '' : 'Create a token to get a ready-to-use command for your AI tool.') | t: i18n.language()">
+          <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Name' | t: i18n.language() }}</th><th scope="col">{{ 'Can do' | t: i18n.language() }}</th><th scope="col">{{ 'Token' | t: i18n.language() }}</th><th scope="col">{{ 'Created' | t: i18n.language() }}</th><th scope="col">{{ 'Expires' | t: i18n.language() }}</th><th scope="col">{{ 'Last used' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+          <ng-container table-rows>@for (item of tokens(); track item.id) {
+            <tr class="t-row">
+              <td><strong>{{ item.name }}</strong></td>
+              <td>{{ (accessTexts[access(item)].label) | t: i18n.language() }}</td>
+              <td class="c-hide"><code class="mono">{{ item.prefix }}…</code></td>
+              <td [attr.data-label]="'Created' | t: i18n.language()"><span class="nowrap">{{ item.createdAt | localDate: i18n.language() }}</span></td>
+              <td [attr.data-label]="'Expires' | t: i18n.language()"><div class="cell-main"><span class="nowrap">{{ item.expiresAt | localDate: i18n.language() }}</span>@if (expired(item)) { <small class="danger-text">{{ 'Expired' | t: i18n.language() }}</small> } @else if (expiresSoon(item)) { <small class="warning-text">{{ 'Expires {when}' | t: i18n.language(): {when: i18n.relative(item.expiresAt)} }}</small> }</div></td>
+              <td [attr.data-label]="'Last used' | t: i18n.language()">@if (item.lastUsedAt) { <span class="nowrap" [title]="item.lastUsedAt | localDate: i18n.language()">{{ i18n.relative(item.lastUsedAt) }}</span> } @else { <span class="faint">{{ 'Never' | t: i18n.language() }}</span> }</td>
+              <td class="actions c-act"><div class="row-actions"><button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="tokenActions.busy()" [attr.aria-label]="'Revoke {name}' | t: i18n.language(): {name: item.name}" [title]="'Revoke' | t: i18n.language()" (click)="revoke(item)"><app-icon name="trash-2" /></button></div></td>
+            </tr>
+          }</ng-container>
+        </app-data-table>
+      </section>
+    }
+
+    <section class="panel" aria-labelledby="examples-title">
+      <div class="panel-head"><div><h2 id="examples-title">{{ 'What you can ask' | t: i18n.language() }}</h2><p>{{ 'Once connected, ask in your AI tool in your own words.' | t: i18n.language() }}</p></div></div>
+      <ul class="examples">@for (example of examples; track example.question) {
+        <li><span class="example-icon"><app-icon [name]="example.icon" /></span><div><strong>{{ (example.question) | t: i18n.language() }}</strong><small>{{ (example.answer) | t: i18n.language() }}</small></div></li>
+      }</ul>
+    </section>
+  }
+</div>
+
+<app-dialog #tokenDialog dialogId="mcp-token-dialog" size="md" [title]="(token() ? 'Connect your AI tool' : 'Create token') | t: i18n.language()" [canClose]="closeToken" (dismissed)="tokenClosed()">
+  @if (token()) {
+    <section #created class="form-stack created" tabindex="-1" [attr.aria-label]="'New token' | t: i18n.language()">
+      <div class="callout success"><app-icon name="circle-check" /><div><strong>{{ 'Token created.' | t: i18n.language() }}</strong><span>{{ 'Copy the token or a command that contains it now. It is shown only once.' | t: i18n.language() }}</span></div></div>
+      <app-copy-field fieldId="mcp-token" [label]="'Token' | t: i18n.language()" [value]="token()" (copied)="tokenCopied.set(true)" />
+      <div class="clients">
+        <app-tabs prefix="mcp-client" [label]="'AI tools' | t: i18n.language()" [tabs]="clients" [(selected)]="client" />
+        <div class="form-stack" role="tabpanel" id="mcp-client-panel-claude" aria-labelledby="mcp-client-tab-claude" [hidden]="client() !== 'claude'">
+          <app-copy-field fieldId="mcp-claude" [label]="'Command' | t: i18n.language()" [value]="connection().claude" (copied)="tokenCopied.set(true)" />
+          <p class="hint">{{ 'Run it in a terminal. It applies to the current folder only; add --scope user to the command to use it in every folder.' | t: i18n.language() }}</p>
+        </div>
+        <div class="form-stack" role="tabpanel" id="mcp-client-panel-codex" aria-labelledby="mcp-client-tab-codex" [hidden]="client() !== 'codex'">
+          <app-copy-field fieldId="mcp-codex-variable" [label]="'Environment variable' | t: i18n.language()" [value]="connection().codexVariable" (copied)="tokenCopied.set(true)" />
+          <app-copy-field fieldId="mcp-codex" [label]="'Command' | t: i18n.language()" [value]="connection().codex" />
+          <p class="hint">{{ 'Codex reads the variable every time it starts. Add that line to your shell profile, for example ~/.bashrc.' | t: i18n.language() }}</p>
+        </div>
+        <div class="form-stack" role="tabpanel" id="mcp-client-panel-other" aria-labelledby="mcp-client-tab-other" [hidden]="client() !== 'other'">
+          <app-copy-field fieldId="mcp-other-address" [label]="'Address' | t: i18n.language()" [value]="address" />
+          <app-copy-field fieldId="mcp-other-header" [label]="'Header' | t: i18n.language()" [value]="connection().header" (copied)="tokenCopied.set(true)" />
+          <p class="hint">{{ 'For MCP clients that support Streamable HTTP and custom headers.' | t: i18n.language() }}</p>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <form id="mcp-token-form" class="form-stack" [formGroup]="form" (ngSubmit)="createToken()" novalidate>
+      <div class="field"><label for="mcp-token-name">{{ 'Token name' | t: i18n.language() }}</label><input id="mcp-token-name" type="text" autocomplete="off" formControlName="name" [attr.aria-invalid]="errorFor(form, 'name') ? true : null"><p class="error">{{ (errorFor(form, 'name')) | t: i18n.language() }}</p><p class="hint">{{ 'Tells your AI tools apart, for example by tool and computer.' | t: i18n.language() }}</p></div>
+      <fieldset class="field"><legend class="field-label">{{ 'The AI tool may' | t: i18n.language() }}</legend>
+        <div class="choices access">@for (choice of accessChoices; track choice) {
+          <label class="choice"><input type="radio" formControlName="access" [value]="choice"><strong>{{ (accessTexts[choice].label) | t: i18n.language() }}</strong><small>{{ (accessTexts[choice].hint) | t: i18n.language() }}</small></label>
+        }</div></fieldset>
+      <fieldset class="field"><legend class="field-label">{{ 'Valid for' | t: i18n.language() }}</legend>
+        <div class="choices lifetimes">@for (lifetime of lifetimes; track lifetime.days) {
+          <label class="choice"><input type="radio" formControlName="expiresAt" [value]="lifetime.days"><strong>{{ (lifetime.label) | t: i18n.language() }}</strong><small>{{ 'Until {date}' | t: i18n.language(): {date: expiryDate(lifetime.days)} }}</small></label>
+        }</div>
+        <p class="error">{{ (errorFor(form, 'expiresAt')) | t: i18n.language() }}</p></fieldset>
+      @if (tokenState.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (tokenState.error()) | t: i18n.language() }}</div></div> }
+    </form>
+  }
+  <div dialog-actions>
+    @if (token()) { <button appButton type="button" variant="primary" (click)="finishToken()">{{ 'I saved it' | t: i18n.language() }}</button> }
+    @else {
+      <button appButton type="button" (click)="tokenDialog.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+      <button appButton type="submit" form="mcp-token-form" variant="primary" [disabled]="tokenState.busy()">{{ (tokenState.busy() ? 'Creating…' : 'Create token') | t: i18n.language() }}</button>
+    }
+  </div>
+</app-dialog>

@@ -1,0 +1,22 @@
+[
+  {
+    "created_at": "2026-10-29T18:05:32.396502309Z",
+    "updated_at": "2026-10-29T18:05:52.932714452Z",
+    "last_push": "2026-10-29T18:05:52.747677079Z",
+    "machineId": "npc",
+    "ipAddress": "127.0.0.1",
+    "version": "v1.8.2-npc-source-linux",
+    "isValidated": true,
+    "auth_type": "password",
+    "os": "alpine/3.24.3",
+    "features": [
+      "lapi",
+      "log_processor",
+      "waf"
+    ],
+    "datasources": {
+      "appsec": 1,
+      "file": 1
+    }
+  }
+]

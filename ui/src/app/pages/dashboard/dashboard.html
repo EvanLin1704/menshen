@@ -1,0 +1,84 @@
+<div class="page">
+  <app-page-header [title]="header.title" [description]="header.description">
+    @if (refreshedAt(); as stamp) { <span class="refreshed faint">{{ 'Updated {value1}' | t: i18n.language(): {value1: clock(stamp)} }}</span> }
+    <button appButton type="button" [disabled]="busy()" (click)="refresh()"><app-icon name="rotate-cw" [class.spin]="busy()" />{{ 'Refresh' | t: i18n.language() }}</button>
+  </app-page-header>
+
+  <div class="tiles">
+    @let sum = totals();
+    <a class="tile" routerLink="/metrics" [class.busy]="metrics.busy() && sum">
+      <span class="tile-label"><app-icon name="activity" />{{ 'Requests' | t: i18n.language() }}<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ sum ? compact(sum.requests) : '—' }}</span>@if (sum) { <app-sparkline [values]="trend()" [label]="'Requests in the last 24 hours' | t: i18n.language()" /> }</span>
+      <span class="tile-sub">{{ (metrics.error() ? 'Unavailable' : 'Last 24 hours') | t: i18n.language() }}</span>
+    </a>
+    <a class="tile" routerLink="/metrics" [class.busy]="metrics.busy() && sum">
+      <span class="tile-label"><app-icon name="shield-alert" />{{ 'Stopped' | t: i18n.language() }}<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ sum ? compact(sum.stopped) : '—' }}</span></span>
+      <span class="tile-sub">@if (sum) { {{ '{value1} of requests' | t: i18n.language(): {value1: share(sum.stopped, sum.requests)} }} } @else { {{ (metrics.error() ? 'Unavailable' : 'Last 24 hours') | t: i18n.language() }} }</span>
+    </a>
+    <a class="tile" routerLink="/metrics" [class.busy]="metrics.busy() && sum" [class.warning]="sum && sum.s5xx > 0">
+      <span class="tile-label"><app-icon name="triangle-alert" />5xx<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ sum ? compact(sum.s5xx) : '—' }}</span></span>
+      <span class="tile-sub">@if (sum) { {{ '{value1} of requests' | t: i18n.language(): {value1: share(sum.s5xx, sum.requests)} }} } @else { {{ (metrics.error() ? 'Unavailable' : 'Last 24 hours') | t: i18n.language() }} }</span>
+    </a>
+    <a class="tile" routerLink="/hosts/proxy" [class.busy]="hosts.busy() && hosts.value()">
+      <span class="tile-label"><app-icon name="globe" />{{ 'Proxy hosts' | t: i18n.language() }}<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ hosts.value() ? i18n.number(hosts.value()!.length) : '—' }}</span></span>
+      <span class="tile-sub">@if (hosts.value()) { {{ '{value1} enabled' | t: i18n.language(): {value1: i18n.number(enabledHosts())} }} } @else { {{ (hosts.error() ? 'Unavailable' : 'Loading…') | t: i18n.language() }} }</span>
+    </a>
+    @let certs = expiry();
+    <a class="tile" routerLink="/certificates" [class.busy]="certificates.busy() && certs" [class.warning]="certs && certs.soon > 0">
+      <span class="tile-label"><app-icon name="shield-check" />{{ 'Expiring in 30 days' | t: i18n.language() }}<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ certs ? i18n.number(certs.soon) : '—' }}</span></span>
+      <span class="tile-sub">@if (!certs) { {{ (certificates.error() ? 'Unavailable' : 'Loading…') | t: i18n.language() }} }
+        @else if (certs.expired) { {{ '{value1} expired' | t: i18n.language(): {value1: i18n.number(certs.expired)} }} }
+        @else if (certs.next !== null) { {{ 'Next expiry in {value1} days' | t: i18n.language(): {value1: i18n.number(certs.next)} }} }
+        @else { {{ '{value1} certificates' | t: i18n.language(): {value1: i18n.number(certs.total)} }} }</span>
+    </a>
+    @let guard = security.value();
+    <a class="tile" routerLink="/blocklist" [class.busy]="security.busy() && guard">
+      <span class="tile-label"><app-icon name="ban" />{{ 'Blocklist' | t: i18n.language() }}<app-icon class="go" name="arrow-right" /></span>
+      <span class="tile-main"><span class="tile-value">{{ guard ? i18n.number(guard.activeDecisions) : '—' }}</span></span>
+      <span class="tile-sub">@if (guard) { {{ '{value1} alerts in 24 hours' | t: i18n.language(): {value1: i18n.number(guard.alertsLast24h)} }} } @else { {{ (security.error() ? 'Unavailable' : 'Loading…') | t: i18n.language() }} }</span>
+    </a>
+  </div>
+
+  @defer { <app-security-live-map /> } @placeholder { <div class="panel map-placeholder"></div> }
+
+  <div class="cards">
+    <app-card>
+      <h2 card-header><app-icon name="activity" />{{ 'Control plane' | t: i18n.language() }}</h2>
+      <button card-actions appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Connection details' | t: i18n.language()" [title]="'Connection details' | t: i18n.language()" (click)="details.show()"><app-icon name="info" /></button>
+      <div class="card-stack" aria-live="polite" aria-atomic="true">
+        @let healthState = health.state();
+        @switch (healthState.status) {
+          @case ('loading') { <div class="state-line"><span class="status">{{ 'Checking' | t: i18n.language() }}</span><span class="muted">{{ 'Contacting the control plane…' | t: i18n.language() }}</span></div> }
+          @case ('ok') {
+            <div class="state-line"><span class="status on">{{ 'Healthy' | t: i18n.language() }}</span><span class="muted">{{ 'The control plane is responding.' | t: i18n.language() }}</span></div>
+            <dl class="kv">
+              <dt>{{ 'Version' | t: i18n.language() }}</dt><dd class="mono">{{ healthState.health.version }}</dd>
+              <dt>{{ 'Uptime' | t: i18n.language() }}</dt><dd>{{ uptime(healthState.health.uptimeSeconds) }}</dd>
+              @if (healthState.health.inventory; as inventory) {
+                <dt>nginx</dt><dd class="mono">{{ inventory.nginx }}</dd>
+                <dt>{{ 'OpenSSL' | t: i18n.language() }}</dt><dd class="mono">{{ inventory.openssl }}</dd>
+                <dt>{{ 'Bun' | t: i18n.language() }}</dt><dd class="mono">{{ inventory.bun }}</dd>
+              }
+            </dl>
+          }
+          @case ('unavailable') { <div class="state-line"><span class="status danger">{{ 'Unavailable' | t: i18n.language() }}</span></div><p class="muted">{{ 'The control plane could not be reached. Check that the service is running, then refresh.' | t: i18n.language() }}</p> }
+        }
+      </div>
+      @if (admin()) { <a card-footer appButton size="sm" routerLink="/settings">{{ 'Settings' | t: i18n.language() }}<app-icon name="arrow-right" /></a> }
+    </app-card>
+
+    <app-nginx-card [status]="nginx.value()" [busy]="nginx.busy()" [error]="nginx.error()" />
+
+    <app-security-card [status]="security.value()" [busy]="security.busy()" [error]="security.error()" (refresh)="security.load()" />
+
+    <app-busiest-hosts-card [hosts]="busiest()" [loaded]="!!metrics.value()" [busy]="metrics.busy()" [error]="metrics.error()" />
+
+    <app-updates-card />
+    <app-notifications-card />
+  </div>
+</div>
+<app-dialog #details dialogId="health-details" [title]="'Control-plane connection' | t: i18n.language()"><p>{{ 'Health is checked at' | t: i18n.language() }} <code>/healthz</code> {{ 'on this origin. Responses must match the shared health schema. Requests time out after five seconds.' | t: i18n.language() }}</p><div dialog-actions><button appButton type="button" variant="primary" (click)="details.close()">{{ 'Got it' | t: i18n.language() }}</button></div></app-dialog>

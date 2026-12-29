@@ -1,0 +1,15 @@
+:host { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-height); padding: 0 14px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer; user-select: none; box-shadow: var(--shadow-sm); transition: background var(--motion-fast) var(--motion-easing), border-color var(--motion-fast) var(--motion-easing), color var(--motion-fast) var(--motion-easing); }
+:host(:hover:not(:disabled)) { background: var(--color-subtle); border-color: var(--color-faint); text-decoration: none; }
+:host(:active:not(:disabled)) { transform: translateY(0.5px); }
+:host([data-variant="primary"]) { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+:host([data-variant="primary"]:hover:not(:disabled)) { border-color: var(--color-primary-hover); background: var(--color-primary-hover); }
+:host([data-variant="danger"]) { border-color: var(--color-danger); background: var(--color-danger); color: var(--color-on-danger); }
+:host([data-variant="danger"]:hover:not(:disabled)) { border-color: var(--color-danger-hover); background: var(--color-danger-hover); }
+:host([data-variant="ghost"]), :host([data-variant="danger-ghost"]) { border-color: transparent; background: transparent; box-shadow: none; color: var(--color-muted); }
+:host([data-variant="ghost"]:hover:not(:disabled)) { background: var(--color-hover); border-color: transparent; color: var(--color-text); }
+:host([data-variant="danger-ghost"]:hover:not(:disabled)) { background: var(--color-danger-subtle); border-color: transparent; color: var(--color-danger); }
+:host([data-size="sm"]) { height: var(--control-height-sm); padding-inline: 10px; font-size: var(--font-size-label); }
+:host([data-icon-only]) { width: var(--control-height); padding: 0; }
+:host([data-icon-only][data-size="sm"]) { width: var(--control-height-sm); }
+:host(:disabled) { opacity: .5; box-shadow: none; }
+:host(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }

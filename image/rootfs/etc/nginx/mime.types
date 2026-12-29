@@ -1,0 +1,11 @@
+types {
+    text/html html htm;
+    text/css css;
+    text/plain txt;
+    application/javascript js;
+    application/json json;
+    image/svg+xml svg;
+    image/png png;
+    image/jpeg jpg jpeg;
+    image/x-icon ico;
+}

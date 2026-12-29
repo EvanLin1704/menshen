@@ -1,0 +1,26 @@
+@if (enabled() || table.items().length || loading.error()) {
+  <section class="stack" aria-labelledby="proposals-title">
+    <div class="section-head">
+      <div><h2 id="proposals-title">{{ 'Changes proposed by the AI' | t: i18n.language() }}</h2><p>{{ 'Nothing takes effect until an administrator approves it.' | t: i18n.language() }}</p></div>
+      <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh proposals' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    </div>
+    @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+    <app-data-table class="stacked" [caption]="'Changes proposed by the AI' | t: i18n.language()" [columns]="6" emptyIcon="bot" [empty]="!table.items().length" [emptyMessage]="(loading.busy() ? 'Loading…' : 'Changes your AI tool proposes appear here for your approval.') | t: i18n.language()">
+      <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Title (written by the AI)' | t: i18n.language() }}</th><th scope="col" class="count">{{ 'Changes' | t: i18n.language() }}</th><th scope="col">{{ 'Needs attention' | t: i18n.language() }}</th><th scope="col">{{ 'Token' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+      <ng-container table-rows>@for (item of table.rows(); track item.id) {
+        <tr class="t-row" [class.open]="item.status === 'pending' || item.status === 'applying'">
+          <td class="c-title"><div class="ai-words"><app-icon name="bot" /><span class="written">{{ 'Written by the AI' | t: i18n.language() }}</span><bdi>{{ item.title }}</bdi></div></td>
+          <td class="count num" [attr.data-label]="'Changes' | t: i18n.language()">{{ item.operationCount }}</td>
+          <td class="c-risk" [class.c-hide]="!item.risks.length">@if (marker(item); as marker) { <app-badge [tone]="marker.tone" [title]="marker.all"><app-icon name="triangle-alert" /><span aria-hidden="true">{{ (marker.label) | t: i18n.language() }}@if (marker.more) { +{{ marker.more }} }</span><span class="sr-only">{{ marker.all }}</span></app-badge> } @else { <span class="faint">—</span> }</td>
+          <td class="c-token" [attr.data-label]="'Token' | t: i18n.language()">{{ item.tokenName }}</td>
+          <td class="c-status"><div class="state"><app-badge [tone]="statusTexts[item.status].tone">{{ (statusTexts[item.status].label) | t: i18n.language() }}</app-badge>
+            @if (item.status === 'pending') { <small [title]="item.expiresAt | localDate: i18n.language()">{{ 'Expires {when}' | t: i18n.language(): {when: i18n.relative(item.expiresAt)} }}</small> }
+            @else if (item.status !== 'applying') { <small [title]="ended(item) | localDate: i18n.language()">{{ i18n.relative(ended(item)) }}</small> }</div></td>
+          <td class="actions c-act"><a appButton size="sm" [variant]="item.status === 'pending' ? 'primary' : 'secondary'" [routerLink]="['/ai-assistant/proposals', item.id]" [attr.aria-label]="'View proposal #{id}' | t: i18n.language(): {id: item.id}">{{ 'View' | t: i18n.language() }}</a></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+    @if (truncated()) { <p class="hint">{{ 'Only the {count} most recent proposals are listed; older finished ones are left out.' | t: i18n.language(): {count: limit} }}</p> }
+    @if (table.items().length > table.perPage) { <app-pagination [page]="table.page()" [perPage]="table.perPage" [total]="table.items().length" [busy]="loading.busy()" (changed)="table.page.set($event)" /> }
+  </section>
+}

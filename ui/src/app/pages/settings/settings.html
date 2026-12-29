@@ -1,0 +1,59 @@
+<div class="page">
+  <app-page-header [title]="heading.title" [description]="heading.description" />
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <div><button appButton type="button" size="sm" (click)="load()">{{ 'Retry' | t: i18n.language() }}</button></div></div></div> }
+  @if (!loaded() && loading.busy()) { <p class="muted loading" role="status">{{ 'Loading settings…' | t: i18n.language() }}</p> }
+  @if (loaded()) {
+  <form id="settings-form" class="sections" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <app-card>
+      <div card-header class="section-title"><span class="section-icon"><app-icon name="languages" /></span><div><h2>{{ 'General' | t: i18n.language() }}</h2><p>{{ 'Language for notifications and new browsers.' | t: i18n.language() }}</p></div></div>
+      <div class="form-grid" formGroupName="general">
+        <div class="field"><label for="general-language">{{ 'Language' | t: i18n.language() }}</label><select id="general-language" formControlName="language" aria-describedby="general-language-hint">@for (language of languages; track language) { <option [value]="language" [lang]="languageTags[language]">{{ languageNames[language] }}</option> }</select><p class="error">{{ (errorFor(form, 'general.language')) | t: i18n.language() }}</p><p id="general-language-hint" class="hint">{{ 'Sets the language of Telegram and email notifications and the default interface language. Each browser can choose its own language in the top bar or Account.' | t: i18n.language() }}</p></div>
+      </div>
+    </app-card>
+
+    <app-card>
+      <div card-header class="section-title"><span class="section-icon"><app-icon name="server" /></span><div><h2>nginx</h2><p>{{ 'What visitors see on a domain without a host, and the public HTTPS port.' | t: i18n.language() }}</p></div></div>
+      <div class="form-stack" formGroupName="nginx">
+        <fieldset class="field" formGroupName="defaultSite">
+          <legend class="field-label">{{ 'Default site' | t: i18n.language() }}</legend>
+          <div class="choices modes" role="radiogroup" [attr.aria-label]="'Default site' | t: i18n.language()">@for (mode of defaultSiteModes; track mode.value) {
+            <label class="choice"><input type="radio" formControlName="mode" [value]="mode.value"><strong>{{ (mode.label) | t: i18n.language() }}</strong><small>{{ (mode.hint) | t: i18n.language() }}</small></label>
+          }</div>
+          @if (form.controls.nginx.controls.defaultSite.controls.mode.value === 'redirect') {
+            <div class="field redirect"><label for="redirect-url">{{ 'Redirect URL' | t: i18n.language() }}</label><input id="redirect-url" type="url" spellcheck="false" formControlName="redirectUrl" [placeholder]="'https://www.example.com/' | t: i18n.language()" (focusout)="normalizeUrls()" [attr.aria-invalid]="errorFor(form, 'nginx.defaultSite.redirectUrl') ? true : null"><p class="error">{{ (errorFor(form, 'nginx.defaultSite.redirectUrl')) | t: i18n.language() }}</p></div>
+          }
+        </fieldset>
+        <div class="form-grid">
+          <div class="field"><label for="https-port">{{ 'Public HTTPS port' | t: i18n.language() }}</label><input id="https-port" type="number" min="1" max="65535" formControlName="publicHttpsPort" [attr.aria-invalid]="errorFor(form, 'nginx.publicHttpsPort') ? true : null"><p class="error">{{ (errorFor(form, 'nginx.publicHttpsPort')) | t: i18n.language() }}</p><p class="hint">{{ 'Used in HTTP-to-HTTPS redirects and the HTTP/3 announcement. Change it only when the internet reaches HTTPS here on a port other than 443.' | t: i18n.language() }}</p></div>
+        </div>
+      </div>
+    </app-card>
+
+    <app-card>
+      <div card-header class="section-title"><span class="section-icon"><app-icon name="badge-check" /></span><div><h2>{{ 'ACME certificates' | t: i18n.language() }}</h2><p>{{ 'The Let’s Encrypt account used for every requested certificate.' | t: i18n.language() }}</p></div></div>
+      <div class="form-stack" formGroupName="acme">
+        <div class="callout"><app-icon name="info" /><div>{{ 'Requesting a certificate from a host fills in the email and accepts the terms here for you.' | t: i18n.language() }}</div></div>
+        <div class="form-grid">
+          <div class="field"><label for="acme-email">{{ 'ACME email' | t: i18n.language() }}</label><input id="acme-email" type="email" autocomplete="email" spellcheck="false" formControlName="email" [attr.aria-invalid]="errorFor(form, 'acme.email') ? true : null"><p class="error">{{ (errorFor(form, 'acme.email')) | t: i18n.language() }}</p><p class="hint">{{ 'Expiry and account notices from the CA go here. Leave empty until ACME is configured.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="key-type">{{ 'Key type' | t: i18n.language() }}</label><select id="key-type" formControlName="keyType"><option value="ec256">ECDSA P-256</option><option value="ec384">ECDSA P-384</option><option value="rsa2048">RSA 2048</option><option value="rsa4096">RSA 4096</option></select><p class="hint">{{ 'ECDSA P-256 is fast and works with every current browser.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="acme-directory">{{ 'Certificate authority' | t: i18n.language() }}</label><select id="acme-directory" (change)="chooseDirectory($any($event.target).value)"><option value="production" [selected]="directory() === 'production'">{{ 'Let’s Encrypt' | t: i18n.language() }}</option><option value="staging" [selected]="directory() === 'staging'">{{ 'Let’s Encrypt staging (test certificates)' | t: i18n.language() }}</option><option value="custom" [selected]="directory() === 'custom'">{{ 'Other ACME server' | t: i18n.language() }}</option></select><p class="hint">{{ 'The default is the Let’s Encrypt production directory.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="acme-directoryUrl">{{ 'Directory URL' | t: i18n.language() }}</label><input id="acme-directoryUrl" type="url" spellcheck="false" formControlName="directoryUrl" [readonly]="directory() !== 'custom'" (focusout)="normalizeUrls()" [attr.aria-invalid]="errorFor(form, 'acme.directoryUrl') ? true : null"><p class="error">{{ (errorFor(form, 'acme.directoryUrl')) | t: i18n.language() }}</p></div>
+          <div class="field"><label for="acme-caBundlePath">{{ 'CA bundle path' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="acme-caBundlePath" type="text" spellcheck="false" formControlName="caBundlePath" [placeholder]="'/data/ca/root.pem' | t: i18n.language()" [attr.aria-invalid]="errorFor(form, 'acme.caBundlePath') ? true : null"><p class="error">{{ (errorFor(form, 'acme.caBundlePath')) | t: i18n.language() }}</p><p class="hint">{{ 'Optional file under /data/ for a private CA.' | t: i18n.language() }}</p></div>
+          <div class="field"><label for="acme-profile">{{ 'Profile' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="acme-profile" type="text" spellcheck="false" formControlName="profile" [attr.aria-invalid]="errorFor(form, 'acme.profile') ? true : null"><p class="error">{{ (errorFor(form, 'acme.profile')) | t: i18n.language() }}</p><p class="hint">{{ 'Optional CA profile.' | t: i18n.language() }}</p></div>
+        </div>
+        <label class="option option-card"><input type="checkbox" class="switch" formControlName="tosAcceptedAt"><span><strong>{{ 'I accept the certificate authority’s terms of service.' | t: i18n.language() }}</strong>
+          <small>@if (acceptedOn(); as accepted) { {{ 'Accepted on {date}.' | t: i18n.language(): {date: (accepted | localDate: i18n.language())} }} } <a href="https://letsencrypt.org/repository/" target="_blank" rel="noopener noreferrer">{{ 'Let’s Encrypt terms of service' | t: i18n.language() }}</a></small></span></label>
+        <p class="error">{{ (errorFor(form, 'acme.tosAcceptedAt')) | t: i18n.language() }}</p>
+      </div>
+    </app-card>
+
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+    <app-apply-result [result]="apply()" />
+  </form>
+  <div class="save-bar">
+    <span class="state">@if (form.dirty) { <app-icon name="circle-alert" />{{ 'Unsaved changes' | t: i18n.language() }} } @else { <app-icon name="circle-check" />{{ 'All changes saved' | t: i18n.language() }} }</span>
+    <button appButton type="button" variant="ghost" [disabled]="!form.dirty || state.busy()" (click)="discard()">{{ 'Discard' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="settings-form" variant="primary" [disabled]="!form.dirty || state.busy()">{{ (state.busy() ? 'Saving…' : 'Save settings') | t: i18n.language() }}</button>
+  </div>
+  }
+</div>

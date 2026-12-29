@@ -1,0 +1,36 @@
+import { launch } from "./cdp.mjs";
+import { mkdirSync } from "node:fs";
+import { writeFileSync } from "node:fs";
+const BASE = process.env.NPC_BASE ?? "http://127.0.0.1:18081";
+const SHOTS = process.env.SHOTS ?? `${process.env.NPC_ACCEPTANCE_DIR ?? `${process.env.HOME}/.cache/npc-acceptance`}/shots`;
+mkdirSync(SHOTS, { recursive: true });
+const [email, password, recoveryCode, domain, upstreamHost, upstreamPort] = process.argv.slice(2);
+const page = await launch();
+const sel = (name) => `#${name}, [formcontrolname=${name}], [name=${name}]`;
+const out = {};
+try {
+  await page.navigate(BASE + "/login"); await page.sleep(600);
+  await page.fill("input[type=email]", email); await page.fill("input[type=password]", password);
+  await page.click("button[type=submit]"); await page.sleep(1000);
+  await page.clickText("Use a recovery code"); await page.sleep(300);
+  await page.fill("#login-recovery-code", recoveryCode); await page.clickText("Verify"); await page.sleep(1200);
+  if ((await page.url()).startsWith("/login")) throw new Error("login failed");
+  await page.navigate(BASE + "/hosts/proxy/new"); await page.sleep(1200);
+  await page.fill("#domain-entry", domain); await page.clickText("Add domain"); await page.sleep(200);
+  await page.fill(sel("forwardScheme"), "http");
+  await page.fill(sel("forwardHost"), upstreamHost);
+  await page.fill(sel("forwardPort"), upstreamPort);
+  await page.check(sel("http3"), true);
+  await page.check(sel("allowWebsocketUpgrade"), true);
+  out.beforeSave = { text: (await page.bodyText()).slice(0, 1200), submitDisabled: await page.evaluate("document.querySelector('button[type=submit]').disabled") };
+  await page.shot(`${SHOTS}/host-form-filled.png`);
+  await page.click("button[type=submit]"); await page.sleep(2500);
+  out.afterSave = { url: await page.url(), text: (await page.bodyText()).slice(0, 1600) };
+  await page.shot(`${SHOTS}/host-after-save.png`);
+  await page.navigate(BASE + "/hosts/proxy"); await page.sleep(1200);
+  out.list = { url: await page.url(), text: (await page.bodyText()).slice(0, 900) };
+  await page.shot(`${SHOTS}/host-list.png`);
+  out.consoleErrors = page.consoleErrors;
+  writeFileSync(`${SHOTS}/state-create-host.json`, JSON.stringify(out, null, 2));
+  console.log(JSON.stringify(out, null, 1).slice(0, 6000));
+} finally { await page.close(); }

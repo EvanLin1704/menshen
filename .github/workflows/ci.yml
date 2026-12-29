@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check (defaults to the caller's commit)
+        required: false
+        type: string
+        default: ""
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to check (defaults to the selected branch)
+        required: false
+        type: string
+        default: ""
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - run: bash scripts/ci.sh checks
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-dist
+          path: ui/dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  image:
+    runs-on: ubuntu-24.04
+    needs: checks
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      DOCKER_BUILD_SUMMARY: "false"
+      DOCKER_BUILD_RECORD_UPLOAD: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the local amd64 image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: image/Dockerfile
+          platforms: linux/amd64
+          push: false
+          load: true
+          tags: ghcr.io/evanlin1704/menshen:dev
+          cache-from: type=gha,scope=npc-amd64
+          cache-to: type=gha,scope=npc-amd64,mode=max
+      - name: Image gate (acceptance, Trivy, Syft SBOM)
+        run: bash scripts/ci.sh image
+        env:
+          SKIP_BUILD: "1"
+          CI_OUT: ${{ runner.temp }}/ci-out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-gate
+          path: |
+            ${{ runner.temp }}/ci-out
+            !${{ runner.temp }}/ci-out/acceptance/trivy-cache
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,30 @@
+:host { display: block; }
+.toolbar, .actions, .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.toolbar { justify-content: space-between; margin-bottom: var(--space-4); }
+h2 { font-size: var(--font-size-title); }
+h3 { font-size: var(--font-size-base); }
+form, .fields, .sections { display: grid; gap: var(--space-3); }
+.sections { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; }
+fieldset, .panel { min-width: 0; padding: var(--space-4); border: var(--border); border-radius: var(--radius-sm); background: var(--color-surface); }
+fieldset { display: grid; gap: var(--space-3); }
+legend { font-weight: 600; padding-inline: var(--space-1); }
+label { display: grid; gap: var(--space-1); }
+input:not([type=checkbox]), select, textarea { width: 100%; min-height: var(--control-height); padding: var(--space-1) var(--space-2); border: var(--border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; }
+input[type=checkbox] { accent-color: var(--color-primary); }
+textarea { min-height: 100px; font-family: monospace; resize: vertical; }
+.check { display: flex; align-items: center; gap: var(--space-2); }
+.actions > input { flex: 1; min-width: min(100%, 160px); width: auto; }
+form > button, fieldset > button, .fields > button, .row > button { justify-self: start; }
+.error, [role=alert] { color: var(--color-danger); overflow-wrap: anywhere; }
+.warning { padding: var(--space-3); background: var(--color-warning-subtle); color: var(--color-warning); border-radius: var(--radius-sm); }
+.muted, small { color: var(--color-muted); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--space-2); align-items: start; }
+.entry { padding: var(--space-3); border: var(--border); border-radius: var(--radius-sm); }
+.entry + .entry { margin-top: var(--space-2); }
+td { vertical-align: middle; overflow-wrap: anywhere; }
+td .actions { flex-wrap: nowrap; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2) var(--space-4); }
+dd { margin: 0; overflow-wrap: anywhere; }
+a { color: var(--color-primary); }
+button:disabled, input:disabled, select:disabled, textarea:disabled { opacity: .65; }

@@ -1,0 +1,39 @@
+<div class="page">
+  <app-page-header [title]="definition.title" [description]="description()">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    @if (permissions.writable()) { <a appButton variant="primary" routerLink="new"><app-icon name="plus" />{{ (createLabel()) | t: i18n.language() }}</a> }
+  </app-page-header>
+  <div class="toolbar">
+    <div class="search"><app-icon name="search" /><input #filter id="host-filter" type="search" [placeholder]="'Filter hosts' | t: i18n.language()" [attr.aria-label]="'Filter hosts' | t: i18n.language()" (input)="table.filter(filter.value)"></div>
+    <span class="spacer"></span>
+    <span class="muted num">{{ '{value1} hosts' | t: i18n.language(): {value1: i18n.number(table.filtered().length)} }}</span>
+  </div>
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  <app-data-table [caption]="(definition.title) | t: i18n.language()" [empty]="!loading.busy() && table.rows().length === 0" [columns]="permissions.admin() ? 7 : 6" [emptyIcon]="emptyIcon()" [emptyMessage]="(table.items().length ? 'No hosts match the filter.' : 'No hosts yet.') | t: i18n.language()" [emptyHint]="(table.items().length || !permissions.writable() ? '' : 'Add the first one to start serving traffic.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ (kind === 'streams' ? 'Incoming port' : 'Domains') | t: i18n.language() }}</th><th scope="col">{{ 'Destination' | t: i18n.language() }}</th>@if (kind !== 'streams') { <th scope="col">{{ 'TLS / HTTP/3' | t: i18n.language() }}</th> }@if (kind === 'proxy') { <th scope="col">{{ 'Access list' | t: i18n.language() }}</th> } @else if (kind === 'streams') { <th scope="col">{{ 'Protocol' | t: i18n.language() }}</th> }<th scope="col">{{ 'Status' | t: i18n.language() }}</th>@if (permissions.admin()) { <th scope="col">{{ 'Owner' | t: i18n.language() }}</th> }<th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (host of table.rows(); track host.id) {
+      <tr>
+        <td><div class="cell-main">@if (permissions.canEdit(host)) { <a [routerLink]="[host.id, 'edit']">{{ primary(host) }}</a> } @else { <strong>{{ primary(host) }}</strong> }@if (more(host); as extra) { <small>{{ extra }}</small> }</div></td>
+        <td><span class="mono">{{ destination(host) }}</span></td>
+        @if (kind !== 'streams') { <td><div class="chips">@if (tls(host)) { <app-badge tone="success"><app-icon name="lock" />{{ 'TLS' | t: i18n.language() }}</app-badge> } @else { <app-badge>{{ 'No TLS' | t: i18n.language() }}</app-badge> }@if (http3(host)) { <app-badge tone="info">HTTP/3</app-badge> }</div></td> }
+        @if (kind === 'proxy') { <td>{{ accessName(host) }}</td> } @else if (kind === 'streams') { <td><div class="chips"><span>{{ protocols(host) }}</span>@if (hasAllowedSources(host)) { <app-badge tone="info"><app-icon name="lock" />{{ 'Allowed sources' | t: i18n.language() }}</app-badge> }@if (hasCountryRule(host)) { <app-badge tone="info"><app-icon name="globe" />{{ 'Country rule' | t: i18n.language() }}</app-badge> }@if (bansOff(host)) { <app-badge tone="warning">{{ 'No CrowdSec bans' | t: i18n.language() }}</app-badge> }</div></td> }
+        <td>
+          @let check = health.view(host);
+          <div class="state"><span class="status" [class.on]="host.enabled" [class.off]="!host.enabled">{{ (host.enabled ? 'Enabled' : 'Disabled') | t: i18n.language() }}</span>@if (check) { <app-badge class="health" [tone]="check.tone" [attr.title]="healthTitle(check)">{{ (check.label) | t: i18n.language() }}</app-badge> }</div>
+          @if (check?.state === 'down') { <div class="health-note">@if (healthReason(check); as reason) { <small>{{ reason }}</small> }@if (healthSince(check); as since) { <small>{{ since }}</small> }</div> }
+        </td>
+        @if (permissions.admin()) { <td class="muted">#{{ host.ownerUserId }}</td> }
+        <td class="actions">@if (permissions.canEdit(host)) { <div class="row-actions">
+          <a appButton variant="ghost" size="sm" iconOnly [routerLink]="[host.id, 'edit']" [attr.aria-label]="'Edit {name}' | t: i18n.language(): {name: label(host)}" [title]="'Edit' | t: i18n.language()"><app-icon name="pencil" /></a>
+          <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || loading.busy()" [attr.aria-label]="(host.enabled ? 'Disable {name}' : 'Enable {name}') | t: i18n.language(): {name: label(host)}" [title]="(host.enabled ? 'Disable' : 'Enable') | t: i18n.language()" (click)="toggle(host)"><app-icon name="power" /></button>
+          <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy() || loading.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: label(host)}" [title]="'Delete' | t: i18n.language()" (click)="remove(host)"><app-icon name="trash-2" /></button>
+        </div> } @else { <span class="faint">{{ 'Read only' | t: i18n.language() }}</span> }</td>
+      </tr>
+    }</ng-container>
+    @if (permissions.writable() && !table.items().length) { <a appButton table-empty variant="primary" routerLink="new"><app-icon name="plus" />{{ (createLabel()) | t: i18n.language() }}</a> }
+  </app-data-table>
+  @if (table.filtered().length > table.perPage) { <app-pagination [page]="table.page()" [perPage]="table.perPage" [total]="table.filtered().length" [busy]="loading.busy()" (changed)="table.page.set($event)" /> }
+  <app-apply-result [result]="failedApply()" />
+</div>
+<router-outlet />

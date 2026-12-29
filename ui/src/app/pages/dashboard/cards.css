@@ -1,0 +1,11 @@
+app-card { min-width: 0; }
+.busy { opacity: .6; transition: opacity var(--motion-normal) var(--motion-easing); }
+h2[card-header] { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.small { font-size: var(--font-size-small); }
+.card-stack { display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.state-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-3); }
+.state-line > .muted { font-size: var(--font-size-small); }
+dl.kv { grid-template-columns: minmax(92px, max-content) minmax(0, 1fr); gap: 6px var(--space-4); font-size: var(--font-size-label); }
+dl.kv dd { font-variant-numeric: tabular-nums; }
+.callout { padding: 10px var(--space-3); font-size: var(--font-size-label); }
+.callout > div > span { color: var(--color-muted); font-size: var(--font-size-small); }

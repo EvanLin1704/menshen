@@ -1,0 +1,11 @@
+:host { display: flex; flex-direction: column; min-width: 0; border: var(--border); border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: var(--space-3) var(--space-4); border-bottom: var(--border); }
+header:not(:has(.titles > *, .tools > *)) { display: none; }
+.titles { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--font-size-section); font-weight: 650; }
+.titles ::ng-deep h2, .titles ::ng-deep h3 { font-size: var(--font-size-section); font-weight: 650; }
+.titles ::ng-deep app-icon { color: var(--color-muted); }
+.tools { display: flex; align-items: center; gap: var(--space-2); }
+.tools:empty { display: none; }
+.body { display: grid; gap: var(--space-3); flex: 1; padding: var(--space-4); min-width: 0; }
+footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-top: var(--border); background: var(--color-subtle); }
+footer:not(:has(*)) { display: none; }

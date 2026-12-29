@@ -1,0 +1,18 @@
+[
+  [
+    "stream/00-access.conf",
+    "map $npc_stream_country $npc_geo_country { default $npc_stream_country; }\nlog_format npc_stream escape=json\n    '{\"time\":\"$time_iso8601\",\"clientIp\":\"$remote_addr\",'\n    '\"country\":\"$npc_geo_country\",\"streamId\":\"$npc_stream_id\",\"listenPort\":\"$server_port\",'\n    '\"protocol\":\"$protocol\",\"status\":\"$status\",\"bytesReceived\":\"$bytes_received\",\"bytesSent\":\"$bytes_sent\",'\n    '\"sessionTime\":\"$session_time\",\"upstream\":\"$upstream_addr\"}';\naccess_log /data/logs/access/stream.log npc_stream buffer=16k flush=5s;\n"
+  ],
+  [
+    "stream/00-geoip.conf",
+    "geoip2 /data/geoip/dbip-country-lite.mmdb {\n    auto_reload 1h;\n    $npc_stream_country country iso_code;\n}\nserver {\n    listen unix:/run/npc/stream-reject.sock;\n    access_log off;\n    return \"\";\n}\nserver {\n    listen unix:/run/npc/stream-reject-udp.sock udp;\n    access_log off;\n    return \"\";\n}\n"
+  ],
+  [
+    "stream/00-resolver.conf",
+    "resolver 127.0.0.11 valid=30s;\nresolver_timeout 5s;\n"
+  ],
+  [
+    "stream/stream-1.conf",
+    "upstream npc_stream_1_tcp {\n    server 192.0.2.10:22;\n}\nmap $npc_stream_country $npc_stream_target_1_tcp {\n    default npc_stream_1_tcp;\n    \"\" npc_stream_1_tcp;\n    TW \"unix:/run/npc/stream-reject.sock\";\n    US \"unix:/run/npc/stream-reject.sock\";\n}\nserver {\n    listen 19022;\n    set $npc_stream_id 1;\n    include /data/nginx/stream-bans.conf;\n    allow 203.0.113.0/24;\n    allow 2001:db8::/32;\n    deny all;\n    proxy_pass $npc_stream_target_1_tcp;\n}\nupstream npc_stream_1_udp {\n    server 192.0.2.10:22;\n}\nmap $npc_stream_country $npc_stream_target_1_udp {\n    default npc_stream_1_udp;\n    \"\" npc_stream_1_udp;\n    TW \"unix:/run/npc/stream-reject-udp.sock\";\n    US \"unix:/run/npc/stream-reject-udp.sock\";\n}\nserver {\n    listen 19022 udp;\n    set $npc_stream_id 1;\n    include /data/nginx/stream-bans.conf;\n    allow 203.0.113.0/24;\n    allow 2001:db8::/32;\n    deny all;\n    proxy_pass $npc_stream_target_1_udp;\n}\n"
+  ]
+]

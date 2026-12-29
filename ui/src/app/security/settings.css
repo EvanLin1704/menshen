@@ -1,0 +1,18 @@
+.loading { padding: var(--space-8) var(--space-4); text-align: center; }
+.split { grid-template-columns: minmax(180px, 260px) minmax(0, 720px); gap: var(--space-3) var(--space-8); align-items: start; }
+.choices.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.choices.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice { align-content: start; }
+.choice:has(input:disabled) { cursor: not-allowed; opacity: .7; }
+.field.narrow { max-width: 380px; }
+textarea.code { min-height: 120px; }
+.panel { scroll-margin-top: 72px; }
+.save-bar { margin-bottom: calc(-1 * var(--space-6)); }
+.save-bar.inline { position: static; margin: 0; padding: 0; border: 0; background: none; backdrop-filter: none; }
+app-form-errors:empty, app-apply-result:empty { display: none; }
+@media (max-width: 960px) { .split { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .choices.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .choices.two { grid-template-columns: minmax(0, 1fr); }
+  .save-bar:not(.inline) { margin-bottom: calc(-1 * var(--space-4)); }
+}

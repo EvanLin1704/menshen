@@ -1,0 +1,100 @@
+<div class="page">
+  <app-section-header [title]="title" [description]="description" [label]="pagesLabel" base="/notifications" [pages]="pages">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="refresh()"><app-icon name="rotate-cw" /></button>
+  </app-section-header>
+  @if (page === 'delivery' && !permissions.admin()) { <div class="callout"><app-icon name="lock" /><div>{{ 'Read only. An administrator can retry queued or failed deliveries.' | t: i18n.language() }}</div></div> }
+
+  <form class="filters" [formGroup]="filters" (ngSubmit)="applyFilters()" novalidate>
+    @if (page === 'events') {
+      <div class="field"><label for="event-type">{{ 'Event type' | t: i18n.language() }}</label><select id="event-type" formControlName="type"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (type of types; track type) { <option [value]="type">{{ catalog.eventType(type) }}</option> }</select></div>
+      <div class="field"><label for="event-severity">{{ 'Severity' | t: i18n.language() }}</label><select id="event-severity" formControlName="severity"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (severity of severities; track severity) { <option [value]="severity">{{ catalog.severity(severity) }}</option> }</select></div>
+      <div class="field"><label for="events-from">{{ 'From (local time)' | t: i18n.language() }}</label><input id="events-from" type="datetime-local" formControlName="from"></div>
+      <div class="field"><label for="events-to">{{ 'To (local time)' | t: i18n.language() }}</label><input id="events-to" type="datetime-local" formControlName="to"></div>
+    } @else {
+      <div class="field"><label for="outbox-status">{{ 'Status' | t: i18n.language() }}</label><select id="outbox-status" formControlName="status"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (status of statuses; track status) { <option [value]="status">{{ catalog.outboxStatus(status) }}</option> }</select></div>
+      <div class="field"><label for="outbox-channel">{{ 'Channel' | t: i18n.language() }}</label><select id="outbox-channel" formControlName="channelId"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (channel of channels(); track channel.id) { <option [value]="channel.id">{{ channel.name }}</option> }</select></div>
+    }
+    <div class="filter-actions">
+      @if (page === 'events') { <button appButton type="submit" [disabled]="loading.busy() || filters.invalid"><app-icon name="filter" />{{ 'Apply filters' | t: i18n.language() }}</button> }
+      @if (filtered()) { <button appButton type="button" variant="ghost" [disabled]="loading.busy()" (click)="clearFilters()"><app-icon name="x" />{{ 'Clear filters' | t: i18n.language() }}</button> }
+      <span class="spacer"></span>
+      <span class="muted num">{{ (page === 'events' ? '{value1} events' : '{value1} deliveries') | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+    </div>
+    <app-form-errors class="filter-errors" [form]="filters" />
+  </form>
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+
+  @if (page === 'events') {
+    <app-data-table [caption]="'Notification events' | t: i18n.language()" [empty]="!events().length" [columns]="7" emptyIcon="bell" [emptyMessage]="(loading.busy() ? 'Loading log…' : filtered() ? 'No events match the filters.' : 'No events yet.') | t: i18n.language()">
+      <tr table-header><th scope="col">{{ 'Time' | t: i18n.language() }}</th><th scope="col">{{ 'Severity' | t: i18n.language() }}</th><th scope="col">{{ 'Event' | t: i18n.language() }}</th><th scope="col">{{ 'Type' | t: i18n.language() }}</th><th scope="col" class="num">{{ 'Occurrences' | t: i18n.language() }}</th><th scope="col">{{ 'Delivery' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr>
+      <ng-container table-rows>@for (event of events(); track event.id) {
+        <tr>
+          <td class="nowrap"><div class="cell-main"><span>{{ event.createdAt | shortDate: i18n.language() }}</span>@if (event.lastSeenAt !== event.createdAt) { <small>{{ 'Last seen {value1}' | t: i18n.language(): {value1: (event.lastSeenAt | shortDate: i18n.language())} }}</small> }</div></td>
+          <td><app-badge [tone]="tone(event.severity)">{{ catalog.severity(event.severity) }}</app-badge></td>
+          <td class="summary"><div class="cell-main"><strong>{{ catalog.event(event).title }}</strong><small class="clamp">{{ catalog.event(event).body }}</small></div></td>
+          <td class="muted">{{ catalog.eventType(event.type) }}</td>
+          <td class="num">{{ i18n.number(event.occurrences) }}</td>
+          <td class="nowrap">{{ (event.delivery) | t: i18n.language() }}</td>
+          <td class="actions"><div class="row-actions"><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Details for event {id}' | t: i18n.language(): {id: event.id}" [title]="'Details' | t: i18n.language()" (click)="showEvent(event)"><app-icon name="file-text" /></button></div></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+  } @else {
+    <app-data-table [caption]="'Delivery outbox' | t: i18n.language()" [empty]="!outbox().length" [columns]="7" emptyIcon="send" [emptyMessage]="(loading.busy() ? 'Loading log…' : filtered() ? 'No deliveries match the filters.' : 'Nothing has been sent yet.') | t: i18n.language()">
+      <tr table-header><th scope="col">ID</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Channel' | t: i18n.language() }}</th><th scope="col">{{ 'Sent' | t: i18n.language() }}</th><th scope="col">{{ 'Next attempt' | t: i18n.language() }}</th><th scope="col">{{ 'Error' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr>
+      <ng-container table-rows>@for (row of outbox(); track row.id) {
+        <tr>
+          <td class="nowrap"><div class="cell-main"><strong class="mono">#{{ row.id }}</strong><small>{{ row.createdAt | shortDate: i18n.language() }}</small></div></td>
+          <td class="nowrap"><div class="cell-main"><span><app-badge [tone]="row.status === 'failed' ? 'danger' : row.status === 'sent' ? 'success' : 'neutral'">{{ catalog.outboxStatus(row.status) }}</app-badge></span><small>{{ '{value1} attempts' | t: i18n.language(): {value1: i18n.number(row.attempts)} }}</small></div></td>
+          <td class="nowrap"><span class="channel">@if (channelKind(row.channelId); as kind) { <app-icon [name]="kind === 'telegram' ? 'send' : 'mail'" /> }{{ channelName(row.channelId) }}</span></td>
+          <td class="nowrap">{{ ((row.sentAt | shortDate: i18n.language()) ?? 'Not sent') | t: i18n.language() }}</td>
+          <td class="nowrap muted">{{ ((row.nextAttemptAt | shortDate: i18n.language()) ?? 'None') | t: i18n.language() }}</td>
+          <td class="summary" [class.faint]="!row.lastError"><span class="clamp" [attr.title]="row.lastError">{{ (row.lastError ?? 'None') | t: i18n.language() }}</span></td>
+          <td class="actions"><div class="row-actions">
+            <button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Details for delivery {id}' | t: i18n.language(): {id: row.id}" [title]="'Details' | t: i18n.language()" (click)="showDelivery(row)"><app-icon name="file-text" /></button>
+            @if (permissions.admin() && (row.status === 'queued' || row.status === 'failed')) { <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Retry delivery {id}' | t: i18n.language(): {id: row.id}" [title]="'Retry' | t: i18n.language()" (click)="retry(row)"><app-icon name="rotate-cw" /></button> }
+          </div></td>
+        </tr>
+      }</ng-container>
+    </app-data-table>
+  }
+  @if (total() > perPage) { <app-pagination [page]="currentPage()" [perPage]="perPage" [total]="total()" [busy]="loading.busy()" (changed)="paginate($event)" /> }
+</div>
+
+<app-dialog #eventDialog dialogId="event-detail" size="lg" [title]="event() ? catalog.event(event()!).title : ''" [subtitle]="eventSubtitle()" (dismissed)="event.set(null)">
+  @if (event(); as item) {
+    <div class="form-stack">
+      <div class="chips"><app-badge [tone]="tone(item.severity)">{{ catalog.severity(item.severity) }}</app-badge><span class="chip">{{ (item.delivery) | t: i18n.language() }}</span><span class="chip">{{ '{value1} occurrences' | t: i18n.language(): {value1: i18n.number(item.occurrences)} }}</span></div>
+      <p class="body-text">{{ catalog.event(item).body }}</p>
+      <dl class="kv">
+        <dt>{{ 'Created' | t: i18n.language() }}</dt><dd>{{ item.createdAt | localDate: i18n.language() }}</dd>
+        <dt>{{ 'Last seen' | t: i18n.language() }}</dt><dd>{{ item.lastSeenAt | localDate: i18n.language() }}</dd>
+        <dt>{{ 'Key' | t: i18n.language() }}</dt><dd class="mono">{{ item.key }}</dd>
+        <dt>ID</dt><dd class="mono">{{ item.id }}</dd>
+      </dl>
+      <div class="field"><span class="field-label">{{ 'Event data' | t: i18n.language() }}</span><pre>{{ item.data | json }}</pre></div>
+    </div>
+  }
+  <div dialog-actions><button appButton type="button" (click)="eventDialog.close()">{{ 'Close' | t: i18n.language() }}</button></div>
+</app-dialog>
+
+<app-dialog #deliveryDialog dialogId="delivery-detail" size="md" [title]="deliveryTitle()" [subtitle]="delivery() ? channelName(delivery()!.channelId) : ''" (dismissed)="delivery.set(null)">
+  @if (delivery(); as row) {
+    <div class="form-stack">
+      <div class="chips"><app-badge [tone]="row.status === 'failed' ? 'danger' : row.status === 'sent' ? 'success' : 'neutral'">{{ catalog.outboxStatus(row.status) }}</app-badge><span class="chip">{{ '{value1} attempts' | t: i18n.language(): {value1: i18n.number(row.attempts)} }}</span></div>
+      @if (row.lastError) { <div class="callout danger"><app-icon name="circle-alert" /><div><strong>{{ 'Last error' | t: i18n.language() }}</strong><span>{{ row.lastError }}</span></div></div> }
+      <dl class="kv">
+        <dt>{{ 'Channel' | t: i18n.language() }}</dt><dd>{{ channelName(row.channelId) }}</dd>
+        <dt>{{ 'Content' | t: i18n.language() }}</dt><dd>{{ (row.digestId !== null ? 'Digest {id}' : row.eventId !== null ? 'Event {id}' : 'Test message') | t: i18n.language(): {id: row.digestId ?? row.eventId ?? ''} }}</dd>
+        <dt>{{ 'Created' | t: i18n.language() }}</dt><dd>{{ row.createdAt | localDate: i18n.language() }}</dd>
+        <dt>{{ 'Sent' | t: i18n.language() }}</dt><dd>{{ ((row.sentAt | localDate: i18n.language()) ?? 'Not sent') | t: i18n.language() }}</dd>
+        <dt>{{ 'Next attempt' | t: i18n.language() }}</dt><dd>{{ ((row.nextAttemptAt | localDate: i18n.language()) ?? 'None') | t: i18n.language() }}</dd>
+      </dl>
+    </div>
+  }
+  <div dialog-actions>
+    <button appButton type="button" (click)="deliveryDialog.close()">{{ 'Close' | t: i18n.language() }}</button>
+    @if (permissions.admin() && delivery(); as row) { @if (row.status === 'queued' || row.status === 'failed') { <button appButton type="button" variant="primary" [disabled]="state.busy()" (click)="retry(row)"><app-icon name="rotate-cw" />{{ 'Retry' | t: i18n.language() }}</button> } }
+  </div>
+</app-dialog>

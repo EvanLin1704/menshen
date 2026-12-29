@@ -1,0 +1,42 @@
+[
+  {
+    "ref": "refs/tags/go1.9.7",
+    "object": {
+      "sha": "7df09b4a03f9e53334672674ba7983d5e7128646",
+      "type": "commit",
+      "url": "https://api.github.com/repos/golang/go/git/commits/7df09b4a03f9e53334672674ba7983d5e7128646"
+    }
+  },
+  {
+    "ref": "refs/tags/go1.9beta1",
+    "object": {
+      "sha": "952ecbe0a27aadd184ca3e2c342beb464d6b1653",
+      "type": "commit",
+      "url": "https://api.github.com/repos/golang/go/git/commits/952ecbe0a27aadd184ca3e2c342beb464d6b1653"
+    }
+  },
+  {
+    "ref": "refs/tags/go1.9beta2",
+    "object": {
+      "sha": "eab99a8d548f8ba864647ab171a44f0a5376a6b3",
+      "type": "commit",
+      "url": "https://api.github.com/repos/golang/go/git/commits/eab99a8d548f8ba864647ab171a44f0a5376a6b3"
+    }
+  },
+  {
+    "ref": "refs/tags/go1.9rc1",
+    "object": {
+      "sha": "65c6c88a9442b91d8b2fd0230337b1fda4bb6cdf",
+      "type": "commit",
+      "url": "https://api.github.com/repos/golang/go/git/commits/65c6c88a9442b91d8b2fd0230337b1fda4bb6cdf"
+    }
+  },
+  {
+    "ref": "refs/tags/go1.9rc2",
+    "object": {
+      "sha": "048c9cfaacb6fe7ac342b0acd8ca8322b6c49508",
+      "type": "commit",
+      "url": "https://api.github.com/repos/golang/go/git/commits/048c9cfaacb6fe7ac342b0acd8ca8322b6c49508"
+    }
+  }
+]

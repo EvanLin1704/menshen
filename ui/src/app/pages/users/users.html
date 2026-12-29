@@ -1,0 +1,56 @@
+<div class="page">
+  <app-page-header [title]="heading.title" [description]="heading.description">
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+    <button appButton type="button" variant="primary" [disabled]="state.busy()" (click)="edit(null)"><app-icon name="plus" />{{ 'Add user' | t: i18n.language() }}</button>
+  </app-page-header>
+  <div class="toolbar">
+    <div class="search"><app-icon name="search" /><input #filter id="user-filter" type="search" [placeholder]="'Filter by name or email' | t: i18n.language()" [attr.aria-label]="'Filter by name or email' | t: i18n.language()" (input)="query.set(filter.value)"></div>
+    <span class="spacer"></span>
+    <span class="muted num">{{ '{value1} users' | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+  </div>
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+  @if (actions.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (actions.error()) | t: i18n.language() }}</div></div> }
+  <app-data-table class="stacked" [caption]="'Users' | t: i18n.language()" [columns]="6" emptyIcon="users" [empty]="filtered().length === 0" [emptyMessage]="(loading.busy() ? 'Loading…' : items().length ? 'No users match the filter.' : 'No users.') | t: i18n.language()">
+    <ng-container table-header><tr class="t-head"><th scope="col">{{ 'User' | t: i18n.language() }}</th><th scope="col">{{ 'Role' | t: i18n.language() }}</th><th scope="col">{{ 'Two-step verification' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Last sign-in' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (user of filtered(); track user.id) {
+      <tr class="t-row" [class.inactive]="user.isDisabled">
+        <td><div class="who"><span class="avatar" aria-hidden="true">{{ initials(user.name) }}</span><div class="cell-main"><strong>{{ user.name }}@if (user.id === currentId()) { <app-badge tone="info">{{ 'You' | t: i18n.language() }}</app-badge> }</strong><small>{{ user.email }}</small><span class="meta-sm"><app-badge [tone]="roleTones[user.role]">{{ (roleLabels[user.role]) | t: i18n.language() }}</app-badge>@if (user.isDisabled) { <span class="status off">{{ 'Disabled' | t: i18n.language() }}</span> }@if (user.totpEnabled) { <app-badge tone="success">{{ 'Two-step on' | t: i18n.language() }}</app-badge> }</span></div></div></td>
+        <td class="c-hide"><app-badge [tone]="roleTones[user.role]">{{ (roleLabels[user.role]) | t: i18n.language() }}</app-badge></td>
+        <td class="c-hide">@if (user.totpEnabled) { <span class="status on">{{ 'On' | t: i18n.language() }}</span> } @else { <span class="status off">{{ 'Off' | t: i18n.language() }}</span> }</td>
+        <td class="c-hide"><span class="status" [class.on]="!user.isDisabled" [class.off]="user.isDisabled">{{ (user.isDisabled ? 'Disabled' : 'Enabled') | t: i18n.language() }}</span></td>
+        <td class="c-hide">@if (user.lastLoginAt) { <span [title]="user.lastLoginAt | localDate: i18n.language()">{{ lastSeen(user) }}</span> } @else { <span class="faint">{{ 'Never' | t: i18n.language() }}</span> }</td>
+        <td class="actions c-act"><div class="row-actions">
+          <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="state.busy() || actions.busy()" [attr.aria-label]="'Edit {name}' | t: i18n.language(): {name: user.name}" [title]="'Edit' | t: i18n.language()" (click)="edit(user)"><app-icon name="pencil" /></button>
+          <button appButton type="button" variant="ghost" size="sm" iconOnly [disabled]="actions.busy()" [attr.aria-label]="(user.isDisabled ? 'Enable {name}' : 'Disable {name}') | t: i18n.language(): {name: user.name}" [title]="(user.isDisabled ? 'Enable' : 'Disable') | t: i18n.language()" (click)="toggleDisabled(user)"><app-icon name="power" /></button>
+          <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="actions.busy()" [attr.aria-label]="'Delete {name}' | t: i18n.language(): {name: user.name}" [title]="'Delete' | t: i18n.language()" (click)="remove(user)"><app-icon name="trash-2" /></button>
+        </div></td>
+      </tr>
+    }</ng-container>
+  </app-data-table>
+  @if (total() > 50) { <app-pagination [page]="page()" [total]="total()" [busy]="loading.busy() || actions.busy()" (changed)="load($event)" /> }
+</div>
+
+<app-dialog #editor dialogId="user-editor" size="md" [title]="editorTitle()" [subtitle]="editing()?.email ?? ''" [canClose]="canClose" (dismissed)="closed()">
+  <form id="user-form" class="form-stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (editing() && editing()?.id === currentId()) { <div class="callout"><app-icon name="info" /><div>{{ 'This is your own account. Lowering your role or disabling it can lock you out of this page.' | t: i18n.language() }}</div></div> }
+    <div class="form-grid">
+      <div class="field"><label for="user-name">{{ 'Name' | t: i18n.language() }}</label><input id="user-name" type="text" autocomplete="off" formControlName="name" [attr.aria-invalid]="errorFor(form, 'name') ? true : null"><p class="error">{{ (errorFor(form, 'name')) | t: i18n.language() }}</p></div>
+      <div class="field"><label for="user-email">{{ 'Email address' | t: i18n.language() }}</label><input id="user-email" type="email" autocomplete="off" spellcheck="false" formControlName="email" [attr.aria-invalid]="errorFor(form, 'email') ? true : null"><p class="error">{{ (errorFor(form, 'email')) | t: i18n.language() }}</p></div>
+      @if (!editing()) { <div class="field span-2"><label for="user-password">{{ 'Initial password' | t: i18n.language() }}</label><input id="user-password" type="password" autocomplete="new-password" formControlName="password" [attr.aria-invalid]="errorFor(form, 'password') ? true : null"><p class="error">{{ (errorFor(form, 'password')) | t: i18n.language() }}</p><p class="hint">{{ (rules.Password) | t: i18n.language() }}</p><p class="hint">{{ 'Share it privately; they can change it in Account.' | t: i18n.language() }}</p></div> }
+    </div>
+    <fieldset class="field">
+      <legend class="field-label">{{ 'Role' | t: i18n.language() }}</legend>
+      <div class="choices roles">@for (choice of roleChoices; track choice.value) {
+        <label class="choice"><input type="radio" formControlName="role" [value]="choice.value"><strong>{{ (choice.label) | t: i18n.language() }}</strong><small>{{ (choice.hint) | t: i18n.language() }}</small></label>
+      }</div>
+      <p class="error">{{ (errorFor(form, 'role')) | t: i18n.language() }}</p>
+    </fieldset>
+    <label class="option"><input type="checkbox" class="switch" formControlName="isDisabled"><span><strong>{{ 'Disable sign-in' | t: i18n.language() }}</strong><small>{{ 'A disabled user cannot sign in until an administrator enables the account again.' | t: i18n.language() }}</small></span></label>
+    @if (submitted() && errorFor(form)) { <p class="error">{{ (errorFor(form)) | t: i18n.language() }}</p> }
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  </form>
+  <div dialog-actions>
+    <button appButton type="button" (click)="editor.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="user-form" variant="primary" [disabled]="state.busy()">{{ (state.busy() ? 'Saving…' : editing() ? 'Save user' : 'Add user') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>

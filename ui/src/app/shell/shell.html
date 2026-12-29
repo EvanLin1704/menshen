@@ -1,0 +1,25 @@
+<a class="skip-link" href="#main-content">{{ 'Skip to content' | t: i18n.language() }}</a>
+<div class="shell" [class.collapsed]="collapsed()">
+  <aside [attr.aria-label]="'Sidebar' | t: i18n.language()">
+    <a class="brand" routerLink="/dashboard" [attr.aria-label]="'Menshen dashboard' | t: i18n.language()"><span class="brand-mark"><app-brand-mark /></span><span class="brand-name"><app-brand-wordmark /><span>{{ 'SECURE REVERSE PROXY' | t: i18n.language() }}</span></span></a>
+    <nav id="main-navigation" [attr.aria-label]="'Main navigation' | t: i18n.language()" tabindex="-1" (keydown)="navigateByKey($event)">
+      @for (entry of entries(); track entry.path; let i = $index) {
+        @if (i === 0 || entries()[i - 1]?.group !== entry.group) { <div class="nav-heading">{{ (entry.group) | t: i18n.language() }}</div> }
+        <a [routerLink]="entry.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: entry.path === '/settings' }" ariaCurrentWhenActive="page" [attr.aria-label]="(entryLabel(entry)) | t: i18n.language()" [title]="(entryLabel(entry)) | t: i18n.language()"><app-icon [name]="entry.icon" /><span class="nav-label">{{ (entry.label) | t: i18n.language() }}</span>@if (waiting(entry); as count) { <span class="nav-count" aria-hidden="true">{{ count }}</span> }</a>
+      }
+    </nav>
+    <div class="sidebar-footer"><span class="local-dot" aria-hidden="true"></span><span class="nav-label">{{ 'Local instance' | t: i18n.language() }}</span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <div class="page-heading"><button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="(collapsed() ? 'Expand sidebar' : 'Collapse sidebar') | t: i18n.language()" [title]="(collapsed() ? 'Expand sidebar' : 'Collapse sidebar') | t: i18n.language()" [attr.aria-expanded]="!collapsed()" aria-controls="main-navigation" (click)="collapsed.set(!collapsed())"><app-icon [name]="collapsed() ? 'panel-left-open' : 'panel-left-close'" /></button>
+        <div class="crumbs">@if (group(); as section) { <span class="crumb">{{ (section) | t: i18n.language() }}</span><app-icon name="chevron-right" /> }<h1>{{ (title()) | t: i18n.language() }}</h1></div></div>
+      <div class="actions"><app-language-switch [compact]="true" /><button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="(theme.dark() ? 'Use light theme' : 'Use dark theme') | t: i18n.language()" [title]="(theme.dark() ? 'Use light theme' : 'Use dark theme') | t: i18n.language()" [attr.aria-pressed]="theme.dark()" (click)="theme.toggle()"><app-icon [name]="theme.dark() ? 'sun' : 'moon'" /></button>
+        <details class="user-menu" #menu><summary><span class="avatar" aria-hidden="true">{{ initials() }}</span><span class="who"><strong>{{ auth.session.user()?.name }}</strong><small>{{ (auth.session.role()) | t: i18n.language() }}</small></span><app-icon name="chevron-down" /></summary>
+          <div class="menu-items"><div class="menu-head"><strong>{{ auth.session.user()?.name }}</strong><small>{{ auth.session.user()?.email }}</small></div><a routerLink="/account" (click)="menu.open = false"><app-icon name="user" />{{ 'Account' | t: i18n.language() }}</a><a href="https://github.com/EvanLin1704/menshen" target="_blank" rel="noopener noreferrer" (click)="menu.open = false"><app-icon name="external-link" />{{ 'Source code (AGPL-3.0)' | t: i18n.language() }}</a><button type="button" [disabled]="signout.busy()" (click)="menu.open = false; signout.run(auth.logout.bind(auth))"><app-icon name="log-out" />{{ 'Sign out' | t: i18n.language() }}</button></div></details>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">@if (signout.error()) { <p role="alert">{{ (signout.error()) | t: i18n.language() }}</p> }<router-outlet /></main>
+  </div>
+</div>
+<app-confirm [title]="(confirmation.request()?.title ?? '') | t: i18n.language()" [message]="confirmation.request()?.message ?? ''" [confirmLabel]="(confirmation.request()?.confirmLabel ?? 'Confirm') | t: i18n.language()" [danger]="confirmation.request()?.danger ?? true" />

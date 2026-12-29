@@ -1,0 +1,6 @@
+id,scope,value,reason,country,as,decisions,created_at,kind
+19606,Ip,2001:db8::7,ipv6 ban,,,ban:1,2026-11-11T06:14:01Z,cscli
+19605,Range,198.51.100.0/24,"quoted ""x"" range",,,ban:1,2026-11-11T06:14:00Z,cscli
+19599,Ip,45.10.149.9,crowdsecurity/appsec-native,,,ban:1,2026-11-11T06:11:36Z,crowdsec
+19597,Ip,45.10.143.9,crowdsecurity/appsec-native,,,ban:1,2026-11-11T06:11:36Z,crowdsec
+19591,Ip,45.10.151.9,crowdsecurity/appsec-native,,,ban:1,2026-11-11T06:11:36Z,crowdsec

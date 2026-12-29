@@ -1,0 +1,18 @@
+:host { display: block; min-width: 0; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+.filters > .field { flex: 0 1 200px; min-width: 150px; }
+.filters > .field:has(input) { flex-basis: 220px; }
+.filter-actions { display: flex; flex: 1 1 260px; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-height: var(--control-height); }
+.filter-errors { flex-basis: 100%; }
+td { white-space: nowrap; }
+th.actions { position: relative; }
+td.summary { min-width: 280px; max-width: 560px; white-space: normal; }
+.clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+th.num, td.num { text-align: right; }
+.channel { display: inline-flex; align-items: center; gap: 6px; }
+.channel app-icon { color: var(--color-muted); }
+.body-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+@media (max-width: 640px) {
+  .filters > .field { flex: 1 1 140px; min-width: 0; }
+  td.summary { min-width: 220px; }
+}

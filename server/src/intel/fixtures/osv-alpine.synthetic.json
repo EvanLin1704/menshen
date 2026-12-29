@@ -1,0 +1,46 @@
+{
+  "id": "ALPINE-CVE-2099-10001",
+  "modified": "2026-11-02T00:00:00Z",
+  "published": "2026-11-02T00:00:00Z",
+  "summary": "Synthetic Alpine fixture; not a published vulnerability",
+  "affected": [
+    {
+      "package": {
+        "ecosystem": "Alpine:v3.24",
+        "name": "musl"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "1.2.6-r4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "package": {
+        "ecosystem": "Alpine:v3.23",
+        "name": "musl"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "1.2.6-r9"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "20191127",
+    "commit": {
+      "sha": "04899037fe409d936d1d093ae9eebe49013c2f3b",
+      "url": "https://api.github.com/repos/alpinelinux/ca-certificates/commits/04899037fe409d936d1d093ae9eebe49013c2f3b"
+    }
+  },
+  {
+    "name": "20190108",
+    "commit": {
+      "sha": "431b3fc0c1243af0639aca0c313135e091c28786",
+      "url": "https://api.github.com/repos/alpinelinux/ca-certificates/commits/431b3fc0c1243af0639aca0c313135e091c28786"
+    }
+  },
+  {
+    "name": "20180924",
+    "commit": {
+      "sha": "6ca0ab1fe3c69f94a165c48785ab09b2a81e3931",
+      "url": "https://api.github.com/repos/alpinelinux/ca-certificates/commits/6ca0ab1fe3c69f94a165c48785ab09b2a81e3931"
+    }
+  }
+]

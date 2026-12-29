@@ -1,0 +1,27 @@
+<app-dialog #dialog dialogId="log-settings" size="md" [title]="'Log settings' | t: i18n.language()" [subtitle]="'Where connection records are kept and for how long.' | t: i18n.language()">
+  @if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }} <div><button appButton type="button" size="sm" (click)="open()">{{ 'Retry' | t: i18n.language() }}</button></div></div></div> }
+  @if (loading.busy() && !baseline()) { <p class="muted" role="status">{{ 'Loading settings…' | t: i18n.language() }}</p> }
+  @if (baseline()) {
+    <form id="log-settings-form" class="form-stack" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label class="option option-card"><input id="logs-enabled" type="checkbox" class="switch" formControlName="enabled"><span><strong>{{ 'Record connections' | t: i18n.language() }}</strong><small>{{ 'Every HTTP request and every TCP/UDP stream session is written to its own log. When off, nothing new is recorded; existing records stay until they expire.' | t: i18n.language() }}</small></span></label>
+      <div class="form-grid">
+        <div class="field"><label for="logs-retention">{{ 'Keep for (days)' | t: i18n.language() }}</label><input id="logs-retention" type="number" min="1" max="90" step="1" formControlName="retentionDays" [attr.aria-invalid]="errorFor(form, 'retentionDays') ? true : null" aria-describedby="logs-retention-hint"><p class="error">{{ (errorFor(form, 'retentionDays')) | t: i18n.language() }}</p><p id="logs-retention-hint" class="hint">{{ '1 to 90 days.' | t: i18n.language() }}</p></div>
+        <div class="field"><label for="logs-size">{{ 'Size limit (MiB)' | t: i18n.language() }}</label><input id="logs-size" type="number" min="64" max="10240" step="64" formControlName="maxTotalMiB" [attr.aria-invalid]="errorFor(form, 'maxTotalMiB') ? true : null" aria-describedby="logs-size-hint"><p class="error">{{ (errorFor(form, 'maxTotalMiB')) | t: i18n.language() }}</p><p id="logs-size-hint" class="hint size">{{ '64 to 10240 MiB (about {gib} GiB).' | t: i18n.language(): {gib: gib()} }}</p></div>
+      </div>
+      <div class="callout"><app-icon name="info" /><div><strong>{{ 'How old records are removed' | t: i18n.language() }}</strong>
+        <ul class="rules">
+          <li>{{ 'A new file starts every day at midnight, or earlier when a file reaches 128 MiB.' | t: i18n.language() }}</li>
+          <li>{{ 'Files older than the days above are deleted.' | t: i18n.language() }}</li>
+          <li>{{ 'When HTTP and stream logs together exceed the size limit, the oldest files are deleted first.' | t: i18n.language() }}</li>
+          <li>{{ 'Records are kept in /data/logs/access/ and are not part of configuration backups.' | t: i18n.language() }}</li>
+        </ul></div></div>
+      <p class="hint">{{ 'When IP anonymisation is on, source addresses are recorded anonymised.' | t: i18n.language() }} <a routerLink="/security/visitor-ip" fragment="log-privacy" (click)="close()">{{ 'Open Security settings · Visitor IP' | t: i18n.language() }}</a></p>
+      @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+      <app-apply-result [result]="state.apply()" />
+    </form>
+  }
+  <div dialog-actions>
+    <button appButton type="button" variant="ghost" (click)="close()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="submit" form="log-settings-form" variant="primary" [disabled]="!baseline() || state.busy() || form.invalid || !hasChanges()">{{ (state.busy() ? 'Saving…' : 'Save') | t: i18n.language() }}</button>
+  </div>
+</app-dialog>

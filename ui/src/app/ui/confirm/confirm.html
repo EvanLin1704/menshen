@@ -1,0 +1,7 @@
+<app-dialog dialogId="confirm-action" size="sm" [title]="(title()) | t: i18n.language()" (dismissed)="dismissed()">
+  <div class="message"><span class="mark" [attr.data-danger]="danger() || null"><app-icon [name]="danger() ? 'triangle-alert' : 'info'" /></span><p>{{ (message()) | t: i18n.language() }}</p></div>
+  <div dialog-actions>
+    <button #cancelButton appButton type="button" data-confirm-cancel (click)="cancel()">{{ 'Cancel' | t: i18n.language() }}</button>
+    <button appButton type="button" [variant]="danger() ? 'danger' : 'primary'" data-confirm-accept (click)="accept()">{{ (confirmLabel()) | t: i18n.language() }}</button>
+  </div>
+</app-dialog>

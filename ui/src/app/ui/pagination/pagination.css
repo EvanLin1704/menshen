@@ -1,0 +1,2 @@
+nav { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-3); }
+span { color: var(--color-muted); font-size: var(--font-size-small); font-variant-numeric: tabular-nums; }

@@ -1,0 +1,31 @@
+{
+  "name": "npc",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "workspaces": [
+    "server",
+    "shared",
+    "ui"
+  ],
+  "trustedDependencies": [],
+  "scripts": {
+    "lint": "eslint server/ shared/ ui/ scripts/ --max-warnings 0 && bun scripts/check-comments.ts",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun test server shared scripts",
+    "check-deps": "bun run scripts/check-deps.ts",
+    "check-third-party": "bun run scripts/check-third-party.ts",
+    "build": "bun run scripts/build.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@types/nodemailer": "8.0.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-security": "4.2.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
+  },
+  "overrides": {
+    "vite": "8.3.8"
+  }
+}

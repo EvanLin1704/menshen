@@ -1,0 +1,95 @@
+<app-dialog dialogId="channel-editor" size="lg" [title]="(editing() ? 'Edit notification channel' : 'Create notification channel') | t: i18n.language()" [subtitle]="editing()?.name ?? ''" [canClose]="canClose" (dismissed)="dismissed()">
+  @if (permissions.admin()) { <app-tabs dialog-tabs prefix="channel" [label]="'Channel sections' | t: i18n.language()" [tabs]="tabs()" [selected]="tab()" (selectedChange)="tab.set($any($event))" /> }
+  @if (permissions.admin()) {
+  <form id="channel-form" class="channel-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    <section class="form-stack" role="tabpanel" id="channel-panel-channel" aria-labelledby="channel-tab-channel" [hidden]="tab() !== 'channel'">
+      @if (!editing()) {
+        <div class="field"><span class="field-label" id="channel-kind-label">{{ 'Type' | t: i18n.language() }}</span>
+          <div class="choices kinds" id="channel-kind" role="radiogroup" aria-labelledby="channel-kind-label">
+            <label class="choice"><input type="radio" formControlName="kind" value="telegram"><span class="kind-icon" data-kind="telegram"><app-icon name="send" /></span><strong>Telegram</strong><small>{{ 'A bot posts to a chat, group or channel.' | t: i18n.language() }}</small></label>
+            <label class="choice"><input type="radio" formControlName="kind" value="email"><span class="kind-icon" data-kind="email"><app-icon name="mail" /></span><strong>{{ 'Email' | t: i18n.language() }}</strong><small>{{ 'Messages go through your SMTP server.' | t: i18n.language() }}</small></label>
+          </div>
+        </div>
+      } @else {
+        <div class="kind-line"><span class="kind-icon" [attr.data-kind]="kind()"><app-icon [name]="kind() === 'telegram' ? 'send' : 'mail'" /></span><div><strong>{{ (kindLabel(kind())) | t: i18n.language() }}</strong><small>{{ 'The type of a channel cannot change.' | t: i18n.language() }}</small></div></div>
+      }
+      <div class="form-grid">
+        <div class="field"><label for="channel-name">{{ 'Name' | t: i18n.language() }}</label><input id="channel-name" [attr.aria-invalid]="!!error('name') || null" formControlName="name" autocomplete="off"><p class="error">{{ (error('name')) | t: i18n.language() }}</p></div>
+        <label class="option enabled"><input type="checkbox" class="switch" formControlName="enabled"><span><strong>{{ 'Enabled' | t: i18n.language() }}</strong><small>{{ 'Disabled channels keep their settings but receive nothing.' | t: i18n.language() }}</small></span></label>
+      </div>
+
+      @if (kind() === 'telegram') {
+        <div class="form-section">
+          <div class="form-section-head"><h3>Telegram</h3><p>{{ 'Add the bot to the chat first. Group and channel IDs start with -100.' | t: i18n.language() }}</p></div>
+          <div class="form-grid">
+            <div class="field"><label for="telegram-chat">{{ 'Chat ID' | t: i18n.language() }}</label><input id="telegram-chat" [attr.aria-invalid]="!!error('chatId') || null" class="mono" inputmode="numeric" spellcheck="false" autocomplete="off" formControlName="chatId" placeholder="-1001234567890"><p class="error">{{ (error('chatId')) | t: i18n.language() }}</p></div>
+            <div class="field"><label for="telegram-thread">{{ 'Thread ID' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="telegram-thread" [attr.aria-invalid]="!!error('threadId') || null" type="number" min="1" max="2147483647" formControlName="threadId"><p class="error">{{ (error('threadId')) | t: i18n.language() }}</p><p class="hint">{{ 'Only for a topic in a forum group.' | t: i18n.language() }}</p></div>
+          </div>
+        </div>
+      } @else {
+        <div class="form-section">
+          <div class="form-section-head"><h3>{{ 'SMTP server' | t: i18n.language() }}</h3><p>{{ 'Use STARTTLS on port 587 or TLS on port 465.' | t: i18n.language() }}</p></div>
+          <div class="smtp">
+            <div class="field"><label for="smtp-host">{{ 'SMTP host' | t: i18n.language() }}</label><input id="smtp-host" [attr.aria-invalid]="!!error('host') || null" spellcheck="false" autocomplete="off" formControlName="host" [placeholder]="'smtp.example.com' | t: i18n.language()"><p class="error">{{ (error('host')) | t: i18n.language() }}</p></div>
+            <div class="field"><label for="smtp-port">{{ 'Port' | t: i18n.language() }}</label><input id="smtp-port" [attr.aria-invalid]="!!error('port') || null" type="number" min="1" max="65535" formControlName="port"><p class="error">{{ (error('port')) | t: i18n.language() }}</p></div>
+            <div class="field"><label for="smtp-security">{{ 'Security' | t: i18n.language() }}</label><select id="smtp-security" formControlName="security" (change)="setSecurity(fields.security.value)"><option value="starttls">STARTTLS</option><option value="tls">TLS</option></select></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="smtp-from">{{ 'Sender' | t: i18n.language() }}</label><input id="smtp-from" [attr.aria-invalid]="!!error('from') || null" type="email" spellcheck="false" formControlName="from" [placeholder]="'npc@example.com' | t: i18n.language()"><p class="error">{{ (error('from')) | t: i18n.language() }}</p></div>
+            <div class="field"><label for="smtp-username">{{ 'Username' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="smtp-username" [attr.aria-invalid]="!!error('username') || null" autocomplete="off" spellcheck="false" formControlName="username"><p class="error">{{ (error('username')) | t: i18n.language() }}</p><p class="hint">{{ 'Leave blank for a relay without authentication.' | t: i18n.language() }}</p></div>
+          </div>
+        </div>
+      }
+
+      <div class="form-section">
+        <div class="form-section-head row between"><h3>{{ 'Credentials' | t: i18n.language() }}</h3>@if (editing(); as channel) { <app-badge [tone]="channel.hasSecret ? 'success' : 'neutral'"><app-icon name="lock" />{{ (channel.hasSecret ? 'Secret stored' : 'Secret not stored') | t: i18n.language() }}</app-badge> }</div>
+        <div class="field"><label for="channel-secret">{{ '{value1} (write-only)' | t: i18n.language(): {value1: ((kind() === 'telegram' ? 'Bot token' : 'SMTP password') | t: i18n.language())} }}</label><input id="channel-secret" [attr.aria-invalid]="!!error('secret') || null" type="password" autocomplete="new-password" spellcheck="false" formControlName="secret" [readOnly]="fields.clearSecret.value"><p class="error">{{ (error('secret')) | t: i18n.language() }}</p><p class="hint">{{ 'Leave blank when editing to preserve the stored secret.' | t: i18n.language() }}</p></div>
+        @if (editing()) { <label class="option"><input type="checkbox" class="switch" formControlName="clearSecret"><span><strong>{{ 'Clear stored secret' | t: i18n.language() }}</strong><small>{{ 'A channel without credentials must be disabled.' | t: i18n.language() }}</small></span></label> }
+      </div>
+    </section>
+
+    @if (kind() === 'email') {
+    <section class="form-stack" role="tabpanel" id="channel-panel-recipients" aria-labelledby="channel-tab-recipients" [hidden]="tab() !== 'recipients'">
+      <p class="muted">{{ 'Separate recipients with commas or newlines. At least one severity needs a recipient.' | t: i18n.language() }}</p>
+      <div class="form-grid">
+        @for (severity of severities; track severity) { <div class="field"><label [for]="'recipients-' + severity">{{ '{value1} recipients' | t: i18n.language(): {value1: (catalog.severity(severity))} }}</label><textarea rows="3" spellcheck="false" [id]="'recipients-' + severity" [attr.aria-invalid]="!!error(severity) || null" [formControlName]="severity"></textarea><p class="error">{{ (error(severity)) | t: i18n.language() }}</p></div> }
+      </div>
+      @if (recipientsError()) { <p class="error">{{ (recipientsError()) | t: i18n.language() }}</p> }
+    </section>
+    }
+
+    <section class="form-stack" role="tabpanel" id="channel-panel-delivery" aria-labelledby="channel-tab-delivery" [hidden]="tab() !== 'delivery'">
+      <div class="field"><span class="field-label" id="channel-threshold-label">{{ 'Threshold' | t: i18n.language() }}</span>
+        <div class="choices thresholds" id="channel-threshold" role="radiogroup" aria-labelledby="channel-threshold-label">
+          @for (severity of severities; track severity) { <label class="choice"><input type="radio" formControlName="threshold" [value]="severity"><strong class="severity">{{ catalog.severity(severity) }}</strong><small>{{ (thresholdHints[severity]) | t: i18n.language() }}</small></label> }
+        </div>
+        <p class="hint">{{ 'Events below the threshold are not sent to this channel.' | t: i18n.language() }}</p>
+      </div>
+      <div class="form-grid three">
+        <div class="field"><label for="digest-hour">{{ 'Digest hour' | t: i18n.language() }}</label><input id="digest-hour" [attr.aria-invalid]="!!error('digestHour') || null" type="number" min="0" max="23" formControlName="digestHour"><p class="error">{{ (error('digestHour')) | t: i18n.language() }}</p><p class="hint">{{ '0–23, instance local time.' | t: i18n.language() }}</p></div>
+        <div class="field"><label for="quiet-from">{{ 'Quiet hours from' | t: i18n.language() }}</label><input id="quiet-from" [attr.aria-invalid]="!!error('quietFrom') || null" type="time" formControlName="quietFrom"><p class="error">{{ (error('quietFrom')) | t: i18n.language() }}</p></div>
+        <div class="field"><label for="quiet-to">{{ 'Quiet hours to' | t: i18n.language() }}</label><input id="quiet-to" [attr.aria-invalid]="!!error('quietTo') || null" type="time" formControlName="quietTo"><p class="error">{{ (error('quietTo')) | t: i18n.language() }}</p></div>
+      </div>
+      @if (quietError()) { <p class="error">{{ (quietError()) | t: i18n.language() }}</p> }
+      <div class="callout"><app-icon name="clock" /><div>{{ 'Set both or leave both blank. An end before the start crosses midnight; critical events bypass quiet hours.' | t: i18n.language() }}</div></div>
+    </section>
+
+    <section class="form-stack routing" role="tabpanel" id="channel-panel-routing" aria-labelledby="channel-tab-routing" [hidden]="tab() !== 'routing'" formGroupName="routing">
+      <div class="routing-head"><p class="hint">{{ 'Events below the channel threshold are not delivered. For events meeting the threshold, advisories routed to immediate delivery with severity below high enter the digest. New hub CVE patches can escalate a digest route to immediate delivery.' | t: i18n.language() }}</p><button appButton type="button" size="sm" (click)="resetRouting()"><app-icon name="rotate-cw" />{{ 'Reset to defaults' | t: i18n.language() }}</button></div>
+      <app-data-table [caption]="'Event routing matrix' | t: i18n.language()" [empty]="false" [columns]="2">
+        <tr table-header><th scope="col">{{ 'Event type' | t: i18n.language() }}</th><th scope="col">{{ 'Delivery' | t: i18n.language() }}</th></tr>
+        <ng-container table-rows>@for (type of eventTypes; track type) { <tr><td><label [for]="'route-' + type">{{ catalog.eventType(type) }}</label></td><td class="mode"><select [id]="'route-' + type" [formControlName]="type">@for (mode of modes; track mode) { <option [value]="mode">{{ mode | t: i18n.language() }}</option> }</select></td></tr> }</ng-container>
+      </app-data-table>
+    </section>
+  </form>
+  <div class="form-foot">
+    @if (submitted()) { <app-form-errors [form]="form" /> }
+    @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+  </div>
+  }
+  <div dialog-actions>
+    <button appButton type="button" (click)="dialog().requestClose()">{{ (form.dirty ? 'Cancel' : 'Close') | t: i18n.language() }}</button>
+    @if (permissions.admin()) { <button appButton type="submit" form="channel-form" variant="primary" [disabled]="state.busy()">{{ (state.busy() ? 'Saving…' : editing() ? 'Save channel' : 'Create channel') | t: i18n.language() }}</button> }
+  </div>
+</app-dialog>

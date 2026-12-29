@@ -1,0 +1,91 @@
+{
+  "SURI_HIREDIS": {
+    "hiredis/COPYING": "dca05ce8fc87a8261783b4aed0deef8becc9350b6aa770bc714d0c1833b896eb"
+  },
+  "SURI_JANSSON": {
+    "jansson/LICENSE": "150d90904cd8de73609bb177b42edd3867b07b4b7b786dbba319f30de39fcda2"
+  },
+  "SURI_LIBBPF": {
+    "libbpf/LICENSE": "847f4addbd56e2d5be20c4ea0845e972672fc07b755fadaae5f7abd35d71e349",
+    "libbpf/LICENSE.BSD-2-Clause": "e1638b9a0c68ca90fad3df1d6b4e430804d2fbdc15e58d02cffddfae38953bbf",
+    "libbpf/LICENSE.LGPL-2.1": "0b9a4febcdee6de55872501d5c1a8f5d8b0d1650cd4d5351995ceb22e889f8ca"
+  },
+  "SURI_LIBCAP_NG": {
+    "libcap-ng/COPYING.LIB": "f18a0811fa0e220ccbc42f661545e77f0388631e209585ed582a1c693029c6aa",
+    "libcap-ng/COPYING": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+  },
+  "SURI_LIBELF": {
+    "libelf/doc__COPYING-GFDL": "62b0aef0fcad4d041e9de52278b2dcbbf999fe0650fa162f37a25cfd969cf4dd",
+    "libelf/COPYING-LGPLV3": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "libelf/COPYING-GPLV2": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "libelf/COPYING": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+  },
+  "SURI_LIBMAGIC": {
+    "libmagic/COPYING": "0bfa856a9930bddadbef95d1be1cf4e163c0be618e76ea3275caaf255283e274",
+    "libmagic/python__LICENSE": "9d402e401ecfd65d9c600cf84ecb317aba1c5c6fcb788dd79af94fd1fdc527a8"
+  },
+  "SURI_LIBMAXMINDDB_LIBS": {
+    "libmaxminddb-libs/t__maxmind-db__LICENSE-MIT": "91276db973f25602d1aa43491f59cbc84cb88e6f151e1d0cc82a755563ce0195",
+    "libmaxminddb-libs/t__maxmind-db__LICENSE-APACHE": "aac73b3148f6d1d7111dbca32099f68d26c644c6813ae1e4f05f6579aa2663fe",
+    "libmaxminddb-libs/t__libtap__COPYING": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "libmaxminddb-libs/NOTICE": "b02b9fd5de5e187a48511e0da3935f209c1731b60efd3ac0db6b92713fece669",
+    "libmaxminddb-libs/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "SURI_LIBMNL": {
+    "libmnl/COPYING": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+  },
+  "SURI_LIBNET": {
+    "libnet/LICENSE": "a06f600f67f239898d85f083aeed82ce6015b1c57599ab1def00fb68787ef388"
+  },
+  "SURI_LIBNETFILTER_LOG": {
+    "libnetfilter_log/COPYING": "91df39d1816bfb17a4dda2d3d2c83b1f6f2d38d53e53e41e8f97ad5ac46a0cad"
+  },
+  "SURI_LIBNETFILTER_QUEUE": {
+    "libnetfilter_queue/COPYING": "91df39d1816bfb17a4dda2d3d2c83b1f6f2d38d53e53e41e8f97ad5ac46a0cad"
+  },
+  "SURI_LIBNFNETLINK": {
+    "libnfnetlink/COPYING": "91df39d1816bfb17a4dda2d3d2c83b1f6f2d38d53e53e41e8f97ad5ac46a0cad"
+  },
+  "SURI_LIBPCAP": {
+    "libpcap/LICENSE": "8a54594d257e14a5260ac770f1633516cb51e3fc28c40136ce2697014eda7afd"
+  },
+  "SURI_LZ4_LIBS": {
+    "lz4-libs/LICENSE": "4bc9c403f6b679cc076dee210e0e21c27b4e8f6d3fb43d85364c76657bfaaac5",
+    "lz4-libs/contrib__debian__copyright": "4f6ef9d0e844bf432d6a0abb2623f5a61175ae40f7f0e3665490311d89e3af87",
+    "lz4-libs/contrib__djgpp__LICENSE": "d011d1e02cb32b71c1ce2922ab41a2e2ad30f4ecf8de22c078d53618205abc05",
+    "lz4-libs/examples__COPYING": "609b910ef05c9c855ecc1da155a36ed0f57514eac452cf93446530b5ea4b3bc3",
+    "lz4-libs/lib__LICENSE": "8b58c446121a109ccf32edc094bba3010a3d85e4ee3702950db55e4d3e87736c",
+    "lz4-libs/programs__COPYING": "609b910ef05c9c855ecc1da155a36ed0f57514eac452cf93446530b5ea4b3bc3",
+    "lz4-libs/tests__COPYING": "609b910ef05c9c855ecc1da155a36ed0f57514eac452cf93446530b5ea4b3bc3"
+  },
+  "SURI_PCRE2": {
+    "pcre2/COPYING": "99272c55f3dcfa07a8a7e15a5c1a33096e4727de74241d65fa049fccfdd59507",
+    "pcre2/deps__sljit__LICENSE": "5f216505c0f6ea3273caec89e766eef93cdeb7bbb0c429f9360116d7c938feeb",
+    "pcre2/cmake__COPYING-CMAKE-SCRIPTS": "c666ec2313dba24523ccad88f4c04ea4b24fad6545263a35b1d4ab2b08efe50a",
+    "pcre2/LICENCE.md": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+  },
+  "SURICATA": {
+    "suricata/COPYING": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "suricata/rust__suricatasc__LICENSE": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "suricata/rust__htp__LICENSE": "61630038ffe6f9c4a63f4c9ac0903edbed7b82428880c944c37a5dfeccff2219",
+    "suricata/suricata-update__LICENSE": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "suricata/LICENSE": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+    "suricata/VENDORED-NOTICES": "baa07c681c7e47ba0fd1fd5e7756f9e1efbc78a500026b1d04dc56c92198adc7"
+  },
+  "SURI_VECTORSCAN": {
+    "vectorscan/COPYING": "127e3f146f9c5b5a5b8b4959015291255a6b8fcc8864315014051e99517d4dbc",
+    "vectorscan/LICENSE": "ce972331c2b92ecbaec53b92d3a27fb2f0276d0b8005e1baad347691635922a3",
+    "vectorscan/doc__dev-reference__copyright.rst": "8e1eecdf144e1b3ad68c0c740dcac89205ec6e8d6008596b5ab75b04fb5b2ed0"
+  },
+  "SURI_YAML": {
+    "yaml/License": "c40112449f254b9753045925248313e9270efa36d226b22d82d4cc6c43c57f29"
+  },
+  "SURI_ZLIB": {
+    "zlib/LICENSE": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2",
+    "zlib/contrib__minizip__LICENSE.Info-Zip": "fc686023047ce5ce3a18a9b8a777156f0e475929d3de06bac279f3c025d2b2ca"
+  },
+  "SURI_ZSTD_LIBS": {
+    "zstd-libs/COPYING": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+    "zstd-libs/LICENSE": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8"
+  }
+}

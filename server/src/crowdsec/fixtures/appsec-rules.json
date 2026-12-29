@@ -1,0 +1,20 @@
+{
+  "appsec-rules": [
+    {
+      "name": "crowdsecurity/appsec-generic-test",
+      "local_version": "0.3",
+      "local_path": "/data/crowdsec/appsec-rules/appsec-generic-test.yaml",
+      "description": "AppSec Generic Test: trigger on GET /crowdsec-test-NtktlJHV4TfBSK3wvlhiOBnl`",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    },
+    {
+      "name": "crowdsecurity/base-config",
+      "local_version": "0.1",
+      "local_path": "/data/crowdsec/appsec-rules/base-config.yaml",
+      "description": "",
+      "utf8_status": "\u2714\ufe0f  enabled",
+      "status": "enabled"
+    }
+  ]
+}

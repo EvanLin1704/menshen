@@ -1,0 +1,847 @@
+{
+  "contact": "https://github.com/EvanLin1704/menshen/issues",
+  "components": {
+    "LIBGCC": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/APKBUILD",
+          "sha256": "71d831dbef88c2b0ff7b36b7422e878a07751419583a44b06cda2e561cdb82d4"
+        },
+        {
+          "name": "gcc-15.2.0.tar.xz",
+          "kind": "upstream",
+          "url": "https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz",
+          "sha256": "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e"
+        },
+        {
+          "name": "0001-posix_memalign.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-posix_memalign.patch",
+          "sha256": "d7d611f683e53f42b8f4928ec044075f0f04e109fc4236260c9877abc3dbc882"
+        },
+        {
+          "name": "0002-gcc-poison-system-directories.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0002-gcc-poison-system-directories.patch",
+          "sha256": "8466aa1b19d862e83c7c95b3b3e577139ad302829f4775fde6869fefd13b48f8"
+        },
+        {
+          "name": "0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "sha256": "465bcd43c44591e19ce4b1aa0e5dd432e550f45542d65d0e99bb5ef1ab1ab66a"
+        },
+        {
+          "name": "0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "sha256": "2dbb0fe518b6026999992a10781f39cf89ebd277580c1be87df1ed4aebe481bf"
+        },
+        {
+          "name": "0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "sha256": "460166779c04872acd684a30e90b0603cc22f96a2315d60f6af8e68feae94d3f"
+        },
+        {
+          "name": "0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "sha256": "a1e5c5b23cc7d4eb7c8e159d7186ecaffb7e1338d76cee22baaa31e6532b7758"
+        },
+        {
+          "name": "0007-Enable-Wtrampolines-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0007-Enable-Wtrampolines-by-default.patch",
+          "sha256": "db68b9e21f882ad271865ba619299217c5a8d5b5675d7c9666079eeb0e7638e6"
+        },
+        {
+          "name": "0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "sha256": "5c8b38c74adcf2d87a5ac2eeee195fe60acdcf766aa50481baf5a96805987ae6"
+        },
+        {
+          "name": "0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "sha256": "ef0af1da070b627e6ff3a81f6f1d089645da6c080561a93d7fb47b58e8389eff"
+        },
+        {
+          "name": "0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "sha256": "8a094cbb17e832e7920915540030ac104d928e2ff0cf562883024ad60d42cd68"
+        },
+        {
+          "name": "0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "sha256": "212eddf17bd479babe233f15c20b6379abad2ab8e4001f34ad81b339633e9d8c"
+        },
+        {
+          "name": "0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "sha256": "388080f5b65c4799aa475e71d47e301449c09eaff9a75b6cd99f5d8803a9e746"
+        },
+        {
+          "name": "0013-libgcc_s.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0013-libgcc_s.patch",
+          "sha256": "1fb11ba7b4a55517a6f78f44d9de0965d82a6c00c54d61bd27ee8ad5d37977cb"
+        },
+        {
+          "name": "0014-nopie.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0014-nopie.patch",
+          "sha256": "de050e328d18f085e50e9b59fecfb18229bbe31bab40335809f20a362e5d51c8"
+        },
+        {
+          "name": "0015-ada-fix-shared-linking.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0015-ada-fix-shared-linking.patch",
+          "sha256": "4df63c8c0353e717e9f3b27602760c0ce0d9f3e0472f65dc97d62bdfabfdbd14"
+        },
+        {
+          "name": "0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "sha256": "9fc2ce9a2df8b498819fd4bc650f89c903801aab49a64f3d7c0c00a8d472495a"
+        },
+        {
+          "name": "0017-add-fortify-headers-paths.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0017-add-fortify-headers-paths.patch",
+          "sha256": "0f378465137aa1c6b2d66a0c89e3a7359ec4125c50e73e0f200cf987b6aaab73"
+        },
+        {
+          "name": "0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "sha256": "570197543425bf5e348f23179956a82562c3a701c5e7abc823d68f608d68a078"
+        },
+        {
+          "name": "0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "sha256": "9e4ddf59a0ba5dd39e06b0864c8b7b71604190be6364ddba1743b89d3d4b1084"
+        },
+        {
+          "name": "0020-aarch64-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0020-aarch64-disable-multilib-support.patch",
+          "sha256": "631a4068987630d1ffc053a0eee8c1bdf7ae4d58d6303a38730e6f6db4766721"
+        },
+        {
+          "name": "0021-s390x-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0021-s390x-disable-multilib-support.patch",
+          "sha256": "15127f91185858c0ea7994ecd1543037328e4727dcd76f37d1eb3a156dc4a27d"
+        },
+        {
+          "name": "0022-ppc64-le-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0022-ppc64-le-disable-multilib-support.patch",
+          "sha256": "65eeb0637c8d52b2128e7c05199f2b0752cd503a28d4653ff177dbabe6de12ba"
+        },
+        {
+          "name": "0023-x86_64-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0023-x86_64-disable-multilib-support.patch",
+          "sha256": "bfcf9bc83f7591e130b404d06ce5cab0903e727968854e9e3f98ff5f7c5b9c90"
+        },
+        {
+          "name": "0024-riscv-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0024-riscv-disable-multilib-support.patch",
+          "sha256": "40dff2d834668966111d58e9e817447e07c38e643e0059742bcb2ef6bccef889"
+        },
+        {
+          "name": "0025-always-build-libgcc_eh.a.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0025-always-build-libgcc_eh.a.patch",
+          "sha256": "0105b6896dc54c33c3b296e42b8fd6409a74f7a27ac0d7d3adc0384fe5d8fac9"
+        },
+        {
+          "name": "0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "sha256": "1b2ad766fdabb2d027ac025923aadd0a3c82c3a6ad33eefd8eff16fd42752b06"
+        },
+        {
+          "name": "0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "sha256": "49aeaa495d1b9c533979b054d89c977cdfb2a4ae99b51572d63ef3902f81b3f7"
+        },
+        {
+          "name": "0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "sha256": "2b3e713059e754e008f855985afbc44882bd193a8b43ec53b984d32347c4c732"
+        },
+        {
+          "name": "0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "sha256": "d4a73c034dd8ccfbbef46c3c5a65eda67673499cbe803a7abf459c9d7d83d6db"
+        },
+        {
+          "name": "0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "sha256": "351454d833a3ace7bf46d52529790a8062125d9895aff671665bc0b026528177"
+        },
+        {
+          "name": "0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "sha256": "e338ea3906c22671cbcce334d26edae80ea5fbce416de13dbd9cbe153152ef8b"
+        },
+        {
+          "name": "0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "sha256": "de4217bc5b6a357e1c539bb31cc63c7525d32aeb32383fe09f695080501566cc"
+        },
+        {
+          "name": "0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "sha256": "d4ad893f9fbcf1188725b05f0d74cdd048adc5f7593df08381d1347f3d5243b0"
+        },
+        {
+          "name": "0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "sha256": "ac043f2500ad3ec79f11e3efd5f627289d1f64dffb88fbb11ba40d88a73cd807"
+        },
+        {
+          "name": "0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "sha256": "62cb57a3d33912b1fbc1ab80ce57b1625a93fe8cbcb1c814985d11d8c5384106"
+        },
+        {
+          "name": "0036-libgo-fix-lfs64-use.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0036-libgo-fix-lfs64-use.patch",
+          "sha256": "b0650eae7315da9afa11c7e2813ec3991ba07d79f30adf1c8a9c3479e5db7488"
+        },
+        {
+          "name": "0037-loongarch-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0037-loongarch-disable-multilib-support.patch",
+          "sha256": "e5c508cfdebfc73c19e21979e604f65010692e69e5f90ba06fdf20e8d688d4ff"
+        },
+        {
+          "name": "0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "sha256": "07d87bb9aea8eecf86c6ea74f0a7d8a89c17afd12ebfea73c2977cbe84af0124"
+        },
+        {
+          "name": "0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "sha256": "f271babf2a4413e2eef9f5922cf53db4b93ff0b89a03375da7874e36d323a0fb"
+        },
+        {
+          "name": "0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "sha256": "ea960840a7a751e9be4c82c478cf25c1af7ad42b9f80a09a831f038a0dbf6484"
+        },
+        {
+          "name": "0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "sha256": "6e9c993a1ccf88762453b4686c7a01eadfdfb4958e796b8c2049e0f05432205c"
+        },
+        {
+          "name": "0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "sha256": "de29cfa21663011718cebca12b41d0a24759fb18a3176f513928255c9d26ce74"
+        },
+        {
+          "name": "0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "sha256": "a32d3f77984c4a551e3b6ef95559e85057dd3202906651a76ac1077ff13917f8"
+        },
+        {
+          "name": "0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "sha256": "cacd4041f1a0d7fcc74a13323b30b0e0c879adb90bc3642fa43fc53c85e20b5a"
+        }
+      ]
+    },
+    "LIBSTDCXX": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/APKBUILD",
+          "sha256": "71d831dbef88c2b0ff7b36b7422e878a07751419583a44b06cda2e561cdb82d4"
+        },
+        {
+          "name": "gcc-15.2.0.tar.xz",
+          "kind": "upstream",
+          "url": "https://gcc.gnu.org/pub/gcc/releases/gcc-15.2.0/gcc-15.2.0.tar.xz",
+          "sha256": "438fd996826b0c82485a29da03a72d71d6e3541a83ec702df4271f6fe025d24e"
+        },
+        {
+          "name": "0001-posix_memalign.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-posix_memalign.patch",
+          "sha256": "d7d611f683e53f42b8f4928ec044075f0f04e109fc4236260c9877abc3dbc882"
+        },
+        {
+          "name": "0002-gcc-poison-system-directories.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0002-gcc-poison-system-directories.patch",
+          "sha256": "8466aa1b19d862e83c7c95b3b3e577139ad302829f4775fde6869fefd13b48f8"
+        },
+        {
+          "name": "0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0003-specs-turn-on-Wl-z-now-by-default.patch",
+          "sha256": "465bcd43c44591e19ce4b1aa0e5dd432e550f45542d65d0e99bb5ef1ab1ab66a"
+        },
+        {
+          "name": "0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0004-Turn-on-D_FORTIFY_SOURCE-2-by-default-for-C-C-ObjC-O.patch",
+          "sha256": "2dbb0fe518b6026999992a10781f39cf89ebd277580c1be87df1ed4aebe481bf"
+        },
+        {
+          "name": "0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0005-On-linux-targets-pass-as-needed-by-default-to-the-li.patch",
+          "sha256": "460166779c04872acd684a30e90b0603cc22f96a2315d60f6af8e68feae94d3f"
+        },
+        {
+          "name": "0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0006-Enable-Wformat-and-Wformat-security-by-default.patch",
+          "sha256": "a1e5c5b23cc7d4eb7c8e159d7186ecaffb7e1338d76cee22baaa31e6532b7758"
+        },
+        {
+          "name": "0007-Enable-Wtrampolines-by-default.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0007-Enable-Wtrampolines-by-default.patch",
+          "sha256": "db68b9e21f882ad271865ba619299217c5a8d5b5675d7c9666079eeb0e7638e6"
+        },
+        {
+          "name": "0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0008-gcc-disable-SSP-on-ffreestanding-nostdlib-and-nodefa.patch",
+          "sha256": "5c8b38c74adcf2d87a5ac2eeee195fe60acdcf766aa50481baf5a96805987ae6"
+        },
+        {
+          "name": "0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0009-gcc-params-set-default-ssp-buffer-size-to-4.patch",
+          "sha256": "ef0af1da070b627e6ff3a81f6f1d089645da6c080561a93d7fb47b58e8389eff"
+        },
+        {
+          "name": "0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0010-Ensure-that-msgfmt-doesn-t-encounter-problems-during.patch",
+          "sha256": "8a094cbb17e832e7920915540030ac104d928e2ff0cf562883024ad60d42cd68"
+        },
+        {
+          "name": "0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0011-Don-t-declare-asprintf-if-defined-as-a-macro.patch",
+          "sha256": "212eddf17bd479babe233f15c20b6379abad2ab8e4001f34ad81b339633e9d8c"
+        },
+        {
+          "name": "0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0012-libiberty-copy-PIC-objects-during-build-process.patch",
+          "sha256": "388080f5b65c4799aa475e71d47e301449c09eaff9a75b6cd99f5d8803a9e746"
+        },
+        {
+          "name": "0013-libgcc_s.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0013-libgcc_s.patch",
+          "sha256": "1fb11ba7b4a55517a6f78f44d9de0965d82a6c00c54d61bd27ee8ad5d37977cb"
+        },
+        {
+          "name": "0014-nopie.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0014-nopie.patch",
+          "sha256": "de050e328d18f085e50e9b59fecfb18229bbe31bab40335809f20a362e5d51c8"
+        },
+        {
+          "name": "0015-ada-fix-shared-linking.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0015-ada-fix-shared-linking.patch",
+          "sha256": "4df63c8c0353e717e9f3b27602760c0ce0d9f3e0472f65dc97d62bdfabfdbd14"
+        },
+        {
+          "name": "0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0016-build-fix-CXXFLAGS_FOR_BUILD-passing.patch",
+          "sha256": "9fc2ce9a2df8b498819fd4bc650f89c903801aab49a64f3d7c0c00a8d472495a"
+        },
+        {
+          "name": "0017-add-fortify-headers-paths.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0017-add-fortify-headers-paths.patch",
+          "sha256": "0f378465137aa1c6b2d66a0c89e3a7359ec4125c50e73e0f200cf987b6aaab73"
+        },
+        {
+          "name": "0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0018-Alpine-musl-package-provides-libssp_nonshared.a.-We-.patch",
+          "sha256": "570197543425bf5e348f23179956a82562c3a701c5e7abc823d68f608d68a078"
+        },
+        {
+          "name": "0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0019-DP-Use-push-state-pop-state-for-gold-as-well-when-li.patch",
+          "sha256": "9e4ddf59a0ba5dd39e06b0864c8b7b71604190be6364ddba1743b89d3d4b1084"
+        },
+        {
+          "name": "0020-aarch64-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0020-aarch64-disable-multilib-support.patch",
+          "sha256": "631a4068987630d1ffc053a0eee8c1bdf7ae4d58d6303a38730e6f6db4766721"
+        },
+        {
+          "name": "0021-s390x-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0021-s390x-disable-multilib-support.patch",
+          "sha256": "15127f91185858c0ea7994ecd1543037328e4727dcd76f37d1eb3a156dc4a27d"
+        },
+        {
+          "name": "0022-ppc64-le-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0022-ppc64-le-disable-multilib-support.patch",
+          "sha256": "65eeb0637c8d52b2128e7c05199f2b0752cd503a28d4653ff177dbabe6de12ba"
+        },
+        {
+          "name": "0023-x86_64-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0023-x86_64-disable-multilib-support.patch",
+          "sha256": "bfcf9bc83f7591e130b404d06ce5cab0903e727968854e9e3f98ff5f7c5b9c90"
+        },
+        {
+          "name": "0024-riscv-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0024-riscv-disable-multilib-support.patch",
+          "sha256": "40dff2d834668966111d58e9e817447e07c38e643e0059742bcb2ef6bccef889"
+        },
+        {
+          "name": "0025-always-build-libgcc_eh.a.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0025-always-build-libgcc_eh.a.patch",
+          "sha256": "0105b6896dc54c33c3b296e42b8fd6409a74f7a27ac0d7d3adc0384fe5d8fac9"
+        },
+        {
+          "name": "0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0026-ada-libgnarl-remove-use-of-glibc-specific-pthread_rw.patch",
+          "sha256": "1b2ad766fdabb2d027ac025923aadd0a3c82c3a6ad33eefd8eff16fd42752b06"
+        },
+        {
+          "name": "0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0027-ada-libgnarl-use-posix_openpt-instead-of-glibc-speci.patch",
+          "sha256": "49aeaa495d1b9c533979b054d89c977cdfb2a4ae99b51572d63ef3902f81b3f7"
+        },
+        {
+          "name": "0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0028-ada-libgnarl-adaint-fix-sched.h-inclusion-for-musl.patch",
+          "sha256": "2b3e713059e754e008f855985afbc44882bd193a8b43ec53b984d32347c4c732"
+        },
+        {
+          "name": "0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0029-configure-Add-enable-autolink-libatomic-use-in-LINK_.patch",
+          "sha256": "d4a73c034dd8ccfbbef46c3c5a65eda67673499cbe803a7abf459c9d7d83d6db"
+        },
+        {
+          "name": "0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0030-configure-fix-detection-of-atomic-builtins-in-libato.patch",
+          "sha256": "351454d833a3ace7bf46d52529790a8062125d9895aff671665bc0b026528177"
+        },
+        {
+          "name": "0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0031-libstdc-do-not-throw-exceptions-for-non-C-locales-on.patch",
+          "sha256": "e338ea3906c22671cbcce334d26edae80ea5fbce416de13dbd9cbe153152ef8b"
+        },
+        {
+          "name": "0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0032-gdc-unconditionally-link-libgphobos-against-libucont.patch",
+          "sha256": "de4217bc5b6a357e1c539bb31cc63c7525d32aeb32383fe09f695080501566cc"
+        },
+        {
+          "name": "0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0033-druntime-link-against-libucontext-on-all-platforms.patch",
+          "sha256": "d4ad893f9fbcf1188725b05f0d74cdd048adc5f7593df08381d1347f3d5243b0"
+        },
+        {
+          "name": "0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0034-libgnat-time_t-is-always-64-bit-on-musl-libc.patch",
+          "sha256": "ac043f2500ad3ec79f11e3efd5f627289d1f64dffb88fbb11ba40d88a73cd807"
+        },
+        {
+          "name": "0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0035-libphobos-do-not-use-LFS64-symbols.patch",
+          "sha256": "62cb57a3d33912b1fbc1ab80ce57b1625a93fe8cbcb1c814985d11d8c5384106"
+        },
+        {
+          "name": "0036-libgo-fix-lfs64-use.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0036-libgo-fix-lfs64-use.patch",
+          "sha256": "b0650eae7315da9afa11c7e2813ec3991ba07d79f30adf1c8a9c3479e5db7488"
+        },
+        {
+          "name": "0037-loongarch-disable-multilib-support.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0037-loongarch-disable-multilib-support.patch",
+          "sha256": "e5c508cfdebfc73c19e21979e604f65010692e69e5f90ba06fdf20e8d688d4ff"
+        },
+        {
+          "name": "0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0038-static-PIE-ensure-static-reaches-the-linker.patch",
+          "sha256": "07d87bb9aea8eecf86c6ea74f0a7d8a89c17afd12ebfea73c2977cbe84af0124"
+        },
+        {
+          "name": "0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0039-except-Don-t-use-the-cached-value-of-the-gcc_except_.patch",
+          "sha256": "f271babf2a4413e2eef9f5922cf53db4b93ff0b89a03375da7874e36d323a0fb"
+        },
+        {
+          "name": "0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0040-ada-libgnat-use-stub-symbolic-module-name-functions.patch",
+          "sha256": "ea960840a7a751e9be4c82c478cf25c1af7ad42b9f80a09a831f038a0dbf6484"
+        },
+        {
+          "name": "0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0041-ada-libgnat-recognize-linux-musleabi-and-linux-muslg.patch",
+          "sha256": "6e9c993a1ccf88762453b4686c7a01eadfdfb4958e796b8c2049e0f05432205c"
+        },
+        {
+          "name": "0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0042-libsanitizer-struct_sock_fprog_sz.patch",
+          "sha256": "de29cfa21663011718cebca12b41d0a24759fb18a3176f513928255c9d26ce74"
+        },
+        {
+          "name": "0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-tree-object-size.cc-Fix-assert-constant-offset-in-ch.patch",
+          "sha256": "a32d3f77984c4a551e3b6ef95559e85057dd3202906651a76ac1077ff13917f8"
+        },
+        {
+          "name": "0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/423a8ad043d07f2c7546c8ec3e2b0384cda360ae/main/gcc/0001-LoongArch-Only-allow-valid-binary-op-when-optimize-c.patch",
+          "sha256": "cacd4041f1a0d7fcc74a13323b30b0e0c879adb90bc3642fa43fc53c85e20b5a"
+        }
+      ]
+    },
+    "SURI_LIBBPF": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4e52d88ee66dfb8d4fa39818b4dc9c3325bbfe06/main/libbpf/APKBUILD",
+          "sha256": "56f750c428413625aca89a0a5c76b2c2b1a3c8022d65c145b15b2d6fe9df14f4"
+        },
+        {
+          "name": "libbpf-1.7.0.tar.gz",
+          "kind": "upstream",
+          "url": "https://github.com/libbpf/libbpf/archive/v1.7.0/libbpf-1.7.0.tar.gz",
+          "sha256": "7ab5feffbf78557f626f2e3e3204788528394494715a30fc2070fcddc2051b7b"
+        },
+        {
+          "name": "10-consolidate-lib-dirs.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4e52d88ee66dfb8d4fa39818b4dc9c3325bbfe06/main/libbpf/10-consolidate-lib-dirs.patch",
+          "sha256": "ee1dfe1f59d2d6c69278525b4c7524828e667305ecff6b94ecf9d3db424774e2"
+        },
+        {
+          "name": "0001-btf-don-t-fallback-to-searching-boot-vmlinux.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4e52d88ee66dfb8d4fa39818b4dc9c3325bbfe06/main/libbpf/0001-btf-don-t-fallback-to-searching-boot-vmlinux.patch",
+          "sha256": "b13d3d5223fcc99bf8ac319f09454c99d3cee5c078d4d31c96df96bb90ce407a"
+        }
+      ]
+    },
+    "SURI_LIBCAP_NG": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/5218322ff9abeee315a9a19f9be7a1440f89d042/main/libcap-ng/APKBUILD",
+          "sha256": "33e35be55b055fc1f8e6cb08aa435c5462401ee6cea4b005a88d4a6337cfb205"
+        },
+        {
+          "name": "libcap-ng-0.8.5.tar.gz",
+          "kind": "upstream",
+          "url": "https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-0.8.5.tar.gz",
+          "sha256": "3ba5294d1cbdfa98afaacfbc00b6af9ed2b83e8a21817185dfd844cc8c7ac6ff"
+        },
+        {
+          "name": "apply-disable.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/5218322ff9abeee315a9a19f9be7a1440f89d042/main/libcap-ng/apply-disable.patch",
+          "sha256": "ea03209a708ff2ddcbcf158d377e7416a83d21eb3c4d5be4347ecd6cf892f92d"
+        }
+      ]
+    },
+    "SURI_LIBELF": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils/APKBUILD",
+          "sha256": "57b8c49081d81828697e169512ec93943ae2d376a407f34b8062b5667ff41684"
+        },
+        {
+          "name": "elfutils-0.195.tar.bz2",
+          "kind": "upstream",
+          "url": "https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2",
+          "sha256": "37629fdf7f1f3dc2818e138fca2b8094177d6c2d0f701d3bb650a561218dc026"
+        },
+        {
+          "name": "fix-aarch64_fregs.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils/fix-aarch64_fregs.patch",
+          "sha256": "a5b131c65927da751aae47a476f26e59ce53300777d54aef6c65c1eceef1a12d"
+        },
+        {
+          "name": "fix-uninitialized.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils/fix-uninitialized.patch",
+          "sha256": "ee94f9ab26049f8100db1b6bfc760454f5a220190a5eb907faee65129ec9e962"
+        },
+        {
+          "name": "musl-macros.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils/musl-macros.patch",
+          "sha256": "8e3924f08d4af34a45d0059224ea42b7afdc43837d053243e855cdaf295dde67"
+        },
+        {
+          "name": "musl-asm-ptrace-h.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8f13294206888f3dd44ed74a8eb3dd9934499e81/main/elfutils/musl-asm-ptrace-h.patch",
+          "sha256": "f03d703dc76002413f4cd04e82c1da79365885df65fbd4eb660f1de42ee41ba9"
+        }
+      ]
+    },
+    "SURI_LIBMNL": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/fc95c59998285564fbcb0bfb2443898c62e10171/main/libmnl/APKBUILD",
+          "sha256": "12057e9f88b2cafed69dfa1f2581dd640027eec5dbd7e722a64081c72ec431e5"
+        },
+        {
+          "name": "libmnl-1.0.5.tar.bz2",
+          "kind": "upstream",
+          "url": "https://www.netfilter.org/projects/libmnl/files/libmnl-1.0.5.tar.bz2",
+          "sha256": "274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525"
+        },
+        {
+          "name": "musl-fix-headers.patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/fc95c59998285564fbcb0bfb2443898c62e10171/main/libmnl/musl-fix-headers.patch",
+          "sha256": "9e66c74e9ef839d6daa2e56697c5e9620e25714a8511ed43763e010b4963c4e2"
+        }
+      ]
+    },
+    "SURI_LIBNETFILTER_LOG": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/fc95c59998285564fbcb0bfb2443898c62e10171/main/libnetfilter_log/APKBUILD",
+          "sha256": "6d03233a7697d154a0a4e1f05a5e1ae066b6ff14438f4f65cea7642461e0a073"
+        },
+        {
+          "name": "libnetfilter_log-1.0.2.tar.bz2",
+          "kind": "upstream",
+          "url": "https://www.netfilter.org/projects/libnetfilter_log/files/libnetfilter_log-1.0.2.tar.bz2",
+          "sha256": "e3f408575614d849e4726b45e90c7ebb0e6744b04859555a9ce6ec40744ffeea"
+        }
+      ]
+    },
+    "SURI_LIBNETFILTER_QUEUE": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/fc95c59998285564fbcb0bfb2443898c62e10171/main/libnetfilter_queue/APKBUILD",
+          "sha256": "f888f4fd6af8b60dc272e76748a18ee2ec4812ba606ebf62ce8613c3d4c8723c"
+        },
+        {
+          "name": "libnetfilter_queue-1.0.5.tar.bz2",
+          "kind": "upstream",
+          "url": "https://www.netfilter.org/projects/libnetfilter_queue/files/libnetfilter_queue-1.0.5.tar.bz2",
+          "sha256": "f9ff3c11305d6e03d81405957bdc11aea18e0d315c3e3f48da53a24ba251b9f5"
+        }
+      ]
+    },
+    "SURI_LIBNFNETLINK": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8bac74716d06c84627ab02d101fd9d2bafd0a34c/main/libnfnetlink/APKBUILD",
+          "sha256": "b5862ba06e8674d4970ab81ea2178f8394cc4bd166b0c5a4052b86aaef7f0179"
+        },
+        {
+          "name": "libnfnetlink-1.0.2.tar.bz2",
+          "kind": "upstream",
+          "url": "https://www.netfilter.org/projects/libnfnetlink/files/libnfnetlink-1.0.2.tar.bz2",
+          "sha256": "b064c7c3d426efb4786e60a8e6859b82ee2f2c5e49ffeea640cfe4fe33cbc376"
+        }
+      ]
+    },
+    "SURI_LZ4_LIBS": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/1f16962f34234a77fab0f4651459c4381b4a0cd6/main/lz4/APKBUILD",
+          "sha256": "224936afd99a354d66019ac3ef6438981bb5a1231ee10a030344ffee7150ef09"
+        },
+        {
+          "name": "lz4-1.10.0.tar.gz",
+          "kind": "upstream",
+          "url": "https://github.com/lz4/lz4/archive/v1.10.0.tar.gz",
+          "sha256": "537512904744b35e232912055ccf8ec66d768639ff3abe5788d90d792ec5f48b"
+        }
+      ]
+    },
+    "SURICATA": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4bd1c581f2ae47bec1ca8af678bc516dda22116f/community/suricata/APKBUILD",
+          "sha256": "17a3fdebca8b5c846da9523ac0d11a10c024352aa703dda57474016f3560e390"
+        },
+        {
+          "name": "suricata-8.0.8.tar.gz",
+          "kind": "upstream",
+          "url": "https://www.openinfosecfoundation.org/download/suricata-8.0.8.tar.gz",
+          "sha256": "bb56bbaeb4da81b4c90e61148f93b789ea924412207388bc9cba0a7ac6a24a8f"
+        },
+        {
+          "name": "suricata.confd",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4bd1c581f2ae47bec1ca8af678bc516dda22116f/community/suricata/suricata.confd",
+          "sha256": "2c40da834633205798cad878e10b7e25ee0fe8c971082893df7d9a46795a4810"
+        },
+        {
+          "name": "suricata.initd",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4bd1c581f2ae47bec1ca8af678bc516dda22116f/community/suricata/suricata.initd",
+          "sha256": "e546669c1c4a413388e15bbabd320d579cf9ca6f794c8fbf23b0d17a7e476d02"
+        },
+        {
+          "name": "suricata.logrotate",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/4bd1c581f2ae47bec1ca8af678bc516dda22116f/community/suricata/suricata.logrotate",
+          "sha256": "8c1139929923d14a020cd919ecce90134b7d502cdd40ceb76056baf66738584d"
+        }
+      ]
+    },
+    "SURI_ZSTD_LIBS": {
+      "files": [
+        {
+          "name": "APKBUILD",
+          "kind": "recipe",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8875de0237da8c118a74218f07ab60adf722e419/main/zstd/APKBUILD",
+          "sha256": "418873670324cb2f912852991888a3b834d2cd3717050d9a861b1ce3ec9e28b4"
+        },
+        {
+          "name": "zstd-1.6.0.tar.gz",
+          "kind": "upstream",
+          "url": "https://github.com/facebook/zstd/archive/v1.6.0.tar.gz",
+          "sha256": "289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e"
+        },
+        {
+          "name": "fix-32bit-multithread-tests_patch",
+          "kind": "recipe-file",
+          "url": "https://raw.githubusercontent.com/alpinelinux/aports/8875de0237da8c118a74218f07ab60adf722e419/main/zstd/fix-32bit-multithread-tests_patch",
+          "sha256": "8811df81d040f18c4e38622932327804e2268890d47ff7d95dc365a21dcde54c"
+        }
+      ]
+    },
+    "BUN_MUSL": {
+      "files": [
+        {
+          "name": "WebKit-d6375c72affe0f70222cdcb45012b10f0bf3a9d5.tar.gz",
+          "kind": "git-archive",
+          "url": "https://github.com/oven-sh/WebKit.git",
+          "commit": "d6375c72affe0f70222cdcb45012b10f0bf3a9d5",
+          "rootFiles": true,
+          "include": [
+            ".github",
+            "Configurations",
+            "Tools",
+            "Source/CMakeLists.txt",
+            "Source/Makefile",
+            "Source/Makefile.shared",
+            "Source/PlatformCocoa.cmake",
+            "Source/PlatformGTK.cmake",
+            "Source/PlatformWPE.cmake",
+            "Source/PlatformWin.cmake",
+            "Source/cmake",
+            "Source/JavaScriptCore",
+            "Source/WTF",
+            "Source/bmalloc",
+            "Source/ThirdParty",
+            "Source/WebCore/LICENSE-APPLE",
+            "Source/WebCore/LICENSE-LGPL-2",
+            "Source/WebCore/LICENSE-LGPL-2.1"
+          ],
+          "exclude": [
+            "Source/ThirdParty/ANGLE",
+            "Source/ThirdParty/libwebrtc",
+            "Source/ThirdParty/skia",
+            "Source/ThirdParty/dav1d",
+            "Source/ThirdParty/pdfjs"
+          ]
+        },
+        {
+          "name": "tinycc-05f0fafaa3be31e31d7b4b5c17dc60f62c991171.tar.gz",
+          "kind": "upstream",
+          "url": "https://codeload.github.com/oven-sh/tinycc/tar.gz/05f0fafaa3be31e31d7b4b5c17dc60f62c991171",
+          "sha256": "50750680312923a59fdd36ae41f7091d8e35e51909d0e0b25b0b33ea9534bc08"
+        },
+        {
+          "name": "bun-v1.4.5.tar.gz",
+          "kind": "upstream",
+          "url": "https://codeload.github.com/oven-sh/bun/tar.gz/refs/tags/bun-v1.4.5",
+          "sha256": "118dc25c12ec4ef3d95b597866a477079e170a071c79ccebca90954e05b0215e"
+        }
+      ]
+    }
+  }
+}

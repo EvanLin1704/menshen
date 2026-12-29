@@ -1,0 +1,25 @@
+import type { EventType } from "../notifications";
+
+export const eventSamples = {
+  advisory: { id: "CVE-2026-1234", component: "nginx", summary: "Upstream advisory <hostile>& 中文", version: "1.30.6", fixedVersion: "1.30.7" },
+  release_available: { component: "nginx", version: "1.30.7", currentVersion: "1.30.6", url: "https://example.test/release" },
+  hub_rules_updated: { count: 2, added: 1, changed: ["crowdsecurity/rule-a", "crowdsecurity/rule-b"], cveRules: ["crowdsecurity/rule-a"] },
+  certificate_renewal_failed: { certificateId: 3, name: "網站憑證", domainNames: ["example.test"], error: "ACME error <hostile>&" },
+  certificate_expiring: { certificateId: 3, name: "網站憑證", domainNames: ["example.test"], daysLeft: 2.1 },
+  config_apply_failed: { generation: 7, trigger: "proxy_hosts.update", error: "nginx -t failed" },
+  config_rolled_back: { generation: 7, trigger: "proxy_hosts.update", error: "reload failed" },
+  config_drift: { files: ["http/proxy-1.conf"], total: 1 },
+  supervisor_restart: { process: "crowdsec", exitCode: 1, restarts: 3, crashLoop: true },
+  waf_digest: { blocksPerHost: [{ host: "example.test", blocks: 12 }], topBannedSources: [{ source: "192.0.2.1", decisions: 2 }], newDecisions: 2 },
+  login_failed_burst: { email: "admin@example.test", address: "192.0.2.1" },
+  login_new_admin_ip: { userId: 1, email: "admin@example.test", address: "192.0.2.1" },
+  second_factor_disabled: { userId: 1, email: "admin@example.test" },
+  integrity_check_failed: { result: "database page 3 failed" },
+  source_failed: { source: "github.nginx", error: "HTTP 401 from the source" },
+  source_recovered: { source: "github.nginx" },
+  data_update_applied: { item: "geoip", outcome: "applied", edition: "2026-11" },
+  data_update_rolled_back: { item: "geoip", outcome: "rolled_back", reason: "Automatic update failed" },
+  host_down: { kind: "proxy", hostId: 1, name: "shop.example", target: "http://10.0.0.5:3000/", error: "http_status", httpStatus: 500, failures: 3 },
+  host_recovered: { kind: "stream", hostId: 2, name: "3306", target: "10.0.0.6:3306", downSeconds: 754 },
+  test: { channelId: 1 },
+} satisfies Record<EventType, Record<string, unknown>>;

@@ -1,0 +1,149 @@
+<div class="page">
+  <app-page-header [title]="heading.title" [description]="heading.description">
+    @if (meta(); as page) {
+      <p header-meta class="meta">
+        <span><app-icon name="history" />@if (page.oldestAt) { {{ 'Records back to {date}' | t: i18n.language(): {date: (page.oldestAt | localDate: i18n.language())} }} } @else { {{ 'No records on disk yet' | t: i18n.language() }} }</span>
+        <span><app-icon name="hard-drive" />{{ 'Log files {size}' | t: i18n.language(): {size: bytes(page.totalBytes)} }}</span>
+        <span><app-icon name="clock" />{{ 'Kept {days} days' | t: i18n.language(): {days: i18n.number(page.retentionDays)} }}</span>
+      </p>
+    }
+    <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="busy()" (click)="refresh()"><app-icon name="rotate-cw" /></button>
+    @if (permissions.admin()) { <button appButton type="button" variant="primary" (click)="openSettings()"><app-icon name="settings" />{{ 'Log settings' | t: i18n.language() }}</button> }
+  </app-page-header>
+
+  @if (meta()?.enabled === false) {
+    <div class="callout warning off" role="status"><app-icon name="triangle-alert" /><div>
+      <strong>{{ 'Connection logging is off' | t: i18n.language() }}</strong>
+      <span>{{ 'New requests and stream sessions are not recorded. Existing records can still be searched until they expire.' | t: i18n.language() }}</span>
+      @if (permissions.admin()) { <div><button appButton type="button" size="sm" variant="primary" [disabled]="enabling.busy()" (click)="enable()"><app-icon name="power" />{{ (enabling.busy() ? 'Turning on…' : 'Turn on logging') | t: i18n.language() }}</button></div> }
+      @else { <span class="muted">{{ 'An administrator can turn it on.' | t: i18n.language() }}</span> }
+    </div></div>
+  }
+  @if (enabling.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (enabling.error()) | t: i18n.language() }}</div></div> }
+  @if (failedEnable(); as apply) { <app-apply-result [result]="apply" /> }
+
+  <div class="body">
+    <app-tabs [tabs]="tabs" [selected]="kind()" (selectedChange)="selectKind($event)" [label]="tabsLabel" prefix="logs" />
+    <div class="stack tab-panel" role="tabpanel" [id]="'logs-panel-' + kind()" [attr.aria-labelledby]="'logs-tab-' + kind()">
+      <form id="log-filters" class="panel filters" [class.collapsed]="!moreFilters()" [formGroup]="form" (ngSubmit)="filter()" [attr.aria-label]="'Filter the access log' | t: i18n.language()" novalidate>
+        <div class="field search"><label for="logs-q">{{ 'Search' | t: i18n.language() }}</label><div class="with-icon"><app-icon name="search" /><input id="logs-q" type="search" formControlName="q" spellcheck="false" autocomplete="off" [placeholder]="(kind() === 'http' ? 'Path, domain or browser' : 'Upstream address') | t: i18n.language()" [attr.aria-invalid]="errorFor(form, 'q') ? true : null"></div><p class="error">{{ (errorFor(form, 'q')) | t: i18n.language() }}</p></div>
+        <div class="field target"><label for="logs-target">{{ (kind() === 'http' ? 'Website' : 'Stream') | t: i18n.language() }}</label>
+          <select id="logs-target" formControlName="target">
+            @if (kind() === 'http') {
+              <option value="">{{ 'All websites' | t: i18n.language() }}</option>
+              @for (group of hostGroups(); track group.label) { <optgroup [label]="(group.label) | t: i18n.language()">@for (option of group.options; track option.value) { <option [value]="option.value">{{ option.label }}</option> }</optgroup> }
+            } @else {
+              <option value="">{{ 'All streams' | t: i18n.language() }}</option>
+              @for (option of streamOptions(); track option.value) { <option [value]="option.value">{{ option.label }}</option> }
+            }
+          </select></div>
+        <div class="field"><label for="logs-status">{{ (kind() === 'http' ? 'Status (HTTP)' : 'Status') | t: i18n.language() }}</label>
+          <div class="input-group">
+            <select id="logs-status" formControlName="status" [attr.aria-invalid]="errorFor(form, 'status') ? true : null"><option value="">{{ 'All' | t: i18n.language() }}</option>@for (value of statusClasses; track value) { <option [value]="value">{{ (statusLabels[value]) | t: i18n.language() }}</option> }<option value="code">{{ 'Exact code…' | t: i18n.language() }}</option></select>
+            @if (form.controls.status.value === 'code') { <input id="logs-code" class="code-input" type="number" min="100" max="599" step="1" formControlName="code" placeholder="404" [attr.aria-label]="'Status code' | t: i18n.language()" [attr.aria-invalid]="errorFor(form, 'status') ? true : null"> }
+          </div><p class="error">{{ (errorFor(form, 'status')) | t: i18n.language() }}</p></div>
+        <div class="field"><label for="logs-ip">{{ 'Source IP or range' | t: i18n.language() }}</label><input id="logs-ip" type="text" formControlName="ip" spellcheck="false" autocomplete="off" [placeholder]="'e.g. 203.0.113.7 or 203.0.113.0/24' | t: i18n.language()" [attr.aria-invalid]="errorFor(form, 'ip') ? true : null"><p class="error">{{ (errorFor(form, 'ip')) | t: i18n.language() }}</p></div>
+        <div class="field date"><label for="logs-from">{{ 'From (local time)' | t: i18n.language() }}</label><input id="logs-from" type="datetime-local" formControlName="from" [attr.aria-invalid]="errorFor(form, 'from') ? true : null"><p class="error">{{ (errorFor(form, 'from')) | t: i18n.language() }}</p></div>
+        <div class="field date"><label for="logs-to">{{ 'To (local time)' | t: i18n.language() }}</label><input id="logs-to" type="datetime-local" formControlName="to" [attr.aria-invalid]="errorFor(form, 'to') ? true : null"><p class="error">{{ (errorFor(form, 'to')) | t: i18n.language() }}</p></div>
+        @if (kind() === 'http') { <label class="option stopped"><input id="logs-stopped" type="checkbox" class="switch" formControlName="stopped"><span><strong>{{ 'Blocked only' | t: i18n.language() }}</strong><small>{{ 'Requests CrowdSec stopped before the website' | t: i18n.language() }}</small></span></label> }
+        @if (errorFor(form)) { <p class="error span-all" role="alert">{{ (errorFor(form)) | t: i18n.language() }}</p> }
+      </form>
+
+      <div class="toolbar">
+        <span class="muted num">{{ (filtered() ? '{count} matching records shown' : '{count} records shown') | t: i18n.language(): {count: i18n.number(count())} }}</span>
+        <span class="spacer"></span>
+        <button appButton type="button" variant="ghost" size="sm" class="more-toggle" [attr.aria-expanded]="moreFilters()" aria-controls="log-filters" (click)="moreFilters.set(!moreFilters())"><app-icon [name]="moreFilters() ? 'chevron-down' : 'chevron-right'" />{{ (moreFilters() ? 'Fewer filters' : 'More filters') | t: i18n.language() }}</button>
+        @if (filtered() || form.dirty) { <button appButton type="button" variant="ghost" size="sm" [disabled]="busy()" (click)="clear()"><app-icon name="x" />{{ 'Clear' | t: i18n.language() }}</button> }
+        <button appButton type="submit" form="log-filters" size="sm" variant="primary" [disabled]="busy()"><app-icon name="filter" />{{ 'Filter' | t: i18n.language() }}</button>
+      </div>
+      @if (error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (error()) | t: i18n.language() }} <div><button appButton type="button" size="sm" (click)="refresh()">{{ 'Search again' | t: i18n.language() }}</button></div></div></div> }
+
+      @if (kind() === 'http') {
+        <app-data-table class="stacked" [class.busy]="busy() && count() > 0" [caption]="'HTTP requests' | t: i18n.language()" [columns]="8" emptyIcon="list" [empty]="http().length === 0" [emptyMessage]="emptyMessage() | t: i18n.language()" [emptyHint]="emptyHint() | t: i18n.language()">
+          <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Time' | t: i18n.language() }}</th><th scope="col">{{ 'Source (connection)' | t: i18n.language() }}</th><th scope="col">{{ 'Website' | t: i18n.language() }}</th><th scope="col">{{ 'Request' | t: i18n.language() }}</th><th scope="col">{{ 'Status (HTTP)' | t: i18n.language() }}</th><th scope="col" class="n hide-md">{{ 'Size' | t: i18n.language() }}</th><th scope="col" class="n hide-md">{{ 'Processing time' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Details' | t: i18n.language() }}</span></th></tr></ng-container>
+          <ng-container table-rows>@for (entry of http(); track $index) {
+            <tr class="t-row clickable" (click)="openHttp(entry)">
+              <td class="c-time"><div class="cell-main"><span class="nowrap num">{{ time(entry.time) }}</span><small>{{ relative(entry.time) }}</small></div></td>
+              <td class="c-src"><div class="cell-main"><span class="mono ip truncate" [title]="entry.clientIp">{{ entry.clientIp }}</span><small class="truncate" [title]="countryName(entry.country)">@if (entry.country) { <span class="code mono">{{ entry.country }}</span> }{{ countryName(entry.country) }}</small></div></td>
+              <td class="c-site"><div class="cell-main">@if (hostLink(entry); as link) { <a class="truncate" [routerLink]="link" [title]="'Edit host' | t: i18n.language()" (click)="stop($event)">{{ siteName(entry) }}</a> } @else { <strong class="truncate" [title]="siteName(entry)">{{ siteName(entry) }}</strong> }<small class="truncate">{{ entry.hostKind ? (hostKindLabels[entry.hostKind] | t: i18n.language()) : '—' }}</small></div></td>
+              <td class="c-req"><div class="request mono truncate" [title]="entry.method + ' ' + entry.uri"><b>{{ entry.method }}</b> {{ entry.uri }}</div></td>
+              <td class="c-status c-side"><div class="badges"><app-badge [tone]="tone(entry.status)">{{ entry.status }}</app-badge>@if (entry.stopped) { <app-badge tone="danger"><app-icon name="shield-alert" />{{ 'Blocked' | t: i18n.language() }}</app-badge> }</div></td>
+              <td class="n hide-md c-hide num">{{ bytes(entry.bytesSent) }}</td>
+              <td class="n hide-md c-hide num">{{ duration(entry.requestTimeMs) }}</td>
+              <td class="actions c-act"><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Show request details' | t: i18n.language()" [title]="'Details' | t: i18n.language()" (click)="stop($event); openHttp(entry)"><app-icon name="eye" /></button></td>
+            </tr>
+          }</ng-container>
+        </app-data-table>
+      } @else {
+        <app-data-table class="stacked" [class.busy]="busy() && count() > 0" [caption]="'TCP/UDP streams' | t: i18n.language()" [columns]="8" emptyIcon="waypoints" [empty]="streams().length === 0" [emptyMessage]="emptyMessage() | t: i18n.language()" [emptyHint]="emptyHint() | t: i18n.language()">
+          <ng-container table-header><tr class="t-head"><th scope="col">{{ 'Time' | t: i18n.language() }}</th><th scope="col">{{ 'Source (connection)' | t: i18n.language() }}</th><th scope="col">{{ 'Stream' | t: i18n.language() }}</th><th scope="col" class="hide-sm">{{ 'Upstream' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col" class="n hide-md">{{ 'Traffic' | t: i18n.language() }}</th><th scope="col" class="n hide-md">{{ 'Session length' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Details' | t: i18n.language() }}</span></th></tr></ng-container>
+          <ng-container table-rows>@for (entry of streams(); track $index) {
+            <tr class="t-row clickable" (click)="openStream(entry)">
+              <td class="c-time"><div class="cell-main"><span class="nowrap num">{{ time(entry.time) }}</span><small>{{ relative(entry.time) }}</small></div></td>
+              <td class="c-src"><div class="cell-main"><span class="mono ip truncate" [title]="entry.clientIp">{{ entry.clientIp }}</span><small class="truncate" [title]="countryName(entry.country)">@if (entry.country) { <span class="code mono">{{ entry.country }}</span> }{{ countryName(entry.country) }}</small></div></td>
+              <td class="c-site"><div class="cell-main">@if (streamLink(entry); as link) { <a class="truncate" [routerLink]="link" [title]="'Edit stream' | t: i18n.language()" (click)="stop($event)">{{ streamName(entry) }}</a> } @else { <strong class="truncate">{{ streamName(entry) }}</strong> }<small><span class="proto">{{ entry.protocol.toUpperCase() }}</span></small></div></td>
+              <td class="c-up hide-sm"><span class="mono truncate" [title]="entry.upstream ?? ''">{{ entry.upstream ?? '—' }}</span></td>
+              <td class="c-status c-side"><app-badge [tone]="tone(entry.status)" [attr.title]="(streamStatus(entry.status) ?? '') | t: i18n.language()">{{ entry.status }}</app-badge></td>
+              <td class="n hide-md c-traffic num"><div class="cell-main"><span>{{ 'In {size}' | t: i18n.language(): {size: bytes(entry.bytesReceived)} }}</span><small>{{ 'Out {size}' | t: i18n.language(): {size: bytes(entry.bytesSent)} }}</small></div></td>
+              <td class="n hide-md c-hide num">{{ duration(entry.sessionTimeMs) }}</td>
+              <td class="actions c-act"><button appButton type="button" variant="ghost" size="sm" iconOnly [attr.aria-label]="'Show session details' | t: i18n.language()" [title]="'Details' | t: i18n.language()" (click)="stop($event); openStream(entry)"><app-icon name="eye" /></button></td>
+            </tr>
+          }</ng-container>
+        </app-data-table>
+      }
+
+      @if (meta(); as page) {
+        @if (budgetHit()) { <div class="callout"><app-icon name="clock" /><div>{{ 'The search stopped at its time limit after reading {size}. Older records may still match.' | t: i18n.language(): {size: bytes(page.scannedBytes)} }}</div></div> }
+        @if (page.nextCursor) { <div class="more"><button appButton type="button" [disabled]="busy()" (click)="load(true)"><app-icon name="arrow-down" />{{ (busy() ? 'Loading…' : budgetHit() ? 'Continue search' : 'Load more') | t: i18n.language() }}</button></div> }
+        @else if (count() > 0) { <p class="more faint">{{ 'That is the oldest matching record.' | t: i18n.language() }}</p> }
+      }
+    </div>
+  </div>
+</div>
+
+<app-dialog #detail dialogId="log-detail" size="lg" [title]="detailTitle()" (dismissed)="selected.set(null)">
+  @if (selected(); as item) {
+    <div class="form-stack detail">
+      @if (item.kind === 'http' && item.entry.stopped) {
+        <div class="callout danger"><app-icon name="shield-alert" /><div><strong>{{ 'Blocked by CrowdSec' | t: i18n.language() }}</strong><span>{{ 'CrowdSec answered this request (WAF rule, ban or captcha), so it never reached the website. The reason is in the security alerts for this address.' | t: i18n.language() }}</span></div></div>
+      }
+      <div class="quick row">
+        <button appButton type="button" size="sm" (click)="filterIp(item.entry.clientIp)"><app-icon name="filter" />{{ 'Only this address' | t: i18n.language() }}</button>
+        <a appButton size="sm" [routerLink]="['/alerts']" [queryParams]="{ ip: item.entry.clientIp }"><app-icon name="shield-alert" />{{ 'Alerts for this address' | t: i18n.language() }}</a>
+      </div>
+      @if (item.kind === 'http') {
+        @let entry = item.entry;
+        <dl class="kv">
+          <dt>{{ 'Time' | t: i18n.language() }}</dt><dd>{{ entry.time | localDate: i18n.language() }} <span class="faint">({{ relative(entry.time) }})</span></dd>
+          <dt>{{ 'Source IP' | t: i18n.language() }}</dt><dd><span class="mono">{{ entry.clientIp }}</span><span class="faint"> · {{ countryName(entry.country) }}@if (entry.country) { ({{ entry.country }}) }</span></dd>
+          <dt>{{ 'Website' | t: i18n.language() }}</dt><dd>{{ entry.host || '—' }}<span class="faint"> · {{ entry.hostKind ? (hostKindLabels[entry.hostKind] | t: i18n.language()) : '—' }}@if (configuredName(entry); as name) { · {{ name }} }</span>@if (hostLink(entry); as link) { <a class="edit" [routerLink]="link">{{ 'Edit host' | t: i18n.language() }}</a> }</dd>
+          <dt>{{ 'Request' | t: i18n.language() }}</dt><dd class="mono"><b>{{ entry.method }}</b> {{ entry.uri }}</dd>
+          <dt>{{ 'Protocol' | t: i18n.language() }}</dt><dd class="mono">{{ entry.protocol || '—' }}</dd>
+          <dt>{{ 'Status (HTTP)' | t: i18n.language() }}</dt><dd class="badges"><app-badge [tone]="tone(entry.status)">{{ entry.status }}</app-badge>@if (entry.stopped) { <app-badge tone="danger"><app-icon name="shield-alert" />{{ 'Blocked' | t: i18n.language() }}</app-badge> }</dd>
+          <dt>{{ 'Upstream status' | t: i18n.language() }}</dt><dd class="mono">{{ entry.upstreamStatus ?? ('Not forwarded' | t: i18n.language()) }}</dd>
+          <dt>{{ 'Processing time' | t: i18n.language() }}</dt><dd>{{ duration(entry.requestTimeMs) }}</dd>
+          <dt>{{ 'Bytes sent' | t: i18n.language() }}</dt><dd>{{ bytes(entry.bytesSent) }}</dd>
+          <dt>TLS</dt><dd class="mono">{{ entry.tls ?? ('Not encrypted' | t: i18n.language()) }}</dd>
+          <dt>{{ 'User agent' | t: i18n.language() }}</dt><dd class="mono">{{ entry.userAgent || '—' }}</dd>
+          <dt>{{ 'Referer' | t: i18n.language() }}</dt><dd class="mono">{{ entry.referer || '—' }}</dd>
+        </dl>
+      } @else {
+        @let entry = item.entry;
+        <dl class="kv">
+          <dt>{{ 'Session ended' | t: i18n.language() }}</dt><dd>{{ entry.time | localDate: i18n.language() }} <span class="faint">({{ relative(entry.time) }})</span></dd>
+          <dt>{{ 'Source IP' | t: i18n.language() }}</dt><dd><span class="mono">{{ entry.clientIp }}</span><span class="faint"> · {{ countryName(entry.country) }}@if (entry.country) { ({{ entry.country }}) }</span></dd>
+          <dt>{{ 'Stream' | t: i18n.language() }}</dt><dd>{{ streamName(entry) }}<span class="faint"> · {{ entry.protocol.toUpperCase() }}</span>@if (streamLink(entry); as link) { <a class="edit" [routerLink]="link">{{ 'Edit stream' | t: i18n.language() }}</a> }</dd>
+          <dt>{{ 'Status' | t: i18n.language() }}</dt><dd class="badges"><app-badge [tone]="tone(entry.status)">{{ entry.status }}</app-badge>@if (streamStatus(entry.status); as meaning) { <span class="muted">{{ meaning | t: i18n.language() }}</span> }</dd>
+          <dt>{{ 'Upstream' | t: i18n.language() }}</dt><dd class="mono">{{ entry.upstream ?? ('Not connected' | t: i18n.language()) }}</dd>
+          <dt>{{ 'Received from client' | t: i18n.language() }}</dt><dd>{{ bytes(entry.bytesReceived) }}</dd>
+          <dt>{{ 'Sent to client' | t: i18n.language() }}</dt><dd>{{ bytes(entry.bytesSent) }}</dd>
+          <dt>{{ 'Session length' | t: i18n.language() }}</dt><dd>{{ duration(entry.sessionTimeMs) }}</dd>
+        </dl>
+      }
+      <details class="raw"><summary>{{ 'Raw record' | t: i18n.language() }}</summary><pre [attr.aria-label]="'Raw record' | t: i18n.language()">{{ item.entry | json }}</pre></details>
+    </div>
+  }
+  <div dialog-actions><button appButton type="button" (click)="detail.close()">{{ 'Close' | t: i18n.language() }}</button></div>
+</app-dialog>
+
+<app-log-settings #settings (saved)="settingsSaved($event)" />

@@ -1,0 +1,21 @@
+:host { display: grid; place-items: center; min-height: 100dvh; padding: var(--space-8) var(--space-4); background:
+  radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 60%),
+  radial-gradient(900px 500px at 110% 110%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 60%), var(--color-canvas); }
+main { display: grid; gap: var(--space-5); width: min(100%, 400px); }
+.brand { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--color-text); }
+.brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; box-shadow: 0 4px 14px rgb(37 99 235 / 35%); }
+.brand-mark app-brand-mark { width: 40px; height: 40px; }
+.brand app-brand-wordmark { height: 19px; }
+.card { display: grid; gap: var(--space-5); padding: var(--space-6); border: var(--border); border-radius: 14px; background: var(--color-surface); box-shadow: var(--shadow-md); }
+.card-head { display: grid; gap: var(--space-1); }
+h1 { font-size: 20px; }
+.card-head p { color: var(--color-muted); }
+form { display: grid; gap: var(--space-4); }
+.submit { width: 100%; height: 38px; }
+.secondary-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); }
+.divider { display: flex; align-items: center; gap: var(--space-3); color: var(--color-faint); font-size: var(--font-size-small); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+.passkey-button { width: 100%; height: 38px; }
+.language { justify-self: center; }
+.footer-note { color: var(--color-faint); font-size: var(--font-size-small); text-align: center; }
+p[role=alert] { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--color-danger-subtle); }

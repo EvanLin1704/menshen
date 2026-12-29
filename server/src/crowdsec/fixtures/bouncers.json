@@ -1,0 +1,15 @@
+[
+  {
+    "created_at": "2026-10-29T18:05:32.51164755Z",
+    "updated_at": "2026-10-29T18:05:32.511651881Z",
+    "name": "npc-nginx",
+    "revoked": false,
+    "ip_address": "",
+    "type": "",
+    "version": "",
+    "last_pull": null,
+    "auth_type": "api-key",
+    "os": "?",
+    "auto_created": false
+  }
+]

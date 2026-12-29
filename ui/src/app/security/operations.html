@@ -1,0 +1,197 @@
+<div class="stack">
+@if (page === 'decisions' || page === 'alerts') { <div class="stack tight">
+  <div class="toolbar">
+    <form class="filters" [formGroup]="filters" (ngSubmit)="filter()">
+      @if (page === 'decisions') {
+        <div class="field grow"><label for="decision-value">{{ 'IP / CIDR' | t: i18n.language() }}</label><input id="decision-value" formControlName="value" class="mono" spellcheck="false" autocomplete="off" placeholder="192.0.2.0/24"></div>
+        <div class="field"><label for="decision-type">{{ 'Type' | t: i18n.language() }}</label><select id="decision-type" formControlName="type"><option value="">{{ 'All' | t: i18n.language() }}</option><option value="ban">{{ 'Ban' | t: i18n.language() }}</option><option value="captcha">{{ 'Captcha' | t: i18n.language() }}</option></select></div>
+        <div class="field"><label for="decision-origin">{{ 'Origin' | t: i18n.language() }}</label><input id="decision-origin" formControlName="origin" spellcheck="false" autocomplete="off"></div>
+      } @else {
+        <div class="field grow"><label for="alert-scenario">{{ 'Scenario' | t: i18n.language() }}</label><input id="alert-scenario" formControlName="scenario" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label for="alert-ip">{{ 'Source IP' | t: i18n.language() }}</label><input id="alert-ip" formControlName="ip" class="mono" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label for="alert-from">{{ 'From' | t: i18n.language() }}</label><input id="alert-from" type="datetime-local" formControlName="from"></div>
+        <div class="field"><label for="alert-to">{{ 'To' | t: i18n.language() }}</label><input id="alert-to" type="datetime-local" formControlName="to"></div>
+      }
+      <div class="filter-actions"><button appButton type="submit" [disabled]="filters.invalid || loading.busy()"><app-icon name="filter" />{{ 'Filter' | t: i18n.language() }}</button>@if (filtered()) { <button appButton type="button" variant="ghost" [disabled]="loading.busy()" (click)="clearFilters()">{{ 'Clear filters' | t: i18n.language() }}</button> }</div>
+    </form>
+    <div class="toolbar-actions">
+      <span class="muted num">{{ (page === 'decisions' ? '{value1} addresses' : '{value1} alerts') | t: i18n.language(): {value1: i18n.number(total())} }}</span>
+      <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+      @if (page === 'decisions' && permissions.admin()) { <button appButton type="button" variant="primary" (click)="openDecision()"><app-icon name="plus" />{{ 'Add to blocklist' | t: i18n.language() }}</button> }
+    </div>
+  </div>
+  <app-form-errors [form]="filters" />
+  <p class="hint">{{ (page === 'decisions' ? 'Each address is listed once, even with several bans; unbanning removes all of them.' : 'Exact matches. Dates use local time and are sent in UTC.') | t: i18n.language() }}</p>
+</div> }
+
+@if (loading.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (loading.error()) | t: i18n.language() }}</div></div> }
+@if (notice()) { <div class="callout success" role="status"><app-icon name="circle-check" /><div>{{ (notice()) | t: i18n.language() }}</div></div> }
+@if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+
+@if (page === 'decisions') {
+  <app-data-table [caption]="'Blocklist' | t: i18n.language()" [empty]="!decisions().length" [columns]="7" emptyIcon="ban" [emptyMessage]="(loading.busy() ? 'Loading…' : filtered() ? 'No addresses match the filter.' : 'The blocklist is empty.') | t: i18n.language()" [emptyHint]="(loading.busy() || filtered() ? '' : 'CrowdSec adds an address when a scenario or the WAF bans it.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ 'Address' | t: i18n.language() }}</th><th scope="col">{{ 'Type' | t: i18n.language() }}</th><th scope="col">{{ 'Origin' | t: i18n.language() }}</th><th scope="col">{{ 'Reason' | t: i18n.language() }}</th><th scope="col">{{ 'Created' | t: i18n.language() }}</th><th scope="col">{{ 'Expires' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+    <ng-container table-rows>@for (item of decisions(); track item.id) {
+      <tr>
+        <td><span class="mono value">{{ item.value }}</span></td>
+        <td><app-badge [tone]="item.type === 'ban' ? 'danger' : 'warning'">{{ (item.type === 'ban' ? 'Ban' : 'Captcha') | t: i18n.language() }}</app-badge></td>
+        <td class="muted">{{ item.origin }}</td>
+        <td class="reason">{{ item.reason }}</td>
+        <td class="nowrap">{{ item.createdAt | localDate: i18n.language() }}</td>
+        <td class="nowrap">{{ item.expiresAt | localDate: i18n.language() }}</td>
+        <td class="actions">@if (permissions.admin()) { <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Unban {address}' | t: i18n.language(): {address: item.value}" [title]="'Unban address' | t: i18n.language()" (click)="unbanAddress(item)"><app-icon name="trash-2" /></button> } @else { <span class="faint">{{ 'Read only' | t: i18n.language() }}</span> }</td>
+      </tr>
+    }</ng-container>
+  </app-data-table>
+  @if (permissions.admin()) {
+    <app-dialog dialogId="add-security-decision" size="md" [title]="'Add to blocklist' | t: i18n.language()" [subtitle]="'Ban an address or send it to the captcha.' | t: i18n.language()" [canClose]="canCloseDecision" (dismissed)="tried.set(false)">
+      <form id="decision-form" class="form-stack" [formGroup]="decisionForm" (ngSubmit)="createDecision()" novalidate>
+        <div class="field"><label for="new-decision-value">{{ 'IP / CIDR' | t: i18n.language() }}</label><input id="new-decision-value" formControlName="value" class="mono" spellcheck="false" autocomplete="off" [placeholder]="'203.0.113.7 or 203.0.113.0/24' | t: i18n.language()"><p class="error">{{ (tried() ? errorFor(decisionForm, 'value') : '') | t: i18n.language() }}</p></div>
+        <div class="field"><span class="field-label" id="new-decision-type-label">{{ 'Remediation' | t: i18n.language() }}</span>
+          <div class="choices" role="radiogroup" aria-labelledby="new-decision-type-label">
+            <label class="choice"><input type="radio" formControlName="type" value="ban"><strong>{{ 'Ban' | t: i18n.language() }}</strong><small>{{ 'Requests from the address are refused.' | t: i18n.language() }}</small></label>
+            <label class="choice"><input type="radio" formControlName="type" value="captcha"><strong>{{ 'Captcha' | t: i18n.language() }}</strong><small>{{ 'Visitors must solve the captcha first.' | t: i18n.language() }}</small></label>
+          </div>
+        </div>
+        <div class="field"><label for="decision-duration">{{ 'Duration' | t: i18n.language() }}</label>
+          <div class="input-group"><input id="decision-duration" formControlName="duration" class="mono duration" list="duration-presets" spellcheck="false" autocomplete="off"><div class="presets" role="group" [attr.aria-label]="'Duration presets' | t: i18n.language()">@for (preset of durationPresets; track preset[0]) { <button appButton type="button" size="sm" [variant]="decisionForm.controls.duration.value === preset[0] ? 'primary' : 'secondary'" [attr.aria-pressed]="decisionForm.controls.duration.value === preset[0]" [title]="(preset[1]) | t: i18n.language()" (click)="setDuration(preset[0])">{{ preset[0] }}</button> }</div></div>
+          <datalist id="duration-presets">@for (preset of durationPresets; track preset[0]) { <option [value]="preset[0]">{{ (preset[1]) | t: i18n.language() }}</option> }</datalist>
+          <p class="hint">{{ 'Use s, m, h or d; 1 second through 30 days.' | t: i18n.language() }}</p><p class="error">{{ (tried() ? errorFor(decisionForm, 'duration') : '') | t: i18n.language() }}</p>
+        </div>
+        <div class="field"><label for="decision-reason">{{ 'Reason' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="decision-reason" formControlName="reason" maxlength="200" autocomplete="off"><p class="error">{{ (tried() ? errorFor(decisionForm, 'reason') : '') | t: i18n.language() }}</p></div>
+        @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+      </form>
+      <div dialog-actions>
+        <button appButton type="button" (click)="editor()?.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+        <button appButton type="submit" form="decision-form" variant="primary" [disabled]="state.busy()">{{ (state.busy() ? 'Saving…' : 'Add to blocklist') | t: i18n.language() }}</button>
+      </div>
+    </app-dialog>
+  }
+}
+
+@if (page === 'alerts') {
+  @if (hostError()) { <div class="callout warning" role="alert"><app-icon name="triangle-alert" /><div>{{ (hostError()) | t: i18n.language() }} <button appButton type="button" size="sm" (click)="refreshHosts()">{{ 'Refresh hosts' | t: i18n.language() }}</button></div></div> }
+  @if (alertsTruncated()) { <div class="callout" role="status"><app-icon name="info" /><div>{{ 'Showing the newest 500 alerts only. Narrow the list with the filters to find older ones.' | t: i18n.language() }}</div></div> }
+  <app-data-table [caption]="'Security alerts' | t: i18n.language()" [empty]="!alerts().length" [columns]="6" emptyIcon="shield-alert" [emptyMessage]="(loading.busy() ? 'Loading…' : filtered() ? 'No alerts match the filter.' : 'No alerts yet.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ 'Scenario' | t: i18n.language() }}</th><th scope="col">{{ 'Host' | t: i18n.language() }}</th><th scope="col">{{ 'Source IP' | t: i18n.language() }}</th><th scope="col">{{ 'Created' | t: i18n.language() }}</th><th scope="col" class="num">{{ 'Events / bans' | t: i18n.language() }}</th><th scope="col">{{ 'AppSec details' | t: i18n.language() }}</th></tr></ng-container>
+    <ng-container table-rows>@for (alert of alerts(); track alert.id) {
+      <tr [class.open]="isExpanded(alert)">
+        <td class="scenario">{{ alert.scenario }}</td>
+        <td class="host">{{ alert.hostName ?? ('Unknown' | t: i18n.language()) }}</td>
+        <td><span class="source"><span class="mono">{{ alert.sourceIp }}</span>@if (alert.sourceCountry) { <span class="chip" [title]="'Country' | t: i18n.language()">{{ alert.sourceCountry }}</span> }</span></td>
+        <td class="nowrap">{{ alert.createdAt | localDate: i18n.language() }}</td>
+        <td class="num">{{ i18n.number(alert.eventsCount) }} / {{ i18n.number(alert.decisionsCount) }}</td>
+        <td>@if (alert.appsec; as appsec) { <button appButton type="button" variant="ghost" size="sm" [attr.aria-expanded]="isExpanded(alert)" [attr.aria-controls]="'alert-detail-' + alert.id" (click)="toggleAlert(alert)"><app-icon [name]="isExpanded(alert) ? 'chevron-down' : 'chevron-right'" />{{ '{value1} matched rules' | t: i18n.language(): {value1: (i18n.number(appsec.matchedRules.length))} }}</button> } @else { <span class="faint" [title]="'No AppSec details' | t: i18n.language()">—<span class="sr-only">{{ 'No AppSec details' | t: i18n.language() }}</span></span> }</td>
+      </tr>
+      @if (isExpanded(alert) && alert.appsec; as appsec) {
+        <tr class="detail" [id]="'alert-detail-' + alert.id"><td colspan="6"><div class="appsec">
+          <div class="request"><app-badge>{{ appsec.method }}</app-badge><code class="mono">{{ appsec.uri }}</code></div>
+          @if (permissions.writable()) { <div class="exclude-host">
+            <label [for]="'alert-host-' + alert.id">{{ 'Exclude on host' | t: i18n.language() }}</label>
+            <select #alertHost [id]="'alert-host-' + alert.id" (change)="selectHost(alert, alertHost.value)"><option value="" [selected]="hostFor(alert) === null">{{ 'Choose host' | t: i18n.language() }}</option>@for (host of hosts(); track host.id) { <option [value]="host.id" [selected]="hostFor(alert) === host.id">{{ host.domainNames.join(', ') }}</option> }</select>
+            @if (alert.hostId === null) { <span class="hint">{{ 'Host unknown. Choose the affected host before excluding a rule.' | t: i18n.language() }}</span> }
+          </div> }
+          @if (alert.matchedTarget; as target) { <div class="target-exclude">
+            <div class="target-line"><span class="target-label">{{ 'Matched parameter' | t: i18n.language() }}</span><code class="mono">{{ target }}</code></div>
+            @if (permissions.writable() && hostFor(alert)) {
+              <div class="target-actions">
+                <label class="sr-only" [for]="'alert-target-scope-' + alert.id">{{ 'Exclusion scope' | t: i18n.language() }}</label>
+                <select #targetScopeSelect [id]="'alert-target-scope-' + alert.id" (change)="selectTargetScope(alert, targetScopeSelect.value)"><option value="" [selected]="targetScope(alert) === ''">{{ 'For all OWASP CRS rules' | t: i18n.language() }}</option>@for (id of nativeRules(appsec.matchedRules); track id) { <option [value]="id" [selected]="targetScope(alert) === id">{{ 'For rule {id} only' | t: i18n.language(): {id: id} }}</option> }</select>
+                @if (excluded().includes(targetKey(alert))) { <span class="saved"><app-icon name="circle-check" />{{ 'Exclusion saved' | t: i18n.language() }}</span> } @else { <button appButton type="button" size="sm" [disabled]="exclusion.busy()" (click)="excludeTarget(alert)">{{ 'Exclude this parameter' | t: i18n.language() }}</button> }
+              </div>
+              <p class="hint">{{ (nativeRules(appsec.matchedRules).length > 1 ? 'This request matched {count} CRS rules, so excluding the parameter for one rule alone may not unblock it. Virtual patches still check the parameter.' : 'The OWASP CRS rules stop inspecting this parameter on this host. Virtual patches still check it.') | t: i18n.language(): {count: nativeRules(appsec.matchedRules).length} }}</p>
+            }
+          </div> }
+          <ul class="rules">@for (rule of appsec.matchedRules; track $index) { <li><code class="mono">{{ rule }}</code>@if (permissions.writable() && rules(rule) && hostFor(alert)) { @if (excluded().includes(exclusionKey(alert, rule))) { <span class="saved"><app-icon name="circle-check" />{{ 'Exclusion saved' | t: i18n.language() }}</span> } @else { <button appButton type="button" size="sm" [disabled]="exclusion.busy()" (click)="excludeRule(alert, rule)">{{ 'Exclude this rule for this host' | t: i18n.language() }}</button> } } @else if (permissions.writable() && !rules(rule)) { <span class="faint small">{{ 'No one-click exclusion for this rule' | t: i18n.language() }}</span> }</li> }</ul>
+        </div></td></tr>
+      }
+    }</ng-container>
+  </app-data-table>
+  <app-apply-result [result]="exclusion.apply()" />@if (exclusion.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (exclusion.error()) | t: i18n.language() }}</div></div> }
+}
+
+@if ((page === 'decisions' || page === 'alerts') && total() > 50) { <app-pagination [page]="currentPage()" [perPage]="50" [total]="total()" [busy]="loading.busy()" (changed)="load($event)" /> }
+
+@if (page === 'allowlists') {
+  <div class="toolbar">
+    @if (allowlists().length > 1) { <select #containerSelect id="allowlist-name" [attr.aria-label]="'Allowlist' | t: i18n.language()" (change)="chooseContainer(containerSelect.value)">@for (container of allowlists(); track container.name) { <option [value]="container.name" [selected]="container.name === containerName()">{{ container.name }}</option> }</select> }
+    @if (container(); as container) { <div class="container-info">@if (allowlists().length === 1) { <strong class="mono">{{ container.name }}</strong> }<span>{{ container.description === 'Private networks and loopback' ? (container.description | t: i18n.language()) : container.description }}</span><span class="muted">{{ 'Created {value1}. Listed addresses bypass AppSec.' | t: i18n.language(): {value1: (container.createdAt | localDate: i18n.language())} }}</span></div> }
+    <span class="spacer"></span>
+    <div class="toolbar-actions">
+      @if (container(); as container) { <span class="muted num">{{ '{value1} entries' | t: i18n.language(): {value1: i18n.number(container.entries.length)} }}</span> }
+      <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+      @if (permissions.admin() && container()) { <button appButton type="button" variant="primary" (click)="openEntry()"><app-icon name="plus" />{{ 'Add entry' | t: i18n.language() }}</button> }
+    </div>
+  </div>
+  @if (container(); as container) {
+    <app-data-table [caption]="'Allowlist entries' | t: i18n.language()" [empty]="!entries().length" [columns]="5" emptyIcon="shield-check" [emptyMessage]="'No entries in this allowlist.' | t: i18n.language()" [emptyHint]="(permissions.admin() ? 'Add a trusted address so AppSec never blocks it.' : '') | t: i18n.language()">
+      <ng-container table-header><tr><th scope="col">{{ 'IP / CIDR' | t: i18n.language() }}</th><th scope="col">{{ 'Note' | t: i18n.language() }}</th><th scope="col">{{ 'Expiry' | t: i18n.language() }}</th><th scope="col">{{ 'Created' | t: i18n.language() }}</th><th scope="col" class="actions"><span class="sr-only">{{ 'Actions' | t: i18n.language() }}</span></th></tr></ng-container>
+      <ng-container table-rows>@for (entry of entries(); track entry.value) {
+        <tr>
+          <td><span class="mono value">{{ entry.value }}</span></td>
+          <td>@if (entry.note) { {{ entry.note }} } @else { <span class="faint">—</span> }</td>
+          <td class="nowrap">@if (entry.expiresAt) { {{ entry.expiresAt | localDate: i18n.language() }} } @else { <span class="muted">{{ 'Never' | t: i18n.language() }}</span> }</td>
+          <td class="nowrap">{{ entry.createdAt | localDate: i18n.language() }}</td>
+          <td class="actions">@if (permissions.admin()) { <button appButton type="button" variant="danger-ghost" size="sm" iconOnly [disabled]="state.busy()" [attr.aria-label]="'Remove {address}' | t: i18n.language(): {address: entry.value}" [title]="'Remove entry' | t: i18n.language()" (click)="removeEntry(entry.value)"><app-icon name="trash-2" /></button> } @else { <span class="faint">{{ 'Read only' | t: i18n.language() }}</span> }</td>
+        </tr>
+      }</ng-container>
+      @if (permissions.admin()) { <button appButton table-empty type="button" variant="primary" (click)="openEntry()"><app-icon name="plus" />{{ 'Add entry' | t: i18n.language() }}</button> }
+    </app-data-table>
+    @if (container.entries.length > 50) { <app-pagination [page]="entryPage()" [perPage]="50" [total]="container.entries.length" (changed)="entryPage.set($event)" /> }
+    @if (permissions.admin()) {
+      <app-dialog dialogId="add-allowlist-entry" size="md" [title]="'Add allowlist entry' | t: i18n.language()" [subtitle]="container.name" [canClose]="canCloseEntry" (dismissed)="tried.set(false)">
+        <form id="allowlist-entry-form" class="form-stack" [formGroup]="entryForm" (ngSubmit)="addEntry()" novalidate>
+          <div class="field"><label for="entry-value">{{ 'IP / CIDR' | t: i18n.language() }}</label><input id="entry-value" formControlName="value" class="mono" spellcheck="false" autocomplete="off" [placeholder]="'192.0.2.10 or 192.0.2.0/24' | t: i18n.language()"><p class="error">{{ (tried() ? errorFor(entryForm, 'value') : '') | t: i18n.language() }}</p></div>
+          <div class="form-grid">
+            <div class="field"><label for="entry-expiry">{{ 'Expiry' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="entry-expiry" type="datetime-local" formControlName="expiresAt"><p class="hint">{{ 'Local time. Empty keeps the entry until it is removed.' | t: i18n.language() }}</p><p class="error">{{ (tried() ? errorFor(entryForm, 'expiresAt') : '') | t: i18n.language() }}</p></div>
+            <div class="field"><label for="entry-note">{{ 'Note' | t: i18n.language() }}<span class="optional">{{ 'optional' | t: i18n.language() }}</span></label><input id="entry-note" formControlName="note" maxlength="200" autocomplete="off"><p class="error">{{ (tried() ? errorFor(entryForm, 'note') : '') | t: i18n.language() }}</p></div>
+          </div>
+          <div class="callout"><app-icon name="info" /><div>{{ 'Listed addresses bypass AppSec on every host.' | t: i18n.language() }}</div></div>
+          @if (state.error()) { <div class="callout danger" role="alert"><app-icon name="circle-alert" /><div>{{ (state.error()) | t: i18n.language() }}</div></div> }
+        </form>
+        <div dialog-actions>
+          <button appButton type="button" (click)="editor()?.requestClose()">{{ 'Cancel' | t: i18n.language() }}</button>
+          <button appButton type="submit" form="allowlist-entry-form" variant="primary" [disabled]="state.busy()">{{ (state.busy() ? 'Saving…' : 'Add entry') | t: i18n.language() }}</button>
+        </div>
+      </app-dialog>
+    }
+  } @else if (!loading.busy() && !loading.error()) {
+    <div class="panel"><div class="empty-state"><span class="empty-icon"><app-icon name="shield-check" /></span><strong>{{ 'No allowlist containers available.' | t: i18n.language() }}</strong></div></div>
+  }
+}
+
+@if (page === 'hub') {
+  <div class="toolbar">
+    <div class="search"><app-icon name="search" /><input #hubFilter id="hub-filter" type="search" [placeholder]="'Filter by name, type or status' | t: i18n.language()" [attr.aria-label]="'Filter items' | t: i18n.language()" (input)="hub.filter(hubFilter.value)"></div>
+    <span class="spacer"></span>
+    <div class="toolbar-actions">
+      @if (hubStatus(); as status) { <span class="muted">{{ 'Index updated {value1}' | t: i18n.language(): {value1: (status.lastUpdateAt | localDate: i18n.language()) ?? ('Never' | t: i18n.language())} }}</span> }
+      <button appButton type="button" variant="ghost" iconOnly [attr.aria-label]="'Refresh' | t: i18n.language()" [title]="'Refresh' | t: i18n.language()" [disabled]="loading.busy() || state.busy()" (click)="load()"><app-icon name="rotate-cw" /></button>
+      @if (permissions.admin()) {
+        <button appButton type="button" [disabled]="state.busy()" (click)="hubOperation('update')"><app-icon name="refresh-cw" />{{ 'Update index' | t: i18n.language() }}</button>
+        <button appButton type="button" variant="primary" [disabled]="state.busy()" (click)="hubOperation('upgrade')"><app-icon name="arrow-up" />{{ (hubUpgradable() ? 'Upgrade {value1} items' : 'Upgrade') | t: i18n.language(): {value1: i18n.number(hubUpgradable())} }}</button>
+      }
+    </div>
+  </div>
+  @if (state.busy()) { <div class="callout" role="status"><app-icon name="clock" /><div>{{ 'The hub operation is running. It can take up to two minutes.' | t: i18n.language() }}</div></div> }
+  @if (hubResult(); as result) { <div class="callout" [class.success]="result.outcome === 'upgraded'" [class.warning]="result.outcome === 'rolled_back'" [class.danger]="result.outcome === 'failed'" aria-live="polite"><app-icon [name]="result.outcome === 'failed' || result.outcome === 'rolled_back' ? 'triangle-alert' : 'circle-check'" /><div>
+    <strong>{{ 'Hub result: {value1}' | t: i18n.language(): {value1: ((result.outcome) | t: i18n.language())} }}</strong>
+    <span>{{ '{value1} changed items' | t: i18n.language(): {value1: (i18n.number(result.changed.length))} }}</span>
+    @if (result.changed.length) { <div class="chips">@for (name of result.changed; track name) { <span class="chip mono">{{ name }}</span> }</div> }
+    @if (result.error) { <pre>{{ (result.error) | t: i18n.language() }}</pre> }
+  </div></div> }
+  <app-data-table [caption]="'Hub items' | t: i18n.language()" [empty]="!hub.rows().length" [columns]="5" emptyIcon="database" [emptyMessage]="(loading.busy() ? 'Loading…' : hub.items().length ? 'No items match the filter.' : 'No hub items installed.') | t: i18n.language()">
+    <ng-container table-header><tr><th scope="col">{{ 'Name' | t: i18n.language() }}</th><th scope="col">{{ 'Type' | t: i18n.language() }}</th><th scope="col">{{ 'Status' | t: i18n.language() }}</th><th scope="col">{{ 'Local version' | t: i18n.language() }}</th><th scope="col">{{ 'Hub version' | t: i18n.language() }}</th></tr></ng-container>
+    <ng-container table-rows>@for (item of hub.rows(); track item.type + ':' + item.name) {
+      <tr>
+        <td><span class="mono value">{{ item.name }}</span></td>
+        <td class="muted nowrap">{{ (item.type) | t: i18n.language() }}</td>
+        <td><span class="status" [class.on]="item.status === 'installed'" [class.warning]="item.status === 'upgradable'" [class.danger]="item.status === 'tainted'" [class.off]="item.status === 'disabled' || item.status === 'not_installed'">{{ (statusLabels[item.status]) | t: i18n.language() }}</span></td>
+        <td class="mono">@if (item.localVersion) { {{ item.localVersion }} } @else { <span class="faint" [title]="'None' | t: i18n.language()">—</span> }</td>
+        <td class="mono" [class.newer]="item.status === 'upgradable'">@if (item.hubVersion) { {{ item.hubVersion }} } @else { <span class="faint" [title]="'None' | t: i18n.language()">—</span> }</td>
+      </tr>
+    }</ng-container>
+  </app-data-table>
+  @if (hub.filtered().length > hub.perPage) { <app-pagination [page]="hub.page()" [perPage]="hub.perPage" [total]="hub.filtered().length" (changed)="hub.page.set($event)" /> }
+}
+</div>

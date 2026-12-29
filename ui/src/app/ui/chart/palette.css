@@ -1,0 +1,8 @@
+:host { --chart-series-1: #2a78d6; --chart-series-2: #eb6834; --chart-series-3: #17a372; }
+@media (prefers-color-scheme: dark) {
+  :host-context(:root:not([data-theme="light"])) { --chart-series-1: #3987e5; --chart-series-2: #d95926; --chart-series-3: #199e70; }
+}
+:host-context([data-theme="dark"]) { --chart-series-1: #3987e5; --chart-series-2: #d95926; --chart-series-3: #199e70; }
+:host, [data-slot="1"] { --series: var(--chart-series-1); }
+[data-slot="2"] { --series: var(--chart-series-2); }
+[data-slot="3"] { --series: var(--chart-series-3); }
