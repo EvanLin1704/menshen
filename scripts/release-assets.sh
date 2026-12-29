@@ -80,8 +80,8 @@ import sys
 services = []
 for path in sys.argv[1:]:
     configured = json.loads(Path(path).read_text())['services']
-    if set(configured) != {'npc', 'ips'} or configured['npc']['image'] != configured['ips']['image']:
-        sys.exit('release-assets.sh: expected npc and ips using the same image')
+    if set(configured) != {'init', 'npc', 'ips'} or len({service['image'] for service in configured.values()}) != 1:
+        sys.exit('release-assets.sh: expected init, npc and ips using the same image')
     for service in configured.values():
         for key in ('build', 'image', 'pull_policy'):
             service.pop(key, None)

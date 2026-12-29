@@ -2,7 +2,7 @@
 
 # Menshen user guide
 
-This guide covers [v0.4.0](../../releases/v0.4.0.md#english). Page names are the ones you see in the interface. For the changes in each version, see the [release notes](../../releases/).
+This guide covers [v0.4.1](../../releases/v0.4.1.md#english). Page names are the ones you see in the interface. For the changes in each version, see the [release notes](../../releases/).
 
 1. [Installation and first setup](01-installation.md): Compose, ports, data directory, administrator and sign-in protection.
 2. [Proxy hosts and other hosts](02-hosts.md): proxying, redirects, 404, streams, access lists and upstream DNS.

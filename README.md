@@ -25,10 +25,9 @@ The repository, the image and the release files are named `menshen`; the Compose
 
 ## Installation
 
-The current version is [v0.4.0](docs/releases/v0.4.0.md#english). It supports `linux/amd64` and needs Docker with Compose 2.24.4 or later. Download `compose.yaml` from [GitHub Releases](https://github.com/EvanLin1704/menshen/releases) into a permanent installation directory and start it; the image is pulled automatically:
+The current version is [v0.4.1](docs/releases/v0.4.1.md#english). It supports `linux/amd64` and needs Docker with Compose 2.24.4 or later. Download `compose.yaml` from [GitHub Releases](https://github.com/EvanLin1704/menshen/releases) into a permanent installation directory and start it; the image is pulled automatically:
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
 

@@ -1,9 +1,27 @@
 # The image is pulled from ghcr.io, or load menshen-@@VERSION@@-linux-amd64.tar first (docker load -i) on a host without
 # internet access. ./data next to this file holds all state.
 services:
+  # Prepares ./data for the user below when Docker has just created it, then exits. Existing data is not touched.
+  init:
+    image: ghcr.io/evanlin1704/menshen:@@VERSION@@
+    user: "0:0"
+    command: ["/usr/local/bin/npc", "prepare-data", "${PUID:-1000}", "${PGID:-1000}"]
+    network_mode: none
+    restart: "no"
+    read_only: true
+    tmpfs: [/run, /tmp]
+    cap_drop: [ALL]
+    cap_add: [CHOWN]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - ./data:/data
+
   npc:
     image: ghcr.io/evanlin1704/menshen:@@VERSION@@
     user: "${PUID:-1000}:${PGID:-1000}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
     restart: unless-stopped
     ports:
       - "80:80"

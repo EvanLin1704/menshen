@@ -21,10 +21,9 @@
 
 詳細步驟見[安裝與升級說明](../../release/README.md)。選定固定安裝目錄（例如 `/opt/npc`），將下載的 `compose.yaml` 複製到該目錄，讓設定與 `data/` 跨升級保留。啟動時會自動從 `ghcr.io` 下載該版本的映像；離線主機請先執行 `docker load -i menshen-<tag>-linux-amd64.tar`。以下指令須在固定安裝目錄執行。
 
-Compose 預設以 UID/GID 1000 執行。若資料目錄擁有者不同，先將 `PUID`、`PGID` 設為該使用者的 UID/GID，可寫入安裝目錄的 `.env`：`printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env`，再由該使用者建立 `data/`。容器不是 root，不會替你修正主機目錄權限。
+Menshen 以非 root 使用者執行，預設為 UID/GID 1000。第一次啟動時會自動建立 `data/`，並由 `init` 容器設定擁有者後結束，狀態顯示 `Exited (0)` 是正常的；已有資料的 `data/` 不會變更。若要讓 `data/` 歸目前使用者所有，在第一次啟動前將 `PUID`、`PGID` 寫入安裝目錄的 `.env`：`printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env`。
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
 

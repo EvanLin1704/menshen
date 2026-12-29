@@ -9,7 +9,7 @@ field() { bun -e 'const r=await Bun.stdin.json(); const v=new Function("r", "ret
 check() { if [[ $2 == "$3" ]]; then echo "PASS $STACK $1: $2"; else echo "FAIL $STACK $1: got $2, want $3"; touch "$W/failed"; fi; }
 dc() { docker compose -p "$STACK" --project-directory "$W" -f "$W/compose.yaml" -f "$W/override.yaml" "$@"; }
 new_compose() { sed "s#image: .*@@VERSION@@#image: $IMAGE#" release/compose.yaml > "$W/compose.yaml"; }
-old_compose() { git show "$PREVIOUS_TAG:release/compose.yaml" | sed "s#menshen:@@VERSION@@#$1#" > "$W/compose.yaml"; }
+old_compose() { git show "$PREVIOUS_TAG:release/compose.yaml" | sed "s#image: .*@@VERSION@@#image: $1#" > "$W/compose.yaml"; }
 up() {
     dc "$@" up -d > "$W/up.log" 2>&1 || { cat "$W/up.log"; touch "$W/failed"; }
     ready

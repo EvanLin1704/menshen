@@ -46,18 +46,19 @@ cp compose.yaml /opt/npc/compose.yaml
 cd /opt/npc
 ```
 
-Compose 預設使用 UID/GID 1000。若目前使用者不是這組 UID/GID，寫入 `.env`：
+Menshen 以非 root 使用者執行，預設為 UID/GID 1000。若要讓 `data/` 歸目前使用者所有，在第一次啟動前寫入 `.env`（選用）：
 
 ```sh
 printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env
 ```
 
-由該使用者先建立資料目錄，再啟動；非 root 容器不會替你修正主機目錄權限。
+啟動：
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
+
+第一次啟動時會自動建立 `data/`，並由 `init` 容器設定擁有者。`init` 執行完就結束，狀態顯示 `Exited (0)` 是正常的；已有資料的 `data/` 不會變更。
 
 開啟 `http://<server>:81`，輸入電子郵件、名稱與 10–128 個字元的密碼，建立第一位管理員。
 沒有預設帳號或密碼。第一位管理員建立前，任何能連到 81 連接埠的人都能建立帳號，因此請在 `docker compose up -d` 後立即完成設定，或在完成前透過防火牆限制 81 的存取。
@@ -190,18 +191,19 @@ cp compose.yaml /opt/npc/compose.yaml
 cd /opt/npc
 ```
 
-Compose uses UID/GID 1000 by default. If the current user has a different UID/GID, write it to `.env`:
+Menshen runs as a non-root user, UID/GID 1000 by default. If `data/` should belong to the current user, write this to `.env` before the first start (optional):
 
 ```sh
 printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env
 ```
 
-As that user, create the data directory first, then start the container. The non-root container does not correct the permissions of host directories for you.
+Start it:
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
+
+The first start creates `data/`, and the `init` container sets its owner. `init` exits when it is done, so the status `Exited (0)` is normal. A `data/` directory that already holds data is not changed.
 
 Open `http://<server>:81`, enter an email address, a name and a password of 10–128 characters, and create the first administrator.
 There is no default account or password. Until the first administrator is created, anyone who can reach port 81 can create an account. Complete the setup right after `docker compose up -d`, or restrict access to port 81 with a firewall until it is done.

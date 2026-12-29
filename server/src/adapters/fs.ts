@@ -1,6 +1,6 @@
 /* eslint-disable security/detect-non-literal-fs-filename -- Sole filesystem boundary: paths are resolved, confined to paths.ts policy and checked for symlinks. Disk files use O_NOFOLLOW; the exact compiled Bun asset imports use its virtual reader. */
 import {
-  accessSync, closeSync, constants, fchmodSync, fstatSync, lstatSync, mkdirSync,
+  accessSync, closeSync, constants, fchmodSync, fchownSync, fstatSync, lstatSync, mkdirSync,
   mkdtempSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync,
   rmSync, writeFileSync, symlinkSync, readlinkSync, unlinkSync,
 } from "node:fs";
@@ -20,11 +20,13 @@ export interface FileSystem {
   writeFile(path: string, value: Uint8Array, exclusive?: boolean): void;
   exists(path: string, kind?: "file" | "directory"): boolean;
   mode(path: string): number;
+  owner(path: string): { uid: number; gid: number };
   mkdir(path: string): void;
   assertWritableDirectory(path: string): void;
   temporaryDirectory(prefix: string): string;
   chmod(path: string, mode: number): void;
   chmodDirectory(path: string, mode: number): void;
+  chownDirectory(path: string, uid: number, gid: number): void;
   rename(source: string, destination: string): void;
   list(path: string): string[];
   remove(path: string, recursive?: boolean): void;
@@ -91,6 +93,15 @@ export function createFileSystem(roots: ManagedRoots): FileSystem {
     try {
       if (!fstatSync(fd).isFile()) throw new Error(`Expected a regular file: ${path}`);
       return operation(fd);
+    } finally { closeSync(fd); }
+  };
+  const withDirectory = (path: string, operation: (fd: number) => void): void => {
+    const target = checked(path, "write");
+    if (!lstatSync(target).isDirectory()) throw new Error(`Expected a directory: ${path}`);
+    const fd = openSync(target, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
+    try {
+      if (!fstatSync(fd).isDirectory()) throw new Error(`Expected a directory: ${path}`);
+      operation(fd);
     } finally { closeSync(fd); }
   };
   const protectRoot = (path: string) => {
@@ -210,6 +221,10 @@ export function createFileSystem(roots: ManagedRoots): FileSystem {
       } catch (error) { if (missing(error)) return false; throw error; }
     },
     mode(path) { return lstatSync(checked(path)).mode & 0o777; },
+    owner(path) {
+      const { uid, gid } = lstatSync(checked(path));
+      return { uid, gid };
+    },
     mkdir(path) {
       const target = checked(path, "write");
       const root = writable.find((root) => contains(root, target));
@@ -233,15 +248,8 @@ export function createFileSystem(roots: ManagedRoots): FileSystem {
       return checked(mkdtempSync(target), "write");
     },
     chmod(path, mode) { withFile(path, constants.O_RDONLY, (fd) => fchmodSync(fd, mode), "write"); },
-    chmodDirectory(path, mode) {
-      const target = checked(path, "write");
-      if (!lstatSync(target).isDirectory()) throw new Error(`Expected a directory: ${path}`);
-      const fd = openSync(target, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
-      try {
-        if (!fstatSync(fd).isDirectory()) throw new Error(`Expected a directory: ${path}`);
-        fchmodSync(fd, mode);
-      } finally { closeSync(fd); }
-    },
+    chmodDirectory(path, mode) { withDirectory(path, (fd) => fchmodSync(fd, mode)); },
+    chownDirectory(path, uid, gid) { withDirectory(path, (fd) => fchownSync(fd, uid, gid)); },
     rename(source, destination) {
       const from = checked(source, "write");
       const to = checked(destination, "write");

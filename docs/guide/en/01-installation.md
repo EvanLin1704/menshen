@@ -21,10 +21,9 @@ By default, the admin UI is published on all network interfaces and uses unencry
 
 For detailed steps, see the [installation and upgrade instructions](../../../release/README.md#english). Choose a permanent installation directory (for example `/opt/npc`) and copy the downloaded `compose.yaml` there, so that your configuration and `data/` survive upgrades. The image of that version is pulled from `ghcr.io` at startup; on an offline host, run `docker load -i menshen-<tag>-linux-amd64.tar` first. Run the commands below in this directory.
 
-By default, Compose runs the container as UID/GID 1000. If another user owns the data directory, first set `PUID` and `PGID` to the UID and GID of that user. You can write them to `.env` in the installation directory: `printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env`. Then create `data/` as that user. The container does not run as root and does not correct the permissions of host directories for you.
+Menshen runs as a non-root user, UID/GID 1000 by default. The first start creates `data/`; the `init` container sets its owner and exits, so the status `Exited (0)` is normal. A `data/` directory that already holds data is not changed. If `data/` should belong to the current user, write `PUID` and `PGID` to `.env` in the installation directory before the first start: `printf 'PUID=%s\nPGID=%s\n' "$(id -u)" "$(id -g)" > .env`.
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
 

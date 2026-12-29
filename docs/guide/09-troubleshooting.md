@@ -54,4 +54,4 @@ DNS-01 檢查 Cloudflare 權杖的目標 zone 權限、對外 API 與 DNS 連線
 
 從容器紀錄找第一個啟動錯誤。常見原因包括 `./data` 或暫存目錄不可寫、`PUID`／`PGID` 與擁有者不符、資料庫完整性或遷移失敗、初始憑證檔案不成對，以及還原復原作業停止啟動。
 
-先修正已記錄的原因並保留資料；只重建映像不會修復資料目錄權限。若只有 nginx 或 CrowdSec 子程序重新啟動，`/healthz` 的計數與**通知**事件可協助區分；控制平面有回應仍不代表網站已恢復。
+先修正已記錄的原因並保留資料；只重建映像不會修復資料目錄權限。若紀錄顯示 `Cannot write data/run layout`，在安裝目錄執行 `docker compose down`、`sudo chown 1000:1000 data`（有設定 `PUID`、`PGID` 時改用該數值），再執行 `docker compose up -d`。若只有 nginx 或 CrowdSec 子程序重新啟動，`/healthz` 的計數與**通知**事件可協助區分；控制平面有回應仍不代表網站已恢復。

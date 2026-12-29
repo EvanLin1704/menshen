@@ -49,7 +49,7 @@ function memoryFiles() {
     remove(path) { entries.delete(path); mutations.push(path); },
     removeSymlink(path) { if (entry(path).kind !== "link") throw error("EINVAL"); entries.delete(path); mutations.push(path); },
     replaceSymlink(target, path) { entries.set(path, { kind: "link", target }); mutations.push(path); },
-    chmod() {}, chmodDirectory() {}, mode: () => 0o600, assertWritableDirectory: directory,
+    chmod() {}, chmodDirectory() {}, chownDirectory() {}, owner: () => ({ uid: 1000, gid: 1000 }), mode: () => 0o600, assertWritableDirectory: directory,
     temporaryDirectory() { throw new Error("Not used by seed sync"); },
   };
   const put = (path: string, value: string) => { mkdir(dirname(path)); files.writeText(path, value); };

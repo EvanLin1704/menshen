@@ -11,7 +11,7 @@ describe("GET /healthz", () => {
     const healthz = HealthzSchema.parse(await response.json());
 
     expect(healthz.status).toBe("ok");
-    expect(healthz.version).toBe("0.4.0");
+    expect(healthz.version).toBe("0.4.1");
     expect(healthz.uptimeSeconds).toBeGreaterThanOrEqual(0);
   });
 });

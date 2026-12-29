@@ -25,10 +25,9 @@
 
 ## 安裝
 
-目前版本為 [v0.4.0](docs/releases/v0.4.0.md)，支援 `linux/amd64`，需要 Docker 與 Compose 2.24.4 以上。從 [GitHub Release](https://github.com/EvanLin1704/menshen/releases) 下載 `compose.yaml` 放到固定的安裝目錄，再啟動；映像會自動下載：
+目前版本為 [v0.4.1](docs/releases/v0.4.1.md)，支援 `linux/amd64`，需要 Docker 與 Compose 2.24.4 以上。從 [GitHub Release](https://github.com/EvanLin1704/menshen/releases) 下載 `compose.yaml` 放到固定的安裝目錄，再啟動；映像會自動下載：
 
 ```sh
-mkdir -p data
 docker compose up -d
 ```
 

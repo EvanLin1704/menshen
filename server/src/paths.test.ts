@@ -28,7 +28,7 @@ test("startup creates private layout and explains permissions or symlink failure
     unsafeSymlinkForTest(config.dataDir, alias);
     expect(() => prepareLayout(alias, config.runDir, files)).toThrow("PUID");
     const unwritable = { ...config, dataDir: "/proc/npc-test-unwritable" };
-    expect(() => prepareLayout(unwritable.dataDir, config.runDir, createFileSystem(managedRoots(unwritable)))).toThrow("mkdir -p data");
+    expect(() => prepareLayout(unwritable.dataDir, config.runDir, createFileSystem(managedRoots(unwritable)))).toThrow("sudo chown 1000:1000 data");
   } finally { fixture.cleanup(); }
 });
 

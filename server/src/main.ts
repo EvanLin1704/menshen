@@ -38,6 +38,7 @@ import { removeStaleStreamSockets } from "./nginx/stream-sockets";
 import { createBackupStorage, prepareRestoredRuntime, restorePendingAllowlists } from "./backup/service";
 
 import { createAccessLogRotation } from "./logs/rotation";
+import { parseOwner, prepareDataDirectory } from "./prepare-data";
 
 const logger = createLogger("npc");
 
@@ -54,7 +55,7 @@ export function prepareLayout(dataDir: string, runDir: string, files: FileSystem
     files.writeText(probePath, "", true);
     files.remove(probePath);
   } catch (error) {
-    throw new Error(`Cannot write data/run layout (${dataDir}, ${runDir}). Run mkdir -p data before Compose; fix data ownership and set PUID/PGID to the owning host UID/GID. ${String(error)}`);
+    throw new Error(`Cannot write data/run layout (${dataDir}, ${runDir}). The data directory must be writable for PUID:PGID (default 1000:1000), for example: sudo chown 1000:1000 data. ${String(error)}`);
   }
 }
 
@@ -186,8 +187,17 @@ export async function main(): Promise<void> {
 }
 
 export function reportStartupFailure(error: unknown): void {
-  logger.error("startup failed; verify mkdir -p data, data ownership and PUID/PGID", { error: String(error) });
+  logger.error("startup failed; verify data ownership and PUID/PGID", { error: String(error) });
   process.exitCode = 1;
 }
 
-if (import.meta.main) void main().catch(reportStartupFailure);
+export function prepareData(args: readonly string[]): void {
+  const config = readConfig(process.env);
+  prepareDataDirectory(config.dataDir, parseOwner(args), createFileSystem(managedRoots(config)), logger);
+}
+
+if (import.meta.main) {
+  if (process.argv[2] === "prepare-data") {
+    try { prepareData(process.argv.slice(3)); } catch (error) { reportStartupFailure(error); }
+  } else void main().catch(reportStartupFailure);
+}
